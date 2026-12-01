@@ -20,7 +20,8 @@ const {
   noindex = false,
 } = Astro.props;
 const pageTitle = title ? `${title} | ${site}` : site;
-const canonical = new URL(Astro.url.pathname, Astro.site);
+// build.format "file" makes Astro.url.pathname end in .html; the live URLs do not.
+const canonical = new URL(Astro.url.pathname.replace(/(^|\/)index\.html$/, "$1").replace(/\.html$/, "").replace(/(.)\/$/, "$1"), Astro.site);
 const year = new Date().getFullYear();
 const path = Astro.url.pathname;
 ---
