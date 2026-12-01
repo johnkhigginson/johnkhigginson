@@ -15,26 +15,29 @@ const ai = (s: string) => s.replace(/\bAI\b/g, '<span class="ai">AI</span>');
 ---
 
 <Base title={title} description={summary}>
-  <article class="wrap case">
-    <header class="case-head">
+  <article class="case">
+    <header class="wrap case-head">
       <p class="eyebrow"><a href="/#work">Selected work</a></p>
       <h1 style={`view-transition-name: work-${entry.id}`} set:html={ai(title)} />
-      <p class="lede rise" style="--delay: 120ms" set:html={ai(summary)} />
     </header>
-    <Stripes variant="rule" />
-    <div class="case-body">
-      <dl class="facts">
-        <div><dt>Role</dt><dd>{role}</dd></div>
-        <div><dt>Year</dt><dd>{year}</dd></div>
-        <div><dt>Stack</dt><dd>{stack.join(", ")}</dd></div>
-        {link && (
-          <div>
-            <dt>Link</dt>
-            <dd><a href={link}>{linkLabel ?? link}</a></dd>
-          </div>
-        )}
-      </dl>
-      <div class="prose content rise" style="--delay: 200ms">
+    <Stripes>
+      <div class="wrap case-intro">
+        <p class="lede rise" style="--delay: 120ms" set:html={ai(summary)} />
+        <dl class="facts rise" style="--delay: 200ms">
+          <div><dt>Role</dt><dd>{role}</dd></div>
+          <div><dt>Year</dt><dd>{year}</dd></div>
+          <div><dt>Stack</dt><dd>{stack.join(", ")}</dd></div>
+          {link && (
+            <div>
+              <dt>Link</dt>
+              <dd><a href={link}>{linkLabel ?? link}</a></dd>
+            </div>
+          )}
+        </dl>
+      </div>
+    </Stripes>
+    <div class="wrap case-body">
+      <div class="prose content reveal">
         <Content />
       </div>
     </div>
@@ -44,11 +47,12 @@ const ai = (s: string) => s.replace(/\bAI\b/g, '<span class="ai">AI</span>');
 <style>
   .case-head {
     padding-top: clamp(3rem, 8vw, 6rem);
-    padding-bottom: clamp(2rem, 5vw, 3rem);
+    padding-bottom: clamp(2rem, 5vw, 3.5rem);
   }
   .case-head h1 {
     font-size: clamp(2.25rem, 1.4rem + 3.4vw, 4.25rem);
     max-width: 20ch;
+    margin: 0;
   }
   .eyebrow a {
     color: var(--meta);
@@ -57,47 +61,54 @@ const ai = (s: string) => s.replace(/\bAI\b/g, '<span class="ai">AI</span>');
   .eyebrow a:hover {
     color: var(--link-hover);
   }
-  .lede {
-    color: var(--ink);
-    font-size: clamp(1.15rem, 1rem + 0.5vw, 1.35rem);
-    line-height: 1.5;
-    max-width: var(--measure);
-    margin: 0;
-  }
-  .case-body {
+
+  /* Intro inside the teal stripe base */
+  .case-intro {
     display: grid;
     gap: 2rem 4rem;
-    padding-top: 2.5rem;
+    align-items: start;
   }
-  .content :global(li::marker) {
-    color: var(--orange);
+  @media (min-width: 56rem) {
+    .case-intro {
+      grid-template-columns: 1.6fr 1fr;
+    }
   }
-  @media (min-width: 60rem) {
-    .case-body {
-      grid-template-columns: 14rem 1fr;
-    }
-    .facts {
-      position: sticky;
-      top: 2rem;
-      align-self: start;
-    }
+  .lede {
+    color: var(--bg);
+    font-size: clamp(1.15rem, 1rem + 0.6vw, 1.45rem);
+    line-height: 1.5;
+    margin: 0;
   }
   .facts {
     margin: 0;
     display: grid;
-    gap: 1rem;
+    gap: 0.9rem;
     font-size: 0.95rem;
   }
   dt {
     font-weight: 500;
-    font-size: 0.78rem;
+    font-size: 0.75rem;
     letter-spacing: 0.12em;
     text-transform: uppercase;
-    color: var(--meta);
+    color: var(--yellow);
   }
   dd {
-    margin: 0.2rem 0 0;
-    color: var(--ink);
+    margin: 0.15rem 0 0;
+    color: var(--bg);
+  }
+  dd a {
+    color: var(--bg);
+    text-decoration-color: var(--yellow);
+  }
+  dd a:hover {
+    color: var(--yellow);
+  }
+
+  .case-body {
+    padding-top: clamp(2.5rem, 6vw, 4rem);
+  }
+  .content :global(li::marker) {
+    color: var(--orange);
   }
   .content :global(h2) {
     font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem);

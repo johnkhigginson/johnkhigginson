@@ -1,22 +1,33 @@
 ---
 import Base from "../layouts/Base.astro";
+import Stripes from "../components/Stripes.astro";
 import { resume as r } from "../data/resume";
 
 const ai = (s: string) => s.replace(/\bAI\b/g, '<span class="ai">AI</span>');
 ---
 
 <Base title="Resume" description={r.headline}>
-  <article class="wrap resume">
+  <div class="wrap print-only">
     <div class="print-stripes" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+  </div>
 
-    <header class="resume-head">
+  <header class="resume-top">
+    <div class="wrap resume-head">
+      <p class="eyebrow screen-only">Resume</p>
       <h1>{r.name}</h1>
       <p class="headline" set:html={ai(r.headline)} />
-      <ul class="contact">
-        {r.contact.map((c) => <li>{c.href ? <a href={c.href}>{c.label}</a> : c.label}</li>)}
-      </ul>
-      <p class="download"><a href="/resume.pdf">Download as PDF</a></p>
-    </header>
+    </div>
+    <Stripes>
+      <div class="wrap resume-contact">
+        <ul class="contact">
+          {r.contact.map((c) => <li>{c.href ? <a href={c.href}>{c.label}</a> : c.label}</li>)}
+        </ul>
+        <p class="download"><a class="btn" href="/resume.pdf">Download PDF</a></p>
+      </div>
+    </Stripes>
+  </header>
+
+  <article class="wrap resume">
 
     <section>
       <h2>Summary</h2>
@@ -95,15 +106,47 @@ const ai = (s: string) => s.replace(/\bAI\b/g, '<span class="ai">AI</span>');
 <style>
   .resume {
     max-width: 52rem;
-    padding-top: clamp(2.5rem, 6vw, 4.5rem);
+    padding-top: clamp(1rem, 3vw, 2rem);
   }
+  .print-only,
   .print-stripes {
     display: none;
   }
   .resume-head {
-    padding-bottom: 1.75rem;
-    border-bottom: 4px solid var(--rust);
-    margin-bottom: 0.5rem;
+    padding-top: clamp(3rem, 8vw, 6rem);
+    padding-bottom: clamp(2rem, 5vw, 3.5rem);
+  }
+  .resume-contact {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.25rem 2rem;
+  }
+  .resume-contact .contact a {
+    color: var(--bg);
+    text-decoration-color: var(--yellow);
+  }
+  .resume-contact .contact a:hover {
+    color: var(--yellow);
+  }
+  .resume-contact .contact {
+    color: var(--bg);
+  }
+  .btn {
+    display: inline-block;
+    padding: 0.7rem 1.15rem;
+    border-radius: 999px;
+    background: var(--yellow);
+    color: var(--ink);
+    font-weight: 600;
+    text-decoration: none;
+    transition: translate 200ms ease, background-color 200ms ease;
+  }
+  .btn:hover {
+    color: var(--ink);
+    background: var(--bg);
+    translate: 0 -2px;
   }
   .resume-head h1 {
     font-size: clamp(2.5rem, 1.6rem + 3.6vw, 4.25rem);
@@ -124,8 +167,7 @@ const ai = (s: string) => s.replace(/\bAI\b/g, '<span class="ai">AI</span>');
     font-size: 0.95rem;
   }
   .download {
-    margin: 1rem 0 0;
-    font-weight: 500;
+    margin: 0;
   }
   .resume h2 {
     font-size: 0.85rem;
@@ -220,8 +262,31 @@ const ai = (s: string) => s.replace(/\bAI\b/g, '<span class="ai">AI</span>');
     :global(.site-footer),
     :global(.stripes--footer),
     :global(.skip),
-    .download {
+    .download,
+    .screen-only,
+    .resume-top :global(.band) {
       display: none !important;
+    }
+    .print-only {
+      display: block;
+      width: 100%;
+      max-width: none;
+    }
+    .resume-top :global(.base) {
+      background: none !important;
+      padding: 0 0 8pt !important;
+      border-bottom: 2px solid var(--rust);
+    }
+    .resume-top :global(.wrap) {
+      width: 100%;
+      max-width: none;
+    }
+    .resume-top :global(.stripes) {
+      gap: 0 !important;
+    }
+    .resume-contact .contact,
+    .resume-contact .contact a {
+      color: var(--muted);
     }
     :global(main) {
       padding: 0 !important;
@@ -243,8 +308,7 @@ const ai = (s: string) => s.replace(/\bAI\b/g, '<span class="ai">AI</span>');
     .print-stripes span:nth-child(4) { height: 4px; background: var(--yellow); }
     .print-stripes span:nth-child(5) { height: 8px; background: var(--teal); }
     .resume-head {
-      padding-bottom: 8pt;
-      border-bottom-width: 2px;
+      padding: 0 0 4pt;
     }
     .resume-head h1 {
       font-size: 26pt;

@@ -1,10 +1,55 @@
 ---
 import Base from "../layouts/Base.astro";
+import Stripes from "../components/Stripes.astro";
 ---
 
 <Base title="Not found">
-  <div class="prose">
+  <div class="wrap head">
+    <p class="eyebrow">404</p>
     <h1>That page isn't here.</h1>
-    <p>It may have moved. <a href="/">Head back to the home page</a> to find what you were after.</p>
   </div>
+  <Stripes>
+    <div class="wrap body">
+      <p>It may have moved or never existed.</p>
+      <p><a class="btn" href="/">Back to the home page</a></p>
+    </div>
+  </Stripes>
 </Base>
+
+<style>
+  .head {
+    padding-top: clamp(3rem, 8vw, 6rem);
+    padding-bottom: clamp(2rem, 5vw, 3.5rem);
+  }
+  .head h1 {
+    margin: 0;
+  }
+  .body {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.25rem 2rem;
+    color: var(--bg);
+    font-size: clamp(1.15rem, 1rem + 0.6vw, 1.45rem);
+  }
+  .body p {
+    margin: 0;
+  }
+  .btn {
+    display: inline-block;
+    padding: 0.7rem 1.15rem;
+    border-radius: 999px;
+    background: var(--yellow);
+    color: var(--ink);
+    font-size: 1rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: translate 200ms ease, background-color 200ms ease;
+  }
+  .btn:hover {
+    color: var(--ink);
+    background: var(--bg);
+    translate: 0 -2px;
+  }
+</style>
