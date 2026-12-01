@@ -59,13 +59,22 @@ const path = Astro.url.pathname;
     </main>
     {!framed && <Stripes variant="footer" />}
     <footer class="site-footer">
-      <div class="wrap">
-        <p class="footer-name">John K Higginson</p>
-        <p>
-          Ammon, Idaho &middot; Remote &middot;
+      <div class="wrap footer-grid">
+        <div class="footer-id">
+          <a class="footer-name" href="/">John K Higginson</a>
+          <p>Engineer &middot; Ammon, Idaho</p>
+        </div>
+        <nav class="footer-nav" aria-label="Footer">
+          <a href="/#work">Work</a>
+          <a href="/contact">Contact</a>
+          <a href="https://github.com/johnkhigginson">GitHub</a>
+          <a href="https://linkedin.com/in/johnkhigginson">LinkedIn</a>
+        </nav>
+        <div class="footer-mail">
+          <p class="label">Say hello</p>
           <a href="mailto:johnkhigginson@gmail.com">johnkhigginson@gmail.com</a>
-        </p>
-        <p class="small">&copy; {year}</p>
+        </div>
+        <p class="small">&copy; {year} John K Higginson</p>
       </div>
     </footer>
   </body>
@@ -149,27 +158,82 @@ const path = Astro.url.pathname;
   }
   main.framed {
     padding-bottom: 0;
+    /* Tuck the footer 1px under the frame so no subpixel seam shows between them. */
+    margin-bottom: -1px;
   }
   .site-footer {
+    position: relative;
+    z-index: 1;
+    isolation: isolate;
+    overflow: hidden;
     background: var(--teal);
-    color: var(--bg);
-    padding-block: 2rem 3rem;
+    color: color-mix(in srgb, var(--bg) 82%, var(--teal));
+    padding-block: clamp(2.5rem, 6vw, 4rem) 2rem;
+  }
+  /* Halftone dots building toward the lower right, same texture as the hero band. */
+  .site-footer::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-image: radial-gradient(circle at center, rgba(246, 184, 88, 0.2) 0 30%, transparent 34%);
+    background-size: 11px 11px;
+    -webkit-mask-image: linear-gradient(to top left, #000 0%, rgba(0, 0, 0, 0.45) 30%, transparent 60%);
+    mask-image: linear-gradient(to top left, #000 0%, rgba(0, 0, 0, 0.45) 30%, transparent 60%);
+  }
+  .footer-grid {
+    display: grid;
+    gap: 2rem 3rem;
+  }
+  @media (min-width: 48rem) {
+    .footer-grid {
+      grid-template-columns: 1.4fr 1fr 1.2fr;
+      align-items: start;
+    }
   }
   .site-footer p {
-    margin: 0 0 0.4rem;
+    margin: 0;
   }
   .site-footer a {
     color: var(--bg);
-    text-decoration-color: var(--yellow);
+    text-decoration: none;
   }
   .site-footer a:hover {
     color: var(--yellow);
   }
   .footer-name {
+    display: inline-block;
+    margin-bottom: 0.35rem;
     font-weight: 600;
-    font-size: 1.25rem;
+    font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem);
+    letter-spacing: -0.02em;
+  }
+  .footer-nav {
+    display: grid;
+    gap: 0.5rem;
+    font-weight: 500;
+  }
+  .footer-nav a {
+    width: fit-content;
+  }
+  .footer-mail a {
+    font-size: 1.1rem;
+    font-weight: 500;
+    border-bottom: 2px solid var(--yellow);
+    padding-bottom: 0.1rem;
+  }
+  .label {
+    margin-bottom: 0.5rem !important;
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--yellow);
   }
   .small {
+    grid-column: 1 / -1;
+    padding-top: 1.25rem;
+    border-top: 1px solid color-mix(in srgb, var(--bg) 22%, transparent);
     font-size: 0.85rem;
     opacity: 0.8;
   }

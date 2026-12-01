@@ -16,6 +16,7 @@
       <span class="b b3"></span>
       <span class="b b4"></span>
       <span class="b b5"></span>
+      <span class="fill" aria-hidden="true"></span>
     </div>
   </div>
   <div class="frame-content">
@@ -72,6 +73,17 @@
   .b4 { inset: var(--o4) 0 var(--o4) var(--o4); border-width: var(--t4); border-color: var(--orange); border-radius: calc(var(--r) - var(--o4)) 0 0 calc(var(--r) - var(--o4)); }
   .b5 { inset: var(--o5) 0 var(--o5) var(--o5); border-width: var(--t5); border-color: var(--rust); border-radius: calc(var(--r) - var(--o5)) 0 0 calc(var(--r) - var(--o5)); }
   .b { border-right-width: 0; }
+
+  /* Fills the corner outside the bottom curve, so the teal band meets the teal footer
+     without a cream notch. Only the area outside the outer curve is painted. */
+  .fill {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: var(--r);
+    height: var(--r);
+    background: radial-gradient(circle at 100% 0%, transparent calc(var(--r) - 3px), var(--teal) calc(var(--r) - 2px));
+  }
 
   .frame-content {
     position: relative;
