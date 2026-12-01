@@ -1,0 +1,45 @@
+---
+// The straight-stripe motif from the live site: rust, orange, gold, yellow, then a teal base.
+// Band heights follow the live hero (34, 50, 50, 50) with cream gaps showing between them.
+interface Props {
+  variant?: "hero" | "footer";
+}
+const { variant = "hero" } = Astro.props;
+---
+
+<div class:list={["stripes", `stripes--${variant}`]} aria-hidden="true">
+  <span></span><span></span><span></span><span></span><span></span>
+</div>
+
+<style>
+  .stripes {
+    display: flex;
+    flex-direction: column;
+  }
+  .stripes span {
+    display: block;
+  }
+  .stripes span:nth-child(1) { background: var(--rust); }
+  .stripes span:nth-child(2) { background: var(--orange); }
+  .stripes span:nth-child(3) { background: var(--gold); }
+  .stripes span:nth-child(4) { background: var(--yellow); }
+  .stripes span:nth-child(5) { background: var(--teal); }
+
+  .stripes--hero {
+    gap: clamp(4px, 0.6vw, 8px);
+  }
+  .stripes--hero span:nth-child(1) { height: clamp(14px, 2.4vw, 34px); }
+  .stripes--hero span:nth-child(2),
+  .stripes--hero span:nth-child(3),
+  .stripes--hero span:nth-child(4) { height: clamp(20px, 3.5vw, 50px); }
+  .stripes--hero span:nth-child(5) { height: clamp(48px, 9vw, 130px); }
+
+  .stripes--footer {
+    gap: 3px;
+  }
+  .stripes--footer span:nth-child(1) { height: 6px; }
+  .stripes--footer span:nth-child(2),
+  .stripes--footer span:nth-child(3),
+  .stripes--footer span:nth-child(4) { height: 9px; }
+  .stripes--footer span:nth-child(5) { height: 28px; }
+</style>

@@ -1,0 +1,124 @@
+---
+import "../styles/global.css";
+import Stripes from "../components/Stripes.astro";
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const site = "John K Higginson";
+const { title, description = "Full-stack engineer building production AI agent systems and multi-tenant SaaS." } =
+  Astro.props;
+const pageTitle = title ? `${title} | ${site}` : site;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const year = new Date().getFullYear();
+const path = Astro.url.pathname;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="/fonts/tasa-orbiter-vf.woff2" as="font" type="font/woff2" crossorigin />
+    <meta name="theme-color" content="#2a5a8c" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:type" content="website" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="site-header wrap">
+      <a class="wordmark" href="/">John K Higginson</a>
+      <nav aria-label="Primary">
+        <a href="/#work" aria-current={path.startsWith("/work") ? "page" : undefined}>Work</a>
+        <a href="/resume" aria-current={path === "/resume" ? "page" : undefined}>Resume</a>
+        <a href="https://github.com/johnkhigginson">GitHub</a>
+        <a class="contact" href="mailto:johnkhigginson@gmail.com">Contact</a>
+      </nav>
+    </header>
+    <main id="main">
+      <slot />
+    </main>
+    <Stripes variant="footer" />
+    <footer class="site-footer">
+      <div class="wrap">
+        <p class="footer-name">John K Higginson</p>
+        <p>
+          Ammon, Idaho &middot; Remote &middot;
+          <a href="mailto:johnkhigginson@gmail.com">johnkhigginson@gmail.com</a>
+        </p>
+        <p class="small">&copy; {year}</p>
+      </div>
+    </footer>
+  </body>
+</html>
+
+<style>
+  .site-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem 2rem;
+    flex-wrap: wrap;
+    padding-block: 1.5rem;
+  }
+  .wordmark {
+    color: var(--ink);
+    font-weight: 600;
+    font-size: clamp(1.4rem, 1.1rem + 1vw, 1.75rem);
+    letter-spacing: -0.02em;
+    text-decoration: none;
+  }
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.6rem;
+    font-weight: 500;
+    font-size: 0.98rem;
+  }
+  nav a {
+    color: var(--ink);
+    text-decoration: none;
+  }
+  nav a:hover,
+  nav a[aria-current="page"] {
+    color: var(--link-hover);
+  }
+  nav .contact {
+    color: var(--orange);
+    font-weight: 700;
+  }
+  main {
+    padding-bottom: clamp(3rem, 8vw, 6rem);
+  }
+  .site-footer {
+    background: var(--teal);
+    color: var(--bg);
+    padding-block: 2rem 3rem;
+  }
+  .site-footer p {
+    margin: 0 0 0.4rem;
+  }
+  .site-footer a {
+    color: var(--bg);
+    text-decoration-color: var(--yellow);
+  }
+  .site-footer a:hover {
+    color: var(--yellow);
+  }
+  .footer-name {
+    font-weight: 600;
+    font-size: 1.25rem;
+  }
+  .small {
+    font-size: 0.85rem;
+    opacity: 0.8;
+  }
+</style>

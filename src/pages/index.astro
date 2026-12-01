@@ -1,0 +1,114 @@
+---
+import { getCollection } from "astro:content";
+import Base from "../layouts/Base.astro";
+import Stripes from "../components/Stripes.astro";
+
+const work = (await getCollection("work", ({ data }) => !data.draft)).sort((a, b) => a.data.order - b.data.order);
+const ai = (s: string) => s.replace(/\bAI\b/g, '<span class="ai">AI</span>');
+---
+
+<Base>
+  <section class="hero">
+    <div class="wrap">
+      <p class="eyebrow">Engineer &middot; Ammon, Idaho &middot; Remote</p>
+      <h1>I build production <span class="ai">AI</span> agent systems and the software around them.</h1>
+    </div>
+    <Stripes />
+  </section>
+
+  <section class="wrap intro">
+    <div class="prose">
+    <p class="lead">
+      I'm a full-stack engineer with 7 years of shipping production software and 5 years of leading teams. Most of that
+      time I've been the engineer who scopes the work with the client, designs the system, and ships it, across more
+      than 100 engagements in healthcare, real estate, financial services, ecommerce, and government.
+    </p>
+    <p>
+      Lately that means agent systems that are safe to run unattended: agents that never hold credentials, writes that
+      wait for a person's approval, and tooling that treats everything an agent reads as data. I work in C# and .NET,
+      TypeScript, Python, SQL Server, and Postgres.
+    </p>
+    <p><a href="/resume">Read my resume</a> or email <a href="mailto:johnkhigginson@gmail.com">johnkhigginson@gmail.com</a>.</p>
+    </div>
+  </section>
+
+  <section id="work" class="wrap" aria-labelledby="work-heading">
+    <h2 id="work-heading">Selected work</h2>
+    <ol class="work-list">
+      {
+        work.map((item) => (
+          <li>
+            <a class="card" href={`/work/${item.id}`}>
+              <span class="meta">
+                {item.data.year} &middot; {item.data.role}
+              </span>
+              <span class="title" set:html={ai(item.data.title)} />
+              <span class="summary" set:html={ai(item.data.summary)} />
+              <span class="stack">{item.data.stack.join(" · ")}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+</Base>
+
+<style>
+  .hero {
+    padding-top: clamp(3rem, 9vw, 7rem);
+  }
+  .hero h1 {
+    max-width: 16ch;
+    margin-bottom: clamp(2.5rem, 6vw, 4.5rem);
+  }
+  .intro {
+    padding-top: clamp(2.5rem, 6vw, 4.5rem);
+  }
+  .lead {
+    color: var(--ink);
+    font-size: clamp(1.15rem, 1rem + 0.5vw, 1.35rem);
+    line-height: 1.5;
+  }
+  .work-list {
+    list-style: none;
+    padding: 0;
+    margin: 2rem 0 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+    gap: 2.5rem 2rem;
+  }
+  .work-list li {
+    border-top: 4px solid var(--rust);
+  }
+  .work-list li:nth-child(3n + 2) {
+    border-top-color: var(--orange);
+  }
+  .work-list li:nth-child(3n) {
+    border-top-color: var(--teal);
+  }
+  .card {
+    display: grid;
+    gap: 0.5rem;
+    padding-top: 1.1rem;
+    color: inherit;
+    text-decoration: none;
+  }
+  .card:hover .title {
+    color: var(--link-hover);
+  }
+  .meta,
+  .stack {
+    font-size: 0.88rem;
+    color: var(--meta);
+  }
+  .stack {
+    font-weight: 500;
+  }
+  .title {
+    color: var(--ink);
+    font-weight: 600;
+    font-size: 1.4rem;
+    line-height: 1.2;
+    letter-spacing: -0.015em;
+  }
+</style>

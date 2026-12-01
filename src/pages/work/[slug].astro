@@ -1,0 +1,105 @@
+---
+import { getCollection, render } from "astro:content";
+import Base from "../../layouts/Base.astro";
+
+export async function getStaticPaths() {
+  const work = await getCollection("work", ({ data }) => !data.draft);
+  return work.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const { title, summary, role, stack, year, link, linkLabel } = entry.data;
+const ai = (s: string) => s.replace(/\bAI\b/g, '<span class="ai">AI</span>');
+---
+
+<Base title={title} description={summary}>
+  <article class="wrap case">
+    <header class="case-head">
+      <p class="eyebrow"><a href="/#work">Selected work</a></p>
+      <h1 set:html={ai(title)} />
+      <p class="lede" set:html={ai(summary)} />
+    </header>
+    <div class="case-body">
+      <dl class="facts">
+        <div><dt>Role</dt><dd>{role}</dd></div>
+        <div><dt>Year</dt><dd>{year}</dd></div>
+        <div><dt>Stack</dt><dd>{stack.join(", ")}</dd></div>
+        {link && (
+          <div>
+            <dt>Link</dt>
+            <dd><a href={link}>{linkLabel ?? link}</a></dd>
+          </div>
+        )}
+      </dl>
+      <div class="prose content">
+        <Content />
+      </div>
+    </div>
+  </article>
+</Base>
+
+<style>
+  .case-head {
+    padding-top: clamp(3rem, 8vw, 6rem);
+    padding-bottom: clamp(2rem, 5vw, 3rem);
+    border-bottom: 4px solid var(--rust);
+  }
+  .case-head h1 {
+    font-size: clamp(2.25rem, 1.4rem + 3.4vw, 4.25rem);
+    max-width: 20ch;
+  }
+  .eyebrow a {
+    color: var(--meta);
+    text-decoration: none;
+  }
+  .eyebrow a:hover {
+    color: var(--link-hover);
+  }
+  .lede {
+    color: var(--ink);
+    font-size: clamp(1.15rem, 1rem + 0.5vw, 1.35rem);
+    line-height: 1.5;
+    max-width: var(--measure);
+    margin: 0;
+  }
+  .case-body {
+    display: grid;
+    gap: 2rem 4rem;
+    padding-top: 2.5rem;
+  }
+  @media (min-width: 60rem) {
+    .case-body {
+      grid-template-columns: 14rem 1fr;
+    }
+    .facts {
+      position: sticky;
+      top: 2rem;
+      align-self: start;
+    }
+  }
+  .facts {
+    margin: 0;
+    display: grid;
+    gap: 1rem;
+    font-size: 0.95rem;
+  }
+  dt {
+    font-weight: 500;
+    font-size: 0.78rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--meta);
+  }
+  dd {
+    margin: 0.2rem 0 0;
+    color: var(--ink);
+  }
+  .content :global(h2) {
+    font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem);
+    margin-top: 1.6em;
+  }
+  .content :global(h2:first-child) {
+    margin-top: 0;
+  }
+</style>

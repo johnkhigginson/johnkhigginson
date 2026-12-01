@@ -1,0 +1,142 @@
+/* Palette, type and weights match the live johnkhigginson.com (straight-stripe rebrand, TASA Orbiter swap, Nov 2026). */
+
+@font-face {
+  font-family: "TASA Orbiter";
+  src: url("/fonts/tasa-orbiter-vf.woff2") format("woff2");
+  font-weight: 400 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --bg: #f2eadb;
+  --ink: #1e2a38;
+  --muted: #3a4553;
+  --meta: #5a6573;
+  --hairline: #d9cdb8;
+  --surface: #e6dcc9;
+
+  --rust: #d8412e;
+  --orange: #ec6f2d;
+  --gold: #f39a35;
+  --yellow: #f6b858;
+  --teal: #2a5a8c;
+
+  --link: #ec6f2d;
+  --link-hover: #d8412e;
+
+  --font: "TASA Orbiter", system-ui, -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+
+  --measure: 42rem;
+  --wide: 72rem;
+  --gutter: clamp(1.25rem, 4vw, 3rem);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--muted);
+  font: 400 1.0625rem/1.6 var(--font);
+  font-synthesis: none;
+}
+
+h1,
+h2,
+h3 {
+  color: var(--ink);
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  margin: 0 0 0.5em;
+  text-wrap: balance;
+}
+
+h1 {
+  font-weight: 500;
+  font-size: clamp(2.75rem, 1.4rem + 5.2vw, 5.75rem);
+  letter-spacing: -0.035em;
+  line-height: 1.04;
+}
+h2 {
+  font-size: clamp(2rem, 1.5rem + 2vw, 3rem);
+  margin-top: 2em;
+}
+h3 {
+  font-size: clamp(1.3rem, 1.1rem + 0.6vw, 1.6rem);
+}
+
+p,
+ul,
+ol {
+  margin: 0 0 1.1em;
+}
+
+strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+a {
+  color: var(--ink);
+  text-decoration-color: var(--link);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.2em;
+}
+a:hover {
+  color: var(--link-hover);
+  text-decoration-color: var(--link-hover);
+}
+
+:focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+/* TASA Orbiter's capital I reads as a lowercase l next to A. Matches the live site's fix. */
+.ai {
+  letter-spacing: 0.06em;
+}
+h1 .ai {
+  letter-spacing: 0.02em;
+}
+
+.wrap {
+  width: min(100% - 2 * var(--gutter), var(--wide));
+  margin-inline: auto;
+}
+
+.prose {
+  max-width: var(--measure);
+}
+
+.eyebrow {
+  font-weight: 500;
+  font-size: 0.8rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--meta);
+  margin: 0 0 1.25rem;
+}
+
+.skip {
+  position: absolute;
+  left: -999px;
+}
+.skip:focus {
+  left: var(--gutter);
+  top: 1rem;
+  z-index: 10;
+  background: var(--bg);
+  padding: 0.5rem 0.75rem;
+}

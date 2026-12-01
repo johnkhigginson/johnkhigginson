@@ -1,0 +1,301 @@
+---
+import Base from "../layouts/Base.astro";
+import { resume as r } from "../data/resume";
+
+const ai = (s: string) => s.replace(/\bAI\b/g, '<span class="ai">AI</span>');
+---
+
+<Base title="Resume" description={r.headline}>
+  <article class="wrap resume">
+    <div class="print-stripes" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+
+    <header class="resume-head">
+      <h1>{r.name}</h1>
+      <p class="headline" set:html={ai(r.headline)} />
+      <ul class="contact">
+        {r.contact.map((c) => <li>{c.href ? <a href={c.href}>{c.label}</a> : c.label}</li>)}
+      </ul>
+      <p class="download"><a href="/resume.pdf">Download as PDF</a></p>
+    </header>
+
+    <section>
+      <h2>Summary</h2>
+      <p set:html={ai(r.summary)} />
+    </section>
+
+    <section>
+      <h2 set:html={ai("AI and agent systems")} />
+      <ul class="bullets">
+        {r.aiWork.map((b) => <li><strong set:html={ai(b.lead)} /> <span set:html={ai(b.text)} /></li>)}
+      </ul>
+    </section>
+
+    <section>
+      <h2>Experience</h2>
+      {
+        r.experience.map((job) => (
+          <div class="job">
+            <h3>
+              {job.company}
+              <span class="place">, {job.place}</span>
+            </h3>
+            {job.descriptor && <p class="descriptor">{job.descriptor}</p>}
+            {job.roles.map((role) => (
+              <div class="role">
+                <p class="role-line">
+                  <strong>{role.title}</strong>
+                  <span class="dates">{role.dates}</span>
+                </p>
+                <ul class="bullets">
+                  {role.bullets.map((b) => <li set:html={ai(b)} />)}
+                </ul>
+              </div>
+            ))}
+          </div>
+        ))
+      }
+    </section>
+
+    <section>
+      <h2>Projects and open source</h2>
+      <ul class="bullets">
+        {
+          r.projects.map((p) => (
+            <li>
+              <strong>{p.name}</strong> <span class="muted">({p.stack})</span>. {p.text}
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <section>
+      <h2>Skills</h2>
+      <dl class="skills">
+        {
+          r.skills.map((s) => (
+            <div>
+              <dt set:html={ai(s.tier)} />
+              <dd>{s.items}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </section>
+
+    <section>
+      <h2>Education</h2>
+      <ul class="plain">
+        {r.education.map((e) => <li><strong>{e.name}</strong>, {e.detail}</li>)}
+      </ul>
+    </section>
+  </article>
+</Base>
+
+<style>
+  .resume {
+    max-width: 52rem;
+    padding-top: clamp(2.5rem, 6vw, 4.5rem);
+  }
+  .print-stripes {
+    display: none;
+  }
+  .resume-head {
+    padding-bottom: 1.75rem;
+    border-bottom: 4px solid var(--rust);
+    margin-bottom: 0.5rem;
+  }
+  .resume-head h1 {
+    font-size: clamp(2.5rem, 1.6rem + 3.6vw, 4.25rem);
+    margin-bottom: 0.25em;
+  }
+  .headline {
+    color: var(--ink);
+    font-size: clamp(1.1rem, 1rem + 0.4vw, 1.3rem);
+    margin-bottom: 1rem;
+  }
+  .contact {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 1.25rem;
+    font-size: 0.95rem;
+  }
+  .download {
+    margin: 1rem 0 0;
+    font-weight: 500;
+  }
+  .resume h2 {
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--teal);
+    margin: 2.25rem 0 0.9rem;
+    padding-bottom: 0.4rem;
+    border-bottom: 1px solid var(--hairline);
+  }
+  .resume h3 {
+    font-size: 1.3rem;
+    margin: 1.5rem 0 0.2rem;
+  }
+  .place {
+    color: var(--meta);
+    font-weight: 400;
+  }
+  .descriptor,
+  .muted {
+    color: var(--meta);
+  }
+  .descriptor {
+    font-size: 0.95rem;
+    margin-bottom: 0.75rem;
+  }
+  .role-line {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0 1rem;
+    margin: 1rem 0 0.4rem;
+  }
+  .dates {
+    color: var(--meta);
+    font-weight: 500;
+  }
+  .bullets {
+    padding-left: 1.1rem;
+    margin: 0;
+  }
+  .bullets li {
+    margin-bottom: 0.5rem;
+  }
+  .bullets li::marker {
+    color: var(--orange);
+  }
+  .plain {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .skills {
+    margin: 0;
+    display: grid;
+    gap: 0.6rem;
+  }
+  .skills div {
+    display: grid;
+    gap: 0 1.25rem;
+  }
+  @media (min-width: 40rem) {
+    .skills div {
+      grid-template-columns: 11rem 1fr;
+    }
+  }
+  .skills dt {
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .skills dd {
+    margin: 0;
+  }
+
+  @media print {
+    @page {
+      size: letter;
+      margin: 0.5in 0.55in;
+    }
+    :global(html),
+    :global(body) {
+      background: #fff;
+    }
+    :global(body) {
+      font-size: 9.3pt;
+      line-height: 1.38;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    :global(.site-header),
+    :global(.site-footer),
+    :global(.stripes--footer),
+    :global(.skip),
+    .download {
+      display: none !important;
+    }
+    :global(main) {
+      padding: 0 !important;
+    }
+    .resume {
+      width: 100%;
+      max-width: none;
+      padding: 0;
+    }
+    .print-stripes {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      margin-bottom: 14pt;
+    }
+    .print-stripes span:nth-child(1) { height: 3px; background: var(--rust); }
+    .print-stripes span:nth-child(2) { height: 4px; background: var(--orange); }
+    .print-stripes span:nth-child(3) { height: 4px; background: var(--gold); }
+    .print-stripes span:nth-child(4) { height: 4px; background: var(--yellow); }
+    .print-stripes span:nth-child(5) { height: 8px; background: var(--teal); }
+    .resume-head {
+      padding-bottom: 8pt;
+      border-bottom-width: 2px;
+    }
+    .resume-head h1 {
+      font-size: 26pt;
+    }
+    .headline {
+      font-size: 11.5pt;
+      margin-bottom: 5pt;
+    }
+    .contact {
+      font-size: 8.8pt;
+      gap: 2pt 12pt;
+    }
+    .contact a {
+      text-decoration: none;
+    }
+    .resume h2 {
+      font-size: 8.6pt;
+      margin: 10pt 0 4pt;
+      padding-bottom: 2pt;
+    }
+    .resume h3 {
+      font-size: 11pt;
+      margin: 8pt 0 1pt;
+    }
+    .descriptor {
+      font-size: 8.8pt;
+      margin-bottom: 3pt;
+    }
+    .role-line {
+      margin: 5pt 0 2pt;
+    }
+    .bullets li {
+      margin-bottom: 2.5pt;
+    }
+    .bullets li,
+    .skills div,
+    .role-line {
+      break-inside: avoid;
+    }
+    .resume h2,
+    .resume h3 {
+      break-after: avoid;
+    }
+    .skills {
+      gap: 3pt;
+    }
+    .skills div {
+      grid-template-columns: 9.5rem 1fr;
+    }
+    p {
+      margin-bottom: 4pt;
+    }
+  }
+</style>
