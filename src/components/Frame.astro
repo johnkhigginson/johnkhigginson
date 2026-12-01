@@ -1,0 +1,109 @@
+---
+// 1970s supergraphic frame for inner pages. The stripe bundle runs in along the top, turns the
+// corner down the left edge, and turns again along the bottom, where the outer teal band meets the
+// teal footer. Bands are nested boxes with concentric rounded corners.
+//
+// Motion (CSS only, off under reduced motion):
+//  - the top run sweeps in from the right on load
+//  - the rest of the frame draws downward as the page scrolls, so the rail doubles as a progress bar
+---
+
+<div class="frame">
+  <div class="bands" aria-hidden="true">
+    <div class="bands-inner">
+      <span class="b b1"></span>
+      <span class="b b2"></span>
+      <span class="b b3"></span>
+      <span class="b b4"></span>
+      <span class="b b5"></span>
+    </div>
+  </div>
+  <div class="frame-content">
+    <slot />
+  </div>
+</div>
+
+<style>
+  .frame {
+    /* Scale for the whole bundle: thinner on small screens. */
+    --k: 0.5;
+    --g: calc(var(--k) * 5px);
+    --t1: calc(var(--k) * 22px); /* teal, outermost */
+    --t2: calc(var(--k) * 12px); /* yellow */
+    --t3: calc(var(--k) * 12px); /* gold */
+    --t4: calc(var(--k) * 12px); /* orange */
+    --t5: calc(var(--k) * 8px); /* rust, innermost */
+    --o2: calc(var(--t1) + var(--g));
+    --o3: calc(var(--o2) + var(--t2) + var(--g));
+    --o4: calc(var(--o3) + var(--t3) + var(--g));
+    --o5: calc(var(--o4) + var(--t4) + var(--g));
+    --rail: calc(var(--o5) + var(--t5));
+    --r: calc(var(--k) * 150px);
+
+    position: relative;
+    padding: calc(var(--rail) + clamp(2rem, 6vw, 4.5rem)) 0 calc(var(--rail) + clamp(3rem, 7vw, 5rem))
+      calc(var(--rail) + 0.5rem);
+  }
+  @media (min-width: 40rem) {
+    .frame {
+      --k: 0.75;
+    }
+  }
+  @media (min-width: 64rem) {
+    .frame {
+      --k: 1;
+    }
+  }
+
+  .bands,
+  .bands-inner {
+    position: absolute;
+    inset: 0;
+  }
+  .b {
+    position: absolute;
+    right: 0;
+    border-style: solid;
+    border-right: 0;
+  }
+  .b1 { inset: 0 0 0 0; border-width: var(--t1); border-color: var(--teal); border-radius: var(--r) 0 0 var(--r); }
+  .b2 { inset: var(--o2) 0 var(--o2) var(--o2); border-width: var(--t2); border-color: var(--yellow); border-radius: calc(var(--r) - var(--o2)) 0 0 calc(var(--r) - var(--o2)); }
+  .b3 { inset: var(--o3) 0 var(--o3) var(--o3); border-width: var(--t3); border-color: var(--gold); border-radius: calc(var(--r) - var(--o3)) 0 0 calc(var(--r) - var(--o3)); }
+  .b4 { inset: var(--o4) 0 var(--o4) var(--o4); border-width: var(--t4); border-color: var(--orange); border-radius: calc(var(--r) - var(--o4)) 0 0 calc(var(--r) - var(--o4)); }
+  .b5 { inset: var(--o5) 0 var(--o5) var(--o5); border-width: var(--t5); border-color: var(--rust); border-radius: calc(var(--r) - var(--o5)) 0 0 calc(var(--r) - var(--o5)); }
+  .b { border-right-width: 0; }
+
+  .frame-content {
+    position: relative;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .bands-inner {
+      animation: sweep-in 1100ms cubic-bezier(0.22, 1, 0.36, 1) 100ms both;
+    }
+    @supports (animation-timeline: scroll()) {
+      .bands {
+        animation: draw-down linear both;
+        animation-timeline: scroll(root);
+      }
+    }
+  }
+
+  @keyframes sweep-in {
+    from { clip-path: inset(0 0 0 100%); }
+    to { clip-path: inset(0 0 0 0); }
+  }
+  @keyframes draw-down {
+    from { clip-path: inset(0 0 calc(100% - 45vh) 0); }
+    to { clip-path: inset(0 0 0 0); }
+  }
+
+  @media print {
+    .bands {
+      display: none;
+    }
+    .frame {
+      padding: 0;
+    }
+  }
+</style>

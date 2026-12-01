@@ -5,6 +5,7 @@ role: Designer and sole engineer
 stack: [Python, Claude Agent SDK, Claude Code, Linux]
 year: "2026"
 order: 1
+diagram: agent-flow
 ---
 
 ## The problem

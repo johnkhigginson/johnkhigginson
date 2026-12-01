@@ -1,15 +1,24 @@
 ---
 import "../styles/global.css";
 import Stripes from "../components/Stripes.astro";
+import Frame from "../components/Frame.astro";
 
 interface Props {
   title?: string;
   description?: string;
+  /** Wrap the page in the corner-turn stripe frame (inner pages). */
+  framed?: boolean;
+  /** Keep this page out of search results. */
+  noindex?: boolean;
 }
 
 const site = "John K Higginson";
-const { title, description = "Full-stack engineer building production AI agent systems and multi-tenant SaaS." } =
-  Astro.props;
+const {
+  title,
+  description = "Full-stack engineer building production AI agent systems and multi-tenant SaaS.",
+  framed = false,
+  noindex = false,
+} = Astro.props;
 const pageTitle = title ? `${title} | ${site}` : site;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const year = new Date().getFullYear();
@@ -24,6 +33,7 @@ const path = Astro.url.pathname;
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex" />}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="preload" href="/fonts/tasa-orbiter-vf.woff2" as="font" type="font/woff2" crossorigin />
     <meta name="theme-color" content="#2a5a8c" />
@@ -39,16 +49,15 @@ const path = Astro.url.pathname;
       <a class="wordmark" href="/">John K Higginson</a>
       <nav aria-label="Primary">
         <a href="/#work" aria-current={path.startsWith("/work") ? "page" : undefined}>Work</a>
-        <a href="/resume" aria-current={path === "/resume" ? "page" : undefined}>Resume</a>
         <a href="https://github.com/johnkhigginson">GitHub</a>
-        <a class="contact" href="mailto:johnkhigginson@gmail.com">Contact</a>
+        <a class="contact" href="/contact" aria-current={path === "/contact" ? "page" : undefined}>Contact</a>
       </nav>
       </div>
     </header>
-    <main id="main">
-      <slot />
+    <main id="main" class:list={{ framed }}>
+      {framed ? <Frame><slot /></Frame> : <slot />}
     </main>
-    <Stripes variant="footer" />
+    {!framed && <Stripes variant="footer" />}
     <footer class="site-footer">
       <div class="wrap">
         <p class="footer-name">John K Higginson</p>
@@ -67,9 +76,7 @@ const path = Astro.url.pathname;
     position: sticky;
     top: 0;
     z-index: 20;
-    background: color-mix(in srgb, var(--bg) 96%, transparent);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
+    background: var(--bg);
     border-bottom: 1px solid transparent;
     view-transition-name: site-header;
   }
@@ -139,6 +146,9 @@ const path = Astro.url.pathname;
   }
   main {
     padding-bottom: clamp(3rem, 8vw, 6rem);
+  }
+  main.framed {
+    padding-bottom: 0;
   }
   .site-footer {
     background: var(--teal);

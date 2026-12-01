@@ -1,0 +1,311 @@
+---
+import Base from "../layouts/Base.astro";
+import { site } from "../data/site";
+---
+
+<Base title="Contact" description="Get in touch with John K Higginson." framed>
+  <div class="wrap contact">
+    <section class="intro">
+      <p class="code rise">Contact</p>
+      <h1>Let's talk.</h1>
+      <p class="rise" style="--delay: 160ms">
+        Questions, ideas, or something you're building? The form below comes straight to my inbox, or you can copy my address and use your own email.
+      </p>
+
+      <div class="email rise" style="--delay: 220ms">
+        <a href={`mailto:${site.email}`} class="address">{site.email}</a>
+        <button type="button" class="copy" data-copy={site.email}>
+          <span class="copy-label">Copy email</span>
+        </button>
+      </div>
+
+      <ul class="links rise" style="--delay: 280ms">
+        <li><a href={site.linkedin}>LinkedIn</a></li>
+        <li><a href={site.github}>GitHub</a></li>
+      </ul>
+    </section>
+
+    <section class="form-wrap rise" style="--delay: 200ms" aria-labelledby="form-heading">
+      <h2 id="form-heading" class="sr-only">Send a message</h2>
+      <form id="contact-form" action="/api/contact" method="post" novalidate>
+        <div class="row">
+          <label>
+            <span>Name</span>
+            <input name="name" autocomplete="name" required maxlength="100" />
+          </label>
+          <label>
+            <span>Email</span>
+            <input name="email" type="email" autocomplete="email" required maxlength="200" />
+          </label>
+        </div>
+        <label>
+          <span>Company <em>(optional)</em></span>
+          <input name="company" autocomplete="organization" maxlength="120" />
+        </label>
+        <label>
+          <span>Message</span>
+          <textarea name="message" rows="7" required minlength="10" maxlength="5000"></textarea>
+        </label>
+
+        <!-- Honeypot: hidden from people, tempting to bots. -->
+        <label class="hp" aria-hidden="true">
+          Website <input name="website" tabindex="-1" autocomplete="off" />
+        </label>
+
+        <div class="cf-turnstile" data-sitekey={site.turnstileSiteKey} data-theme="light"></div>
+
+        <div class="actions">
+          <button type="submit" class="send">Send message</button>
+          <p class="status" role="status" aria-live="polite"></p>
+        </div>
+      </form>
+      <noscript>
+        <p class="status">This form needs JavaScript. You can email me at <a href={`mailto:${site.email}`}>{site.email}</a>.</p>
+      </noscript>
+    </section>
+  </div>
+</Base>
+
+<script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+
+<script define:vars={{ email: site.email }}>
+  // Copy email
+  document.querySelectorAll("[data-copy]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const label = btn.querySelector(".copy-label");
+      try {
+        await navigator.clipboard.writeText(btn.dataset.copy);
+        label.textContent = "Copied";
+        btn.classList.add("done");
+      } catch {
+        label.textContent = "Press Ctrl+C";
+      }
+      setTimeout(() => {
+        label.textContent = "Copy email";
+        btn.classList.remove("done");
+      }, 2200);
+    });
+  });
+
+  // Contact form
+  const form = document.getElementById("contact-form");
+  const status = form.querySelector(".status");
+  const button = form.querySelector(".send");
+  const messages = {
+    invalid: "Please check the highlighted fields.",
+    verification_failed: "The spam check didn't pass. Please try again.",
+    not_configured: `The form isn't connected yet. Please email me at ${email}.`,
+    send_failed: `Something went wrong sending that. Please email me at ${email}.`,
+  };
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    form.querySelectorAll("[aria-invalid]").forEach((el) => el.removeAttribute("aria-invalid"));
+    status.className = "status";
+    status.textContent = "Sending...";
+    button.disabled = true;
+
+    try {
+      const res = await fetch(form.action, { method: "POST", body: new FormData(form) });
+      const data = await res.json().catch(() => ({}));
+      if (data.ok) {
+        form.reset();
+        status.classList.add("ok");
+        status.textContent = "Thanks. Your message is on its way, and I'll reply soon.";
+      } else {
+        (data.fields || []).forEach((f) => form.elements[f]?.setAttribute("aria-invalid", "true"));
+        status.classList.add("err");
+        status.textContent = messages[data.error] || messages.send_failed;
+      }
+    } catch {
+      status.classList.add("err");
+      status.textContent = messages.send_failed;
+    } finally {
+      button.disabled = false;
+      if (window.turnstile) window.turnstile.reset();
+    }
+  });
+</script>
+
+<style>
+  .contact {
+    display: grid;
+    gap: 3rem 5rem;
+  }
+  @media (min-width: 60rem) {
+    .contact {
+      grid-template-columns: 1fr 1.15fr;
+      align-items: start;
+    }
+  }
+  .code {
+    font-weight: 500;
+    font-size: 0.8rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--meta);
+    margin: 0 0 1.25rem;
+  }
+  .intro h1 {
+    font-size: clamp(2.5rem, 1.6rem + 3.6vw, 4.5rem);
+  }
+  .intro p {
+    color: var(--ink);
+    font-size: 1.1rem;
+    max-width: 30rem;
+  }
+  .email {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1rem;
+    margin: 1.75rem 0 1.25rem;
+  }
+  .address {
+    font-size: clamp(1.15rem, 1rem + 0.6vw, 1.45rem);
+    font-weight: 500;
+    color: var(--ink);
+  }
+  .copy {
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 600;
+    padding: 0.45rem 0.9rem;
+    border: 1.5px solid var(--ink);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--ink);
+    cursor: pointer;
+    transition: background-color 200ms ease, color 200ms ease;
+  }
+  .copy:hover {
+    background: var(--ink);
+    color: var(--bg);
+  }
+  .copy.done {
+    background: var(--teal);
+    border-color: var(--teal);
+    color: var(--bg);
+  }
+  .links {
+    list-style: none;
+    display: flex;
+    gap: 1.5rem;
+    padding: 0;
+    font-weight: 500;
+  }
+
+  .form-wrap {
+    padding: clamp(1.25rem, 3vw, 2rem);
+    border: 1.5px solid var(--ink);
+    border-top: 6px solid var(--orange);
+    background: color-mix(in srgb, var(--bg) 60%, #fff);
+  }
+  form {
+    display: grid;
+    gap: 1.1rem;
+  }
+  .row {
+    display: grid;
+    gap: 1.1rem;
+  }
+  @media (min-width: 36rem) {
+    .row {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  label {
+    display: grid;
+    gap: 0.35rem;
+  }
+  label span {
+    font-weight: 500;
+    font-size: 0.75rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--meta);
+  }
+  label em {
+    font-style: normal;
+    letter-spacing: 0.04em;
+    text-transform: none;
+  }
+  input,
+  textarea {
+    font: inherit;
+    color: var(--ink);
+    padding: 0.7rem 0.8rem;
+    border: 1px solid var(--hairline);
+    border-bottom: 2px solid var(--ink);
+    border-radius: 0;
+    background: #fffdf8;
+    transition: border-color 150ms ease, box-shadow 150ms ease;
+  }
+  textarea {
+    resize: vertical;
+    min-height: 9rem;
+  }
+  input:focus,
+  textarea:focus {
+    outline: none;
+    border-bottom-color: var(--orange);
+    box-shadow: 0 2px 0 var(--orange);
+  }
+  [aria-invalid="true"] {
+    border-bottom-color: var(--rust);
+    background: color-mix(in srgb, var(--rust) 6%, #fffdf8);
+  }
+  .hp {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.25rem;
+  }
+  .send {
+    font: inherit;
+    font-weight: 600;
+    padding: 0.8rem 1.4rem;
+    border: 0;
+    border-radius: 999px;
+    background: var(--teal);
+    color: var(--bg);
+    cursor: pointer;
+    transition: background-color 200ms ease, translate 200ms ease;
+  }
+  .send:hover {
+    background: var(--rust);
+    translate: 0 -2px;
+  }
+  .send:disabled {
+    opacity: 0.6;
+    cursor: wait;
+    translate: none;
+  }
+  .status {
+    margin: 0;
+    font-size: 0.95rem;
+    color: var(--meta);
+  }
+  .status.ok {
+    color: #2d7a50;
+    font-weight: 500;
+  }
+  .status.err {
+    color: var(--rust);
+    font-weight: 500;
+  }
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+</style>

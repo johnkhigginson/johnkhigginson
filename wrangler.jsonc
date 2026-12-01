@@ -1,10 +1,32 @@
 {
-  // Static assets only. No Worker script, so every request is a free static asset request.
+  // Static site plus one small Worker for the contact form.
+  // Only /api/* runs the Worker script; every other request is served straight from assets,
+  // so page views stay free and unlimited.
   "name": "johnkhigginson-site",
+  "main": "src/worker.ts",
   "compatibility_date": "2026-12-01",
   "assets": {
     "directory": "./dist",
+    "binding": "ASSETS",
     "html_handling": "drop-trailing-slash",
-    "not_found_handling": "404-page"
-  }
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/api/*"]
+  },
+  "vars": {
+    "CONTACT_FROM": "contact@johnkhigginson.com",
+    "CONTACT_TO": "johnkhigginson@gmail.com"
+  },
+  // TURNSTILE_SECRET is a secret, set in the dashboard (Settings > Variables and Secrets).
+  //
+  // Email delivery needs Cloudflare Email Routing on johnkhigginson.com with
+  // johnkhigginson@gmail.com verified as a destination. Once that's done, add:
+  //
+  //   "send_email": [{ "name": "EMAIL", "destination_address": "johnkhigginson@gmail.com" }]
+  //
+  // Until then the form verifies Turnstile and then answers "not configured", and the page
+  // tells the visitor to email directly.
+  "observability": { "enabled": true },
+
+  // Required by `wrangler preview`, which Workers Builds runs for non-production branches.
+  "previews": {}
 }

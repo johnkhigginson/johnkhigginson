@@ -3,9 +3,15 @@ import { getCollection } from "astro:content";
 import Base from "../layouts/Base.astro";
 import Stripes from "../components/Stripes.astro";
 
+import { ai, projectNumber, projectColor } from "../lib/work";
+
 const work = (await getCollection("work", ({ data }) => !data.draft)).sort((a, b) => a.data.order - b.data.order);
-const ai = (s: string) => s.replace(/\bAI\b/g, '<span class="ai">AI</span>');
 const colors = ["var(--rust)", "var(--orange)", "var(--gold)", "var(--teal)"];
+const readouts = [
+  { value: "~29", label: "Claude agents in daily operation" },
+  { value: "0", label: "credentials any agent can read" },
+  { value: "1", label: "approval per exact command" },
+];
 const focus = [
   {
     title: "Agent systems",
@@ -25,7 +31,7 @@ const focus = [
 <Base>
   <section class="hero">
     <div class="wrap">
-      <p class="eyebrow rise">Engineer &middot; Ammon, Idaho &middot; Remote</p>
+      <p class="eyebrow rise">Engineer &middot; Ammon, Idaho</p>
       <h1>
         <span class="line rise" style="--delay: 60ms">I build production</span>
         <span class="line rise" style="--delay: 140ms"><span class="ai">AI</span> agent systems</span>
@@ -43,8 +49,8 @@ const focus = [
         <div class="intro-side reveal">
           <p>I work in C# and .NET, TypeScript, Python, SQL Server, and Postgres.</p>
           <p class="ctas">
-            <a class="btn" href="/resume">Read my resume</a>
-            <a class="btn btn--ghost" href="mailto:johnkhigginson@gmail.com">Get in touch</a>
+            <a class="btn" href="#work">See my work</a>
+            <a class="btn btn--ghost" href="/contact">Get in touch</a>
           </p>
         </div>
       </div>
@@ -62,14 +68,38 @@ const focus = [
     }
   </section>
 
+  <section class="night" aria-labelledby="night-heading">
+    <div class="sky" aria-hidden="true"></div>
+    <div class="wrap night-inner">
+      <p class="night-code reveal">Featured project <span>Agent systems</span></p>
+      <h2 id="night-heading" class="reveal">Agents that never touch a credential.</h2>
+      <p class="night-text reveal">
+        A self-hosted platform where Claude agents run real operational work. Brokers hold every secret, and anything
+        risky waits for a person to approve the exact command.
+      </p>
+      <dl class="readouts">
+        {
+          readouts.map((r, i) => (
+            <div class="readout reveal" style={`--c: ${colors[i]}`}>
+              <dt>{r.label}</dt>
+              <dd>{r.value}</dd>
+            </div>
+          ))
+        }
+      </dl>
+      <p class="reveal"><a class="btn" href="/work/agent-operations">Read the case study</a></p>
+    </div>
+    <div class="trail" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+  </section>
+
   <section id="work" class="wrap work" aria-labelledby="work-heading">
     <h2 id="work-heading" class="reveal">Selected work</h2>
     <ol class="work-list">
       {
         work.map((item, i) => (
-          <li class="reveal" style={`--c: ${colors[i % colors.length]}`}>
+          <li class="reveal" style={`--c: ${projectColor(item.data.order)}`}>
             <a class="row" href={`/work/${item.id}`}>
-              <span class="num">{String(i + 1).padStart(2, "0")}</span>
+              <span class="num">{projectNumber(item.data.order)}</span>
               <span class="main">
                 <span class="title" style={`view-transition-name: work-${item.id}`} set:html={ai(item.data.title)} />
                 <span class="summary" set:html={ai(item.data.summary)} />
@@ -168,6 +198,169 @@ const focus = [
     margin: 0;
   }
 
+  /* Night launch */
+  .night {
+    position: relative;
+    margin-top: clamp(4rem, 9vw, 7rem);
+    background: linear-gradient(180deg, #0f1620 0%, #141e2c 45%, #1d3350 82%, #24466b 100%);
+    color: #c9c2b4;
+    overflow: hidden;
+    isolation: isolate;
+  }
+  .sky {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-image:
+      radial-gradient(1.5px 1.5px at 12% 18%, #f2eadb 50%, transparent 51%),
+      radial-gradient(1px 1px at 27% 62%, #f2eadb 50%, transparent 51%),
+      radial-gradient(1.5px 1.5px at 41% 30%, #f6b858 50%, transparent 51%),
+      radial-gradient(1px 1px at 56% 12%, #f2eadb 50%, transparent 51%),
+      radial-gradient(1px 1px at 63% 48%, #f2eadb 50%, transparent 51%),
+      radial-gradient(2px 2px at 78% 22%, #f2eadb 50%, transparent 51%),
+      radial-gradient(1px 1px at 86% 58%, #f6b858 50%, transparent 51%),
+      radial-gradient(1px 1px at 93% 8%, #f2eadb 50%, transparent 51%),
+      radial-gradient(1px 1px at 7% 75%, #f2eadb 50%, transparent 51%),
+      radial-gradient(1.5px 1.5px at 34% 85%, #f2eadb 50%, transparent 51%),
+      radial-gradient(1px 1px at 70% 80%, #f2eadb 50%, transparent 51%),
+      radial-gradient(ellipse 60% 50% at 85% 110%, rgba(42, 90, 140, 0.55), transparent 70%);
+  }
+  /* Two dither layers: a teal dot field rising from the horizon, and an orange glow right above the stripes. */
+  .night::before,
+  .night::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: -1;
+    pointer-events: none;
+  }
+  .night::before {
+    height: 70%;
+    background-image: radial-gradient(circle at center, rgba(120, 170, 220, 0.28) 0 26%, transparent 30%);
+    background-size: 9px 9px;
+    -webkit-mask-image: linear-gradient(to top, #000 0%, rgba(0, 0, 0, 0.5) 40%, transparent 100%);
+    mask-image: linear-gradient(to top, #000 0%, rgba(0, 0, 0, 0.5) 40%, transparent 100%);
+  }
+  .night::after {
+    height: 32%;
+    background-image:
+      radial-gradient(circle at center, rgba(236, 111, 45, 0.55) 0 30%, transparent 34%),
+      radial-gradient(ellipse 70% 100% at 50% 100%, rgba(236, 111, 45, 0.28), transparent 70%);
+    background-size: 7px 7px, 100% 100%;
+    -webkit-mask-image: linear-gradient(to top, #000 0%, #000 18%, transparent 100%);
+    mask-image: linear-gradient(to top, #000 0%, #000 18%, transparent 100%);
+  }
+  .night-inner {
+    position: relative;
+    padding-block: clamp(4rem, 9vw, 7rem) clamp(5rem, 10vw, 8rem);
+  }
+  .night-code {
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+    font-weight: 500;
+    font-size: 0.8rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #9aa3ad;
+    margin: 0 0 1.25rem;
+  }
+  .night-code span {
+    padding: 0.25rem 0.6rem;
+    border-radius: 999px;
+    background: var(--rust);
+    color: var(--bg);
+    font-weight: 600;
+  }
+  .night h2 {
+    color: var(--bg);
+    font-size: clamp(2.25rem, 1.4rem + 3.4vw, 4.25rem);
+    max-width: 16ch;
+    margin-top: 0;
+  }
+  .night-text {
+    font-size: clamp(1.1rem, 1rem + 0.4vw, 1.3rem);
+    max-width: 38rem;
+    color: #d8d1c3;
+  }
+  .readouts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+    gap: 1rem;
+    margin: 2.5rem 0;
+  }
+  .readout {
+    display: flex;
+    flex-direction: column-reverse;
+    padding: 1.1rem 1.25rem;
+    border: 1px solid rgba(242, 234, 219, 0.14);
+    border-top: 3px solid var(--c);
+    background: rgba(242, 234, 219, 0.04);
+  }
+  .readout dd {
+    margin: 0;
+    font-size: clamp(2.75rem, 2rem + 2.5vw, 4rem);
+    font-weight: 500;
+    line-height: 1;
+    color: var(--c);
+    font-variant-numeric: tabular-nums;
+    text-shadow: 0 0 24px color-mix(in srgb, var(--c) 55%, transparent);
+  }
+  .readout dt {
+    margin-top: 0.6rem;
+    font-size: 0.92rem;
+    color: #b9b2a5;
+  }
+  .night .btn {
+    border-color: var(--bg);
+    background: var(--bg);
+  }
+  .night .btn:hover {
+    background: var(--yellow);
+    border-color: var(--yellow);
+  }
+  .trail {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: clamp(1.5rem, 3vw, 2.5rem);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .trail span {
+    height: 6px;
+    filter: drop-shadow(0 0 8px currentColor);
+  }
+  .trail span:nth-child(1) { background: var(--rust); color: var(--rust); }
+  .trail span:nth-child(2) { background: var(--orange); color: var(--orange); }
+  .trail span:nth-child(3) { background: var(--gold); color: var(--gold); }
+  .trail span:nth-child(4) { background: var(--yellow); color: var(--yellow); }
+
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .trail span {
+        transform-origin: left;
+        animation: trail-in linear both;
+        animation-timeline: view();
+        animation-range: entry 20% cover 55%;
+      }
+    }
+    .sky {
+      animation: twinkle 6s ease-in-out infinite alternate;
+    }
+  }
+  @keyframes trail-in {
+    from { scale: 0 1; }
+    to { scale: 1 1; }
+  }
+  @keyframes twinkle {
+    from { opacity: 0.75; }
+    to { opacity: 1; }
+  }
+
   /* Selected work */
   .work h2 {
     margin-top: clamp(3.5rem, 8vw, 6rem);
@@ -261,6 +454,17 @@ const focus = [
     .role {
       color: var(--ink);
       font-weight: 500;
+    }
+    .mcode {
+      width: fit-content;
+      padding: 0.15rem 0.5rem;
+      border-radius: 999px;
+      background: var(--ink);
+      color: var(--bg);
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      box-shadow: inset 0 -2px 0 var(--c);
     }
   }
 </style>

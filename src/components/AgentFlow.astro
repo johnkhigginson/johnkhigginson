@@ -1,0 +1,187 @@
+---
+// Architecture diagram for the agent operations case study. Plain HTML so it stays readable,
+// selectable and responsive: a row on wide screens, a column on phones.
+---
+
+<figure class="flow reveal" aria-labelledby="flow-caption">
+  <div class="zone zone--untrusted">
+    <p class="zone-label">No secrets</p>
+    <div class="node" style="--c: var(--rust)">
+      <span class="step">1</span>
+      <h3>Agent</h3>
+      <p>One of about 29. Own workspace, runs as a separate user that can't read secrets or write approvals.</p>
+      <p class="note">Files, web pages and tool output are data. Embedded instructions stop the agent.</p>
+    </div>
+  </div>
+
+  <div class="arrow" aria-hidden="true"><span>asks for an action</span></div>
+
+  <div class="zone zone--trusted">
+    <p class="zone-label">Root-owned</p>
+    <div class="node" style="--c: var(--orange)">
+      <span class="step">2</span>
+      <h3>Broker</h3>
+      <p>One per system. Holds the credential and decides what the request is.</p>
+      <ul class="paths">
+        <li><strong>Read:</strong> runs inside a transaction that's always rolled back.</li>
+        <li><strong>Write:</strong> goes to the gate.</li>
+      </ul>
+    </div>
+
+    <div class="arrow" aria-hidden="true"><span>writes only</span></div>
+
+    <div class="node" style="--c: var(--gold)">
+      <span class="step">3</span>
+      <h3>Approval gate</h3>
+      <p>Keyed to a hash of the exact command and checked inside the broker, so a reworded command needs a new approval.</p>
+      <p class="note">I approve or deny from a card in the agent's chat.</p>
+    </div>
+  </div>
+
+  <div class="arrow" aria-hidden="true"><span>runs</span></div>
+
+  <div class="zone zone--systems">
+    <p class="zone-label">Real systems</p>
+    <div class="node" style="--c: var(--teal)">
+      <span class="step">4</span>
+      <h3>Target</h3>
+      <ul class="targets">
+        <li>SFTP</li>
+        <li>SQL Server</li>
+        <li>Cloudflare DNS</li>
+        <li>Deploys</li>
+      </ul>
+      <p class="note">Writes take a backup first. DNS changes can be undone.</p>
+    </div>
+  </div>
+
+  <figcaption id="flow-caption">
+    How a request moves. The agent never holds a credential, and nothing that changes a system runs without my
+    approval of that exact command.
+  </figcaption>
+</figure>
+
+<style>
+  .flow {
+    display: grid;
+    gap: 0.75rem;
+    margin: 0 0 clamp(2.5rem, 6vw, 4rem);
+    padding: clamp(1rem, 2.5vw, 1.5rem);
+    border: 1.5px solid var(--ink);
+    background:
+      radial-gradient(circle at center, color-mix(in srgb, var(--ink) 9%, transparent) 0 1px, transparent 1.5px) 0 0 / 14px 14px,
+      color-mix(in srgb, var(--bg) 60%, #fff);
+  }
+  @media (min-width: 64rem) {
+    .flow {
+      grid-template-columns: 1fr auto 2.1fr auto 1fr;
+      align-items: stretch;
+    }
+    .zone--trusted {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: stretch;
+    }
+  }
+
+  .zone {
+    position: relative;
+    display: grid;
+    gap: 0.75rem;
+    padding: 1.6rem 0.75rem 0.75rem;
+    border: 1.5px dashed color-mix(in srgb, var(--ink) 35%, transparent);
+    border-radius: 10px;
+  }
+  .zone--trusted {
+    border-style: solid;
+    border-color: var(--ink);
+    background: color-mix(in srgb, var(--gold) 7%, transparent);
+  }
+  .zone-label {
+    position: absolute;
+    top: -0.65rem;
+    left: 0.75rem;
+    margin: 0;
+    padding: 0 0.4rem;
+    background: color-mix(in srgb, var(--bg) 60%, #fff);
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--meta);
+  }
+
+  .node {
+    position: relative;
+    padding: 1rem 1rem 1.1rem;
+    border-top: 5px solid var(--c);
+    background: #fffdf8;
+    box-shadow: 0 1px 0 var(--hairline), 0 0 0 1px var(--hairline);
+    font-size: 0.92rem;
+    line-height: 1.5;
+  }
+  .node h3 {
+    font-size: 1.15rem;
+    margin: 0 0 0.4rem;
+  }
+  .node p {
+    margin: 0 0 0.5rem;
+  }
+  .step {
+    position: absolute;
+    top: 0.7rem;
+    right: 0.8rem;
+    font-weight: 600;
+    font-size: 0.8rem;
+    color: var(--c);
+  }
+  .note {
+    color: var(--meta);
+    font-size: 0.85rem;
+  }
+  .paths,
+  .targets {
+    margin: 0.25rem 0 0.5rem;
+    padding-left: 1rem;
+  }
+  .paths li::marker,
+  .targets li::marker {
+    color: var(--c);
+  }
+
+  /* Arrows: down on phones, right on wide screens. */
+  .arrow {
+    display: grid;
+    place-items: center;
+    align-content: center;
+    gap: 0.35rem;
+    color: var(--ink);
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-align: center;
+  }
+  .arrow::after {
+    content: "\2193";
+    font-size: 1.3rem;
+    line-height: 1;
+    color: var(--orange);
+  }
+  @media (min-width: 64rem) {
+    .arrow {
+      padding-inline: 0.35rem;
+      max-width: 6.5rem;
+    }
+    .arrow::after {
+      content: "\2192";
+    }
+  }
+
+  figcaption {
+    grid-column: 1 / -1;
+    margin-top: 0.5rem;
+    font-size: 0.9rem;
+    color: var(--meta);
+  }
+</style>

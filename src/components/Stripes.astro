@@ -50,8 +50,21 @@ const hasBase = variant !== "rule";
   .stripes--hero .band:nth-child(3),
   .stripes--hero .band:nth-child(4) { height: clamp(20px, 3.5vw, 50px); }
   .stripes--hero .base {
+    position: relative;
+    isolation: isolate;
     color: var(--bg);
     padding-block: clamp(2.5rem, 7vw, 5rem);
+  }
+  /* Halftone dots that thicken toward the lower right, fading out across the band. */
+  .stripes--hero .base::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-image: radial-gradient(circle at center, rgba(246, 184, 88, 0.22) 0 30%, transparent 34%);
+    background-size: 11px 11px;
+    -webkit-mask-image: linear-gradient(to top left, #000 0%, rgba(0, 0, 0, 0.55) 30%, transparent 65%);
+    mask-image: linear-gradient(to top left, #000 0%, rgba(0, 0, 0, 0.55) 30%, transparent 65%);
   }
 
   /* Rule */

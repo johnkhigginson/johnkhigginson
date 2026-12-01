@@ -1,30 +1,23 @@
 ---
 import Base from "../layouts/Base.astro";
-import Stripes from "../components/Stripes.astro";
 import { resume as r } from "../data/resume";
 
 const ai = (s: string) => s.replace(/\bAI\b/g, '<span class="ai">AI</span>');
 ---
 
-<Base title="Resume" description={r.headline}>
+<Base title="Resume" description={r.headline} framed noindex>
   <div class="wrap print-only">
     <div class="print-stripes" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
   </div>
 
-  <header class="resume-top">
-    <div class="wrap resume-head">
-      <p class="eyebrow screen-only">Resume</p>
-      <h1>{r.name}</h1>
-      <p class="headline" set:html={ai(r.headline)} />
-    </div>
-    <Stripes>
-      <div class="wrap resume-contact">
-        <ul class="contact">
-          {r.contact.map((c) => <li>{c.href ? <a href={c.href}>{c.label}</a> : c.label}</li>)}
-        </ul>
-        <p class="download"><a class="btn" href="/resume.pdf">Download PDF</a></p>
-      </div>
-    </Stripes>
+  <header class="wrap resume-top">
+    <p class="code screen-only rise">Resume <span>2026</span></p>
+    <h1>{r.name}</h1>
+    <p class="headline" set:html={ai(r.headline)} />
+    <ul class="contact">
+      {r.contact.map((c) => <li>{c.href ? <a href={c.href}>{c.label}</a> : c.label}</li>)}
+    </ul>
+    <p class="download screen-only"><a class="btn" href="/resume.pdf">Download PDF</a></p>
   </header>
 
   <article class="wrap resume">
@@ -112,26 +105,29 @@ const ai = (s: string) => s.replace(/\bAI\b/g, '<span class="ai">AI</span>');
   .print-stripes {
     display: none;
   }
-  .resume-head {
-    padding-top: clamp(3rem, 8vw, 6rem);
-    padding-bottom: clamp(2rem, 5vw, 3.5rem);
+  .resume-top {
+    max-width: 52rem;
+    padding-bottom: 1.75rem;
+    border-bottom: 1.5px solid var(--ink);
   }
-  .resume-contact {
+  .code {
     display: flex;
-    flex-wrap: wrap;
+    gap: 0.75rem;
     align-items: center;
-    justify-content: space-between;
-    gap: 1.25rem 2rem;
+    font-weight: 500;
+    font-size: 0.8rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--meta);
+    margin: 0 0 1.25rem;
   }
-  .resume-contact .contact a {
+  .code span {
+    padding: 0.25rem 0.6rem;
+    border-radius: 999px;
+    background: var(--ink);
     color: var(--bg);
-    text-decoration-color: var(--yellow);
-  }
-  .resume-contact .contact a:hover {
-    color: var(--yellow);
-  }
-  .resume-contact .contact {
-    color: var(--bg);
+    font-weight: 600;
+    box-shadow: inset 0 -3px 0 var(--teal);
   }
   .btn {
     display: inline-block;
@@ -148,7 +144,7 @@ const ai = (s: string) => s.replace(/\bAI\b/g, '<span class="ai">AI</span>');
     background: var(--bg);
     translate: 0 -2px;
   }
-  .resume-head h1 {
+  .resume-top h1 {
     font-size: clamp(2.5rem, 1.6rem + 3.6vw, 4.25rem);
     margin-bottom: 0.25em;
   }
@@ -167,7 +163,7 @@ const ai = (s: string) => s.replace(/\bAI\b/g, '<span class="ai">AI</span>');
     font-size: 0.95rem;
   }
   .download {
-    margin: 0;
+    margin: 1.25rem 0 0;
   }
   .resume h2 {
     font-size: 0.85rem;
@@ -253,7 +249,7 @@ const ai = (s: string) => s.replace(/\bAI\b/g, '<span class="ai">AI</span>');
       background: #fff;
     }
     :global(body) {
-      font-size: 9.3pt;
+      font-size: 9.1pt;
       line-height: 1.38;
       -webkit-print-color-adjust: exact;
       print-color-adjust: exact;
@@ -263,8 +259,7 @@ const ai = (s: string) => s.replace(/\bAI\b/g, '<span class="ai">AI</span>');
     :global(.stripes--footer),
     :global(.skip),
     .download,
-    .screen-only,
-    .resume-top :global(.band) {
+    .screen-only {
       display: none !important;
     }
     .print-only {
@@ -272,29 +267,14 @@ const ai = (s: string) => s.replace(/\bAI\b/g, '<span class="ai">AI</span>');
       width: 100%;
       max-width: none;
     }
-    .resume-top :global(.base) {
-      background: none !important;
-      padding: 0 0 8pt !important;
+    .resume-top {
+      width: 100%;
+      max-width: none;
+      padding-bottom: 8pt;
       border-bottom: 2px solid var(--rust);
     }
-    .resume-top :global(.wrap) {
-      width: 100%;
-      max-width: none;
-    }
-    .resume-top :global(.stripes) {
-      gap: 0 !important;
-    }
-    .resume-contact .contact,
-    .resume-contact .contact a {
+    .contact a {
       color: var(--muted);
-    }
-    :global(main) {
-      padding: 0 !important;
-    }
-    .resume {
-      width: 100%;
-      max-width: none;
-      padding: 0;
     }
     .print-stripes {
       display: flex;
@@ -307,10 +287,8 @@ const ai = (s: string) => s.replace(/\bAI\b/g, '<span class="ai">AI</span>');
     .print-stripes span:nth-child(3) { height: 4px; background: var(--gold); }
     .print-stripes span:nth-child(4) { height: 4px; background: var(--yellow); }
     .print-stripes span:nth-child(5) { height: 8px; background: var(--teal); }
-    .resume-head {
-      padding: 0 0 4pt;
-    }
-    .resume-head h1 {
+
+    .resume-top h1 {
       font-size: 26pt;
     }
     .headline {
@@ -326,7 +304,7 @@ const ai = (s: string) => s.replace(/\bAI\b/g, '<span class="ai">AI</span>');
     }
     .resume h2 {
       font-size: 8.6pt;
-      margin: 10pt 0 4pt;
+      margin: 8pt 0 3pt;
       padding-bottom: 2pt;
     }
     .resume h3 {

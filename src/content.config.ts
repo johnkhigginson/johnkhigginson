@@ -13,6 +13,7 @@ const work = defineCollection({
     link: z.string().url().optional(),
     linkLabel: z.string().optional(),
     draft: z.boolean().default(false),
+    diagram: z.enum(["agent-flow"]).optional(),
   }),
 });
 
