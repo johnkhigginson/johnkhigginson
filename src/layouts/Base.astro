@@ -34,7 +34,8 @@ const path = Astro.url.pathname;
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
-    <header class="site-header wrap">
+    <header class="site-header">
+      <div class="wrap header-inner">
       <a class="wordmark" href="/">John K Higginson</a>
       <nav aria-label="Primary">
         <a href="/#work" aria-current={path.startsWith("/work") ? "page" : undefined}>Work</a>
@@ -42,6 +43,7 @@ const path = Astro.url.pathname;
         <a href="https://github.com/johnkhigginson">GitHub</a>
         <a class="contact" href="mailto:johnkhigginson@gmail.com">Contact</a>
       </nav>
+      </div>
     </header>
     <main id="main">
       <slot />
@@ -62,12 +64,35 @@ const path = Astro.url.pathname;
 
 <style>
   .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: color-mix(in srgb, var(--bg) 96%, transparent);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-bottom: 1px solid transparent;
+    view-transition-name: site-header;
+  }
+  .header-inner {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 1rem 2rem;
+    gap: 0.75rem 2rem;
     flex-wrap: wrap;
-    padding-block: 1.5rem;
+    padding-block: 1.1rem;
+  }
+  /* The hairline under the header fades in once the page has scrolled a little. */
+  @supports (animation-timeline: scroll()) {
+    .site-header {
+      animation: header-line linear both;
+      animation-timeline: scroll();
+      animation-range: 0 80px;
+    }
+  }
+  @keyframes header-line {
+    to {
+      border-bottom-color: var(--hairline);
+    }
   }
   .wordmark {
     color: var(--ink);
@@ -84,8 +109,25 @@ const path = Astro.url.pathname;
     font-size: 0.98rem;
   }
   nav a {
+    position: relative;
     color: var(--ink);
     text-decoration: none;
+  }
+  nav a::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -0.3em;
+    height: 2px;
+    background: currentColor;
+    scale: 0 1;
+    transform-origin: left;
+    transition: scale 250ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  nav a:hover::after,
+  nav a[aria-current="page"]::after {
+    scale: 1 1;
   }
   nav a:hover,
   nav a[aria-current="page"] {

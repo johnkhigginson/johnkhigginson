@@ -1,6 +1,7 @@
 ---
 import { getCollection, render } from "astro:content";
 import Base from "../../layouts/Base.astro";
+import Stripes from "../../components/Stripes.astro";
 
 export async function getStaticPaths() {
   const work = await getCollection("work", ({ data }) => !data.draft);
@@ -17,9 +18,10 @@ const ai = (s: string) => s.replace(/\bAI\b/g, '<span class="ai">AI</span>');
   <article class="wrap case">
     <header class="case-head">
       <p class="eyebrow"><a href="/#work">Selected work</a></p>
-      <h1 set:html={ai(title)} />
-      <p class="lede" set:html={ai(summary)} />
+      <h1 style={`view-transition-name: work-${entry.id}`} set:html={ai(title)} />
+      <p class="lede rise" style="--delay: 120ms" set:html={ai(summary)} />
     </header>
+    <Stripes variant="rule" />
     <div class="case-body">
       <dl class="facts">
         <div><dt>Role</dt><dd>{role}</dd></div>
@@ -32,7 +34,7 @@ const ai = (s: string) => s.replace(/\bAI\b/g, '<span class="ai">AI</span>');
           </div>
         )}
       </dl>
-      <div class="prose content">
+      <div class="prose content rise" style="--delay: 200ms">
         <Content />
       </div>
     </div>
@@ -43,7 +45,6 @@ const ai = (s: string) => s.replace(/\bAI\b/g, '<span class="ai">AI</span>');
   .case-head {
     padding-top: clamp(3rem, 8vw, 6rem);
     padding-bottom: clamp(2rem, 5vw, 3rem);
-    border-bottom: 4px solid var(--rust);
   }
   .case-head h1 {
     font-size: clamp(2.25rem, 1.4rem + 3.4vw, 4.25rem);
@@ -67,6 +68,9 @@ const ai = (s: string) => s.replace(/\bAI\b/g, '<span class="ai">AI</span>');
     display: grid;
     gap: 2rem 4rem;
     padding-top: 2.5rem;
+  }
+  .content :global(li::marker) {
+    color: var(--orange);
   }
   @media (min-width: 60rem) {
     .case-body {

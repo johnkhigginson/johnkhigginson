@@ -1,45 +1,114 @@
 ---
 // The straight-stripe motif from the live site: rust, orange, gold, yellow, then a teal base.
-// Band heights follow the live hero (34, 50, 50, 50) with cream gaps showing between them.
+// hero:   bands sweep in on load, then shear apart slightly as the page scrolls. Content in the
+//         default slot sits inside the teal base.
+// rule:   four thin bands used as a section divider.
+// footer: the stack that runs into the teal footer.
+// All motion is CSS only and switches off under prefers-reduced-motion.
 interface Props {
-  variant?: "hero" | "footer";
+  variant?: "hero" | "rule" | "footer";
 }
 const { variant = "hero" } = Astro.props;
+const hasBase = variant !== "rule";
 ---
 
-<div class:list={["stripes", `stripes--${variant}`]} aria-hidden="true">
-  <span></span><span></span><span></span><span></span><span></span>
+<div class:list={["stripes", `stripes--${variant}`]}>
+  <span class="band" aria-hidden="true"></span>
+  <span class="band" aria-hidden="true"></span>
+  <span class="band" aria-hidden="true"></span>
+  <span class="band" aria-hidden="true"></span>
+  {hasBase && (
+    <div class="base">
+      <slot />
+    </div>
+  )}
 </div>
 
 <style>
   .stripes {
     display: flex;
     flex-direction: column;
+    overflow: clip;
   }
-  .stripes span {
+  .band {
     display: block;
   }
-  .stripes span:nth-child(1) { background: var(--rust); }
-  .stripes span:nth-child(2) { background: var(--orange); }
-  .stripes span:nth-child(3) { background: var(--gold); }
-  .stripes span:nth-child(4) { background: var(--yellow); }
-  .stripes span:nth-child(5) { background: var(--teal); }
+  .band:nth-child(1) { background: var(--rust); --i: 0; --drift: 6%; }
+  .band:nth-child(2) { background: var(--orange); --i: 1; --drift: 4%; }
+  .band:nth-child(3) { background: var(--gold); --i: 2; --drift: 2%; }
+  .band:nth-child(4) { background: var(--yellow); --i: 3; --drift: 0%; }
+  .base {
+    background: var(--teal);
+  }
 
+  /* Hero */
   .stripes--hero {
     gap: clamp(4px, 0.6vw, 8px);
   }
-  .stripes--hero span:nth-child(1) { height: clamp(14px, 2.4vw, 34px); }
-  .stripes--hero span:nth-child(2),
-  .stripes--hero span:nth-child(3),
-  .stripes--hero span:nth-child(4) { height: clamp(20px, 3.5vw, 50px); }
-  .stripes--hero span:nth-child(5) { height: clamp(48px, 9vw, 130px); }
+  .stripes--hero .band:nth-child(1) { height: clamp(14px, 2.4vw, 34px); }
+  .stripes--hero .band:nth-child(2),
+  .stripes--hero .band:nth-child(3),
+  .stripes--hero .band:nth-child(4) { height: clamp(20px, 3.5vw, 50px); }
+  .stripes--hero .base {
+    color: var(--bg);
+    padding-block: clamp(2.5rem, 7vw, 5rem);
+  }
 
+  /* Rule */
+  .stripes--rule {
+    gap: 3px;
+  }
+  .stripes--rule .band:nth-child(1) { height: 5px; }
+  .stripes--rule .band:nth-child(n + 2) { height: 7px; }
+
+  /* Footer */
   .stripes--footer {
     gap: 3px;
   }
-  .stripes--footer span:nth-child(1) { height: 6px; }
-  .stripes--footer span:nth-child(2),
-  .stripes--footer span:nth-child(3),
-  .stripes--footer span:nth-child(4) { height: 9px; }
-  .stripes--footer span:nth-child(5) { height: 28px; }
+  .stripes--footer .band:nth-child(1) { height: 6px; }
+  .stripes--footer .band:nth-child(n + 2) { height: 9px; }
+  .stripes--footer .base {
+    height: 28px;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    /* Bands sweep in from the left, one after another. */
+    .stripes--hero .band,
+    .stripes--rule .band {
+      transform-origin: left center;
+      animation: band-in 900ms cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation-delay: calc(var(--i) * 90ms + 150ms);
+    }
+
+    /* As the hero scrolls away, upper bands slide further than lower ones. */
+    @supports (animation-timeline: view()) {
+      .stripes--hero .band {
+        width: 112%;
+        margin-left: -6%;
+        animation:
+          band-in 900ms cubic-bezier(0.22, 1, 0.36, 1) both,
+          band-drift linear both;
+        animation-delay: calc(var(--i) * 90ms + 150ms), 0s;
+        animation-timeline: auto, view();
+        animation-range: normal, exit 0% exit 100%;
+      }
+
+      /* Footer bands grow in when they scroll into view. */
+      .stripes--footer .band {
+        transform-origin: left center;
+        animation: band-in linear both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 100%;
+      }
+    }
+  }
+
+  @keyframes band-in {
+    from { scale: 0 1; }
+    to { scale: 1 1; }
+  }
+  @keyframes band-drift {
+    from { translate: 0 0; }
+    to { translate: var(--drift) 0; }
+  }
 </style>

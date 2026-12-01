@@ -5,46 +5,80 @@ import Stripes from "../components/Stripes.astro";
 
 const work = (await getCollection("work", ({ data }) => !data.draft)).sort((a, b) => a.data.order - b.data.order);
 const ai = (s: string) => s.replace(/\bAI\b/g, '<span class="ai">AI</span>');
+const colors = ["var(--rust)", "var(--orange)", "var(--gold)", "var(--teal)"];
+const focus = [
+  {
+    title: "Agent systems",
+    text: "Agents that do real work unattended, with credentials kept in brokers and risky actions waiting on a person.",
+  },
+  {
+    title: "Multi-tenant products",
+    text: "SaaS built end to end: identity, billing, APIs, and container deploys, often as the only engineer.",
+  },
+  {
+    title: "Client delivery",
+    text: "Scoping with the people who will use the software, then designing and shipping what they actually need.",
+  },
+];
 ---
 
 <Base>
   <section class="hero">
     <div class="wrap">
-      <p class="eyebrow">Engineer &middot; Ammon, Idaho &middot; Remote</p>
-      <h1>I build production <span class="ai">AI</span> agent systems and the software around them.</h1>
+      <p class="eyebrow rise">Engineer &middot; Ammon, Idaho &middot; Remote</p>
+      <h1>
+        <span class="line rise" style="--delay: 60ms">I build production</span>
+        <span class="line rise" style="--delay: 140ms"><span class="ai">AI</span> agent systems</span>
+        <span class="line rise" style="--delay: 220ms">and the software</span>
+        <span class="line rise" style="--delay: 300ms">around them.</span>
+      </h1>
     </div>
-    <Stripes />
+    <Stripes>
+      <div class="wrap intro">
+        <p class="lead reveal">
+          I'm a full-stack engineer with 7 years of shipping production software and 5 years of leading teams. Most of
+          that time I've been the one who scopes the work with the client, designs the system, and ships it, across more
+          than 100 engagements in healthcare, real estate, financial services, ecommerce, and government.
+        </p>
+        <div class="intro-side reveal">
+          <p>I work in C# and .NET, TypeScript, Python, SQL Server, and Postgres.</p>
+          <p class="ctas">
+            <a class="btn" href="/resume">Read my resume</a>
+            <a class="btn btn--ghost" href="mailto:johnkhigginson@gmail.com">Get in touch</a>
+          </p>
+        </div>
+      </div>
+    </Stripes>
   </section>
 
-  <section class="wrap intro">
-    <div class="prose">
-    <p class="lead">
-      I'm a full-stack engineer with 7 years of shipping production software and 5 years of leading teams. Most of that
-      time I've been the engineer who scopes the work with the client, designs the system, and ships it, across more
-      than 100 engagements in healthcare, real estate, financial services, ecommerce, and government.
-    </p>
-    <p>
-      Lately that means agent systems that are safe to run unattended: agents that never hold credentials, writes that
-      wait for a person's approval, and tooling that treats everything an agent reads as data. I work in C# and .NET,
-      TypeScript, Python, SQL Server, and Postgres.
-    </p>
-    <p><a href="/resume">Read my resume</a> or email <a href="mailto:johnkhigginson@gmail.com">johnkhigginson@gmail.com</a>.</p>
-    </div>
+  <section class="wrap focus" aria-label="What I do">
+    {
+      focus.map((f, i) => (
+        <div class="focus-item reveal" style={`--c: ${colors[i]}`}>
+          <h2>{f.title}</h2>
+          <p>{f.text}</p>
+        </div>
+      ))
+    }
   </section>
 
-  <section id="work" class="wrap" aria-labelledby="work-heading">
-    <h2 id="work-heading">Selected work</h2>
+  <section id="work" class="wrap work" aria-labelledby="work-heading">
+    <h2 id="work-heading" class="reveal">Selected work</h2>
     <ol class="work-list">
       {
-        work.map((item) => (
-          <li>
-            <a class="card" href={`/work/${item.id}`}>
-              <span class="meta">
-                {item.data.year} &middot; {item.data.role}
+        work.map((item, i) => (
+          <li class="reveal" style={`--c: ${colors[i % colors.length]}`}>
+            <a class="row" href={`/work/${item.id}`}>
+              <span class="num">{String(i + 1).padStart(2, "0")}</span>
+              <span class="main">
+                <span class="title" style={`view-transition-name: work-${item.id}`} set:html={ai(item.data.title)} />
+                <span class="summary" set:html={ai(item.data.summary)} />
               </span>
-              <span class="title" set:html={ai(item.data.title)} />
-              <span class="summary" set:html={ai(item.data.summary)} />
-              <span class="stack">{item.data.stack.join(" · ")}</span>
+              <span class="side">
+                <span class="role">{item.data.role}</span>
+                <span class="stack">{item.data.stack.join(" · ")}</span>
+              </span>
+              <span class="arrow" aria-hidden="true">&rarr;</span>
             </a>
           </li>
         ))
@@ -54,61 +88,179 @@ const ai = (s: string) => s.replace(/\bAI\b/g, '<span class="ai">AI</span>');
 </Base>
 
 <style>
+  /* Hero */
   .hero {
     padding-top: clamp(3rem, 9vw, 7rem);
   }
   .hero h1 {
-    max-width: 16ch;
     margin-bottom: clamp(2.5rem, 6vw, 4.5rem);
   }
+  .line {
+    display: block;
+  }
   .intro {
-    padding-top: clamp(2.5rem, 6vw, 4.5rem);
+    display: grid;
+    gap: 1.5rem 4rem;
+    align-items: end;
+  }
+  @media (min-width: 56rem) {
+    .intro {
+      grid-template-columns: 1.6fr 1fr;
+    }
+  }
+  .intro p {
+    margin: 0;
   }
   .lead {
-    color: var(--ink);
-    font-size: clamp(1.15rem, 1rem + 0.5vw, 1.35rem);
+    font-size: clamp(1.15rem, 1rem + 0.6vw, 1.45rem);
     line-height: 1.5;
+    color: var(--bg);
+  }
+  .intro-side {
+    display: grid;
+    gap: 1.25rem;
+    color: color-mix(in srgb, var(--bg) 85%, var(--teal));
+  }
+  .ctas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+  .btn {
+    display: inline-block;
+    padding: 0.7rem 1.15rem;
+    border: 2px solid var(--yellow);
+    border-radius: 999px;
+    background: var(--yellow);
+    color: var(--ink);
+    font-weight: 600;
+    text-decoration: none;
+    transition: translate 200ms ease, background-color 200ms ease, color 200ms ease;
+  }
+  .btn:hover {
+    color: var(--ink);
+    background: var(--bg);
+    border-color: var(--bg);
+    translate: 0 -2px;
+  }
+  .btn--ghost {
+    background: transparent;
+    color: var(--bg);
+    border-color: color-mix(in srgb, var(--bg) 55%, transparent);
+  }
+
+  /* What I do */
+  .focus {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    gap: 2rem;
+    padding-top: clamp(3.5rem, 8vw, 6rem);
+  }
+  .focus-item {
+    border-top: 4px solid var(--c);
+    padding-top: 1rem;
+  }
+  .focus-item h2 {
+    font-size: 1.35rem;
+    margin: 0 0 0.5rem;
+  }
+  .focus-item p {
+    margin: 0;
+  }
+
+  /* Selected work */
+  .work h2 {
+    margin-top: clamp(3.5rem, 8vw, 6rem);
   }
   .work-list {
     list-style: none;
+    margin: 1.5rem 0 0;
     padding: 0;
-    margin: 2rem 0 0;
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
-    gap: 2.5rem 2rem;
+    border-top: 1px solid var(--hairline);
   }
   .work-list li {
-    border-top: 4px solid var(--rust);
+    border-bottom: 1px solid var(--hairline);
   }
-  .work-list li:nth-child(3n + 2) {
-    border-top-color: var(--orange);
-  }
-  .work-list li:nth-child(3n) {
-    border-top-color: var(--teal);
-  }
-  .card {
+  .row {
+    position: relative;
     display: grid;
-    gap: 0.5rem;
-    padding-top: 1.1rem;
+    grid-template-columns: 3rem 1fr auto;
+    gap: 0.25rem 1.5rem;
+    padding: 1.6rem 0.5rem 1.6rem 1rem;
     color: inherit;
     text-decoration: none;
+    isolation: isolate;
   }
-  .card:hover .title {
-    color: var(--link-hover);
+  /* A band of the row's stripe color sweeps in behind it on hover. */
+  .row::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: color-mix(in srgb, var(--c) 10%, var(--bg));
+    border-left: 4px solid var(--c);
+    scale: 0 1;
+    transform-origin: left;
+    transition: scale 400ms cubic-bezier(0.22, 1, 0.36, 1);
   }
-  .meta,
-  .stack {
-    font-size: 0.88rem;
-    color: var(--meta);
+  .row:hover::before,
+  .row:focus-visible::before {
+    scale: 1 1;
   }
-  .stack {
-    font-weight: 500;
+  .num {
+    color: var(--c);
+    font-weight: 600;
+    font-size: 1.1rem;
+    font-variant-numeric: tabular-nums;
+    padding-top: 0.2rem;
+  }
+  .main {
+    display: grid;
+    gap: 0.4rem;
   }
   .title {
     color: var(--ink);
     font-weight: 600;
-    font-size: 1.4rem;
+    font-size: clamp(1.3rem, 1.1rem + 0.8vw, 1.75rem);
     line-height: 1.2;
-    letter-spacing: -0.015em;
+    letter-spacing: -0.02em;
+    width: fit-content;
+  }
+  .summary {
+    max-width: 40rem;
+  }
+  .side {
+    display: none;
+  }
+  .arrow {
+    align-self: center;
+    color: var(--c);
+    font-size: 1.5rem;
+    translate: -0.5rem 0;
+    opacity: 0;
+    transition: translate 300ms ease, opacity 300ms ease;
+  }
+  .row:hover .arrow,
+  .row:focus-visible .arrow {
+    translate: 0 0;
+    opacity: 1;
+  }
+  @media (min-width: 60rem) {
+    .row {
+      grid-template-columns: 3.5rem 1fr 16rem 2rem;
+      gap: 0.25rem 2.5rem;
+    }
+    .side {
+      display: grid;
+      gap: 0.35rem;
+      align-content: start;
+      padding-top: 0.35rem;
+      font-size: 0.9rem;
+      color: var(--meta);
+    }
+    .role {
+      color: var(--ink);
+      font-weight: 500;
+    }
   }
 </style>
