@@ -1,0 +1,97 @@
+---
+// A numbered row of steps for a case study, from the entry's `flow` frontmatter.
+// A row on wide screens, a column on phones. Each step takes the next stripe color.
+interface Props {
+  steps: { title: string; text: string }[];
+  caption?: string;
+}
+const { steps, caption } = Astro.props;
+const colors = ["var(--rust)", "var(--orange)", "var(--gold)", "var(--yellow)", "var(--teal)"];
+---
+
+<figure class="steps reveal">
+  <ol>
+    {
+      steps.map((s, i) => (
+        <li style={`--c: ${colors[i % colors.length]}`}>
+          <span class="num">{String(i + 1).padStart(2, "0")}</span>
+          <h3>{s.title}</h3>
+          <p>{s.text}</p>
+        </li>
+      ))
+    }
+  </ol>
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>
+
+<style>
+  .steps {
+    margin: 0 0 clamp(2.5rem, 6vw, 4rem);
+    padding: clamp(1rem, 2.5vw, 1.5rem);
+    border: 1.5px solid var(--ink);
+    background:
+      radial-gradient(circle at center, color-mix(in srgb, var(--ink) 9%, transparent) 0 1px, transparent 1.5px) 0 0 / 14px 14px,
+      color-mix(in srgb, var(--bg) 60%, #fff);
+  }
+  ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.75rem;
+  }
+  @media (min-width: 56rem) {
+    ol {
+      grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+      grid-auto-flow: column;
+    }
+  }
+  li {
+    position: relative;
+    padding: 1rem 1rem 1.1rem;
+    border-top: 5px solid var(--c);
+    background: #fffdf8;
+    box-shadow: 0 0 0 1px var(--hairline);
+    font-size: 0.92rem;
+    line-height: 1.5;
+  }
+  /* Connector arrows between steps on wide screens. */
+  @media (min-width: 56rem) {
+    li:not(:last-child)::after {
+      content: "\2192";
+      position: absolute;
+      top: 50%;
+      right: -0.72rem;
+      z-index: 1;
+      translate: 0 -50%;
+      width: 1.3rem;
+      height: 1.3rem;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: var(--ink);
+      color: var(--bg);
+      font-size: 0.75rem;
+    }
+  }
+  .num {
+    display: block;
+    margin-bottom: 0.35rem;
+    font-weight: 600;
+    font-size: 0.8rem;
+    color: var(--c);
+    filter: brightness(0.85);
+  }
+  h3 {
+    font-size: 1.1rem;
+    margin: 0 0 0.35rem;
+  }
+  p {
+    margin: 0;
+  }
+  figcaption {
+    margin-top: 0.75rem;
+    font-size: 0.9rem;
+    color: var(--meta);
+  }
+</style>

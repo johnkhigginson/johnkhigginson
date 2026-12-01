@@ -14,6 +14,7 @@ const work = defineCollection({
     linkLabel: z.string().optional(),
     draft: z.boolean().default(false),
     diagram: z.enum(["agent-flow"]).optional(),
+    flow: z.array(z.object({ title: z.string(), text: z.string() })).optional(),
   }),
 });
 

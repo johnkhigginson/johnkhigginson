@@ -4,7 +4,7 @@ summary: A set of multi-tenant SaaS products for the agency's clients, shipped a
 role: Sole engineer on four products, contributor on the site builder
 stack: [TypeScript, C#, .NET, Postgres, Keycloak, Docker]
 year: "2026"
-order: 2
+order: 3
 link: https://shop.smartlydone.com
 linkLabel: shop.smartlydone.com
 ---

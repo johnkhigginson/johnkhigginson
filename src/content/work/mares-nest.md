@@ -4,7 +4,7 @@ summary: A breeding management SaaS for horse owners that I built alone, from an
 role: Sole engineer
 stack: [Next.js, TypeScript, Prisma, Gemini]
 year: "2026"
-order: 6
+order: 7
 ---
 
 ## What it does

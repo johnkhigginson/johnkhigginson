@@ -4,7 +4,7 @@ summary: A SaaS platform for financial and insurance advisors that I built alone
 role: Sole engineer
 stack: [C#, Blazor Server, ASP.NET Core, SQL Server, Stripe]
 year: "2026"
-order: 3
+order: 4
 link: https://mycsfanalytics.com
 linkLabel: mycsfanalytics.com
 ---
