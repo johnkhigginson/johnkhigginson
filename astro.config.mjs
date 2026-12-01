@@ -1,4 +1,5 @@
 import { defineConfig } from "astro/config";
+import { unified } from "@astrojs/markdown-remark";
 import rehypeAi from "./src/lib/rehype-ai.mjs";
 
 export default defineConfig({
@@ -6,5 +7,5 @@ export default defineConfig({
   output: "static",
   trailingSlash: "never",
   build: { format: "file" },
-  markdown: { rehypePlugins: [rehypeAi] },
+  markdown: { processor: unified({ rehypePlugins: [rehypeAi] }) },
 });
