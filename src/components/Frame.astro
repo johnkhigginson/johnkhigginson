@@ -3,9 +3,12 @@
 // corner down the left edge, and turns again along the bottom, where the outer teal band meets the
 // teal footer. Bands are nested boxes with concentric rounded corners.
 //
-// Motion (CSS only, off under reduced motion):
-//  - the top run sweeps in from the right on load
-//  - the rest of the frame draws downward as the page scrolls, so the rail doubles as a progress bar
+// Motion (off under reduced motion, where the whole path is simply drawn):
+//  - on load the ribbon follows the path: it slides in from the right along the top run, turns the
+//    rounded corner, then runs down the left rail. A three-layer CSS mask (run, corner, rail)
+//    is driven by registered custom properties, so the bands stay parallel through the turn.
+//  - after that the rail keeps drawing downward as the page scrolls, so it doubles as a progress
+//    bar. Browsers without scroll timelines get the same effect from a tiny script at the bottom.
 ---
 
 <div class="frame">
@@ -25,6 +28,23 @@
 </div>
 
 <style>
+  /* Reveal progress. Initial values mean fully revealed, so no animation = whole path visible. */
+  @property --run {
+    syntax: "<percentage>";
+    inherits: false;
+    initial-value: 100%;
+  }
+  @property --arc {
+    syntax: "<angle>";
+    inherits: false;
+    initial-value: 90deg;
+  }
+  @property --draw {
+    syntax: "<length>";
+    inherits: false;
+    initial-value: 9000px;
+  }
+
   .frame {
     /* Scale for the whole bundle: thinner on small screens. */
     --k: 0.5;
@@ -61,6 +81,34 @@
     position: absolute;
     inset: 0;
   }
+
+  /* Path mask: run (top right) + corner (top left square) + rail (everything below), added together.
+     Each layer has 1px overlap into its neighbour to hide seams. */
+  .bands-inner {
+    -webkit-mask-image:
+      linear-gradient(to left, #000 var(--run), transparent var(--run)),
+      conic-gradient(from 270deg at 100% 100%, transparent calc(90deg - var(--arc)), #000 calc(90deg - var(--arc)) 90deg, transparent 90deg),
+      linear-gradient(to bottom, #000 var(--draw), transparent var(--draw));
+    mask-image:
+      linear-gradient(to left, #000 var(--run), transparent var(--run)),
+      conic-gradient(from 270deg at 100% 100%, transparent calc(90deg - var(--arc)), #000 calc(90deg - var(--arc)) 90deg, transparent 90deg),
+      linear-gradient(to bottom, #000 var(--draw), transparent var(--draw));
+    -webkit-mask-size:
+      calc(100% - var(--r) + 1px) var(--r),
+      var(--r) var(--r),
+      100% calc(100% - var(--r) + 1px);
+    mask-size:
+      calc(100% - var(--r) + 1px) var(--r),
+      var(--r) var(--r),
+      100% calc(100% - var(--r) + 1px);
+    -webkit-mask-position: right top, left top, left bottom;
+    mask-position: right top, left top, left bottom;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-composite: source-over;
+    mask-composite: add;
+  }
+
   .b {
     position: absolute;
     right: 0;
@@ -90,24 +138,44 @@
   }
 
   @media (prefers-reduced-motion: no-preference) {
+    /* Three steps in sequence: run in, turn the corner, run down the rail. */
     .bands-inner {
-      animation: sweep-in 1100ms cubic-bezier(0.22, 1, 0.36, 1) 100ms both;
+      animation:
+        ribbon-run 700ms cubic-bezier(0.45, 0, 0.35, 1) 100ms both,
+        ribbon-arc 380ms cubic-bezier(0.4, 0, 0.5, 1) 800ms both,
+        ribbon-rail 950ms cubic-bezier(0.25, 0.6, 0.35, 1) 1180ms both;
     }
+    /* The rail keeps drawing down as the frame scrolls into view. Its tip trails the bottom of the
+       screen by up to 15vh and catches up at the end of the frame, so the drawing stays visible.
+       The timeline sits in its own rule on purpose: the build minifier folds same-rule animation
+       longhands into a shorthand that browsers drop. */
     @supports (animation-timeline: scroll()) {
       .bands {
         animation: draw-down linear both;
-        animation-timeline: scroll(root);
+      }
+      .frame > .bands {
+        animation-timeline: view();
       }
     }
   }
 
-  @keyframes sweep-in {
-    from { clip-path: inset(0 0 0 100%); }
-    to { clip-path: inset(0 0 0 0); }
+  @keyframes ribbon-run {
+    from { --run: 0%; }
+    to { --run: 100%; }
+  }
+  @keyframes ribbon-arc {
+    from { --arc: 0deg; }
+    to { --arc: 90deg; }
+  }
+  /* The tail just opens the layer fully. The .bands scroll clip bounds what shows. */
+  @keyframes ribbon-rail {
+    0% { --draw: 0px; }
+    75% { --draw: calc(75vh - var(--r)); }
+    100% { --draw: 9000px; }
   }
   @keyframes draw-down {
-    from { clip-path: inset(0 0 calc(100% - 45vh) 0); }
-    to { clip-path: inset(0 0 0 0); }
+    from { clip-path: inset(0 0 calc(100% + 15vh) 0); }
+    to { clip-path: inset(0 0 -100vh 0); }
   }
 
   @media print {
@@ -119,3 +187,31 @@
     }
   }
 </style>
+
+<script>
+  // Fallback for browsers without scroll timelines: same draw-down via scroll events.
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const supported = window.CSS && CSS.supports("animation-timeline: scroll()");
+  const bands = document.querySelector<HTMLElement>(".bands");
+
+  if (!reduce && !supported && bands) {
+    let queued = false;
+    const update = () => {
+      queued = false;
+      const h = bands.offsetHeight;
+      const top = bands.getBoundingClientRect().top;
+      const vh = window.innerHeight;
+      const pr = Math.min(1, Math.max(0, (vh - top) / (h + vh)));
+      bands.style.clipPath = `inset(0 0 ${(1 - pr) * (h + 0.15 * vh) - pr * vh}px 0)`;
+    };
+    const queue = () => {
+      if (!queued) {
+        queued = true;
+        requestAnimationFrame(update);
+      }
+    };
+    window.addEventListener("scroll", queue, { passive: true });
+    window.addEventListener("resize", queue);
+    update();
+  }
+</script>
