@@ -114,6 +114,10 @@ const path = Astro.url.pathname;
   @supports (animation-timeline: scroll()) {
     .site-header {
       animation: header-line linear both;
+    }
+    /* The timeline lives in its own rule. The minifier folds same-rule animation
+       longhands into a shorthand that browsers drop. */
+    header.site-header {
       animation-timeline: scroll();
       animation-range: 0 80px;
     }

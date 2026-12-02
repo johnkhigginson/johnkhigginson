@@ -1,26 +1,29 @@
 ---
 // 1970s supergraphic frame for inner pages. The stripe bundle runs in along the top, turns the
 // corner down the left edge, and turns again along the bottom, where the outer teal band meets the
-// teal footer. Bands are nested boxes with concentric rounded corners.
+// teal footer. Five stroked SVG paths (one per band) share one route and concentric corner radii.
 //
 // Motion (off under reduced motion, where the whole path is simply drawn):
-//  - on load the ribbon follows the path: it slides in from the right along the top run, turns the
-//    rounded corner, then runs down the left rail. A three-layer CSS mask (run, corner, rail)
-//    is driven by registered custom properties, so the bands stay parallel through the turn.
+//  - on load the script writes each path from the CSS tokens and the frame size, then draws all five
+//    with one stroke-dashoffset animation: one duration, one easing, no hand-offs, so the stroke
+//    keeps a single front through the turn (same x on the top, same angle around the corner, same y
+//    down the rail). Only the top run, the corner and the first part of the rail (about 75vh) use
+//    most of the time. The rest of the rail lands in the last few percent.
 //  - after that the rail keeps drawing downward as the page scrolls, so it doubles as a progress
 //    bar. Browsers without scroll timelines get the same effect from a tiny script at the bottom.
+//  - a ResizeObserver rewrites the paths when the frame changes size. It never restarts the entrance.
 ---
 
 <div class="frame">
   <div class="bands" aria-hidden="true">
-    <div class="bands-inner">
-      <span class="b b1"></span>
-      <span class="b b2"></span>
-      <span class="b b3"></span>
-      <span class="b b4"></span>
-      <span class="b b5"></span>
-      <span class="fill" aria-hidden="true"></span>
-    </div>
+    <svg class="ribbon" focusable="false">
+      <path class="rib r1"></path>
+      <path class="rib r2"></path>
+      <path class="rib r3"></path>
+      <path class="rib r4"></path>
+      <path class="rib r5"></path>
+    </svg>
+    <span class="fill" aria-hidden="true"></span>
   </div>
   <div class="frame-content">
     <slot />
@@ -28,23 +31,6 @@
 </div>
 
 <style>
-  /* Reveal progress. Initial values mean fully revealed, so no animation = whole path visible. */
-  @property --run {
-    syntax: "<percentage>";
-    inherits: false;
-    initial-value: 100%;
-  }
-  @property --arc {
-    syntax: "<angle>";
-    inherits: false;
-    initial-value: 90deg;
-  }
-  @property --draw {
-    syntax: "<length>";
-    inherits: false;
-    initial-value: 9000px;
-  }
-
   .frame {
     /* Scale for the whole bundle: thinner on small screens. */
     --k: 0.5;
@@ -76,51 +62,34 @@
     }
   }
 
-  .bands,
-  .bands-inner {
+  .bands {
     position: absolute;
     inset: 0;
   }
 
-  /* Path mask: run (top right) + corner (top left square) + rail (everything below), added together.
-     Each layer has 1px overlap into its neighbour to hide seams. */
-  .bands-inner {
-    -webkit-mask-image:
-      linear-gradient(to left, #000 var(--run), transparent var(--run)),
-      conic-gradient(from 270deg at 100% 100%, transparent calc(90deg - var(--arc)), #000 calc(90deg - var(--arc)) 90deg, transparent 90deg),
-      linear-gradient(to bottom, #000 var(--draw), transparent var(--draw));
-    mask-image:
-      linear-gradient(to left, #000 var(--run), transparent var(--run)),
-      conic-gradient(from 270deg at 100% 100%, transparent calc(90deg - var(--arc)), #000 calc(90deg - var(--arc)) 90deg, transparent 90deg),
-      linear-gradient(to bottom, #000 var(--draw), transparent var(--draw));
-    -webkit-mask-size:
-      calc(100% - var(--r) + 1px) var(--r),
-      var(--r) var(--r),
-      100% calc(100% - var(--r) + 1px);
-    mask-size:
-      calc(100% - var(--r) + 1px) var(--r),
-      var(--r) var(--r),
-      100% calc(100% - var(--r) + 1px);
-    -webkit-mask-position: right top, left top, left bottom;
-    mask-position: right top, left top, left bottom;
-    -webkit-mask-repeat: no-repeat;
-    mask-repeat: no-repeat;
-    -webkit-mask-composite: source-over;
-    mask-composite: add;
+  .ribbon {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
   }
 
-  .b {
-    position: absolute;
-    right: 0;
-    border-style: solid;
-    border-right: 0;
+  /* Dash values are in path pixels, set by the script. Defaults show the full
+     path (reduced motion, finished entrance). Under no-preference the svg stays
+     hidden until the script is ready, so the full path does not flash first. */
+  .rib {
+    fill: none;
+    stroke-linecap: butt;
+    stroke-dasharray: none;
+    stroke-dashoffset: 0;
   }
-  .b1 { inset: 0 0 0 0; border-width: var(--t1); border-color: var(--teal); border-radius: var(--r) 0 0 var(--r); }
-  .b2 { inset: var(--o2) 0 var(--o2) var(--o2); border-width: var(--t2); border-color: var(--yellow); border-radius: calc(var(--r) - var(--o2)) 0 0 calc(var(--r) - var(--o2)); }
-  .b3 { inset: var(--o3) 0 var(--o3) var(--o3); border-width: var(--t3); border-color: var(--gold); border-radius: calc(var(--r) - var(--o3)) 0 0 calc(var(--r) - var(--o3)); }
-  .b4 { inset: var(--o4) 0 var(--o4) var(--o4); border-width: var(--t4); border-color: var(--orange); border-radius: calc(var(--r) - var(--o4)) 0 0 calc(var(--r) - var(--o4)); }
-  .b5 { inset: var(--o5) 0 var(--o5) var(--o5); border-width: var(--t5); border-color: var(--rust); border-radius: calc(var(--r) - var(--o5)) 0 0 calc(var(--r) - var(--o5)); }
-  .b { border-right-width: 0; }
+  .r1 { stroke: var(--teal); stroke-width: var(--t1); }
+  .r2 { stroke: var(--yellow); stroke-width: var(--t2); }
+  .r3 { stroke: var(--gold); stroke-width: var(--t3); }
+  .r4 { stroke: var(--orange); stroke-width: var(--t4); }
+  .r5 { stroke: var(--rust); stroke-width: var(--t5); }
 
   /* Fills the corner outside the bottom curve, so the teal band meets the teal footer
      without a cream notch. Only the area outside the outer curve is painted. */
@@ -138,12 +107,16 @@
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    /* Three steps in sequence: run in, turn the corner, run down the rail. */
-    .bands-inner {
-      animation:
-        ribbon-run 700ms cubic-bezier(0.45, 0, 0.35, 1) 100ms both,
-        ribbon-arc 380ms cubic-bezier(0.4, 0, 0.5, 1) 800ms both,
-        ribbon-rail 950ms cubic-bezier(0.25, 0.6, 0.35, 1) 1180ms both;
+    .bands:not([data-ready]) .ribbon {
+      opacity: 0;
+    }
+    /* The corner fill waits until the stroke has finished drawing. */
+    .fill {
+      opacity: 0;
+      transition: opacity 200ms linear;
+    }
+    .bands[data-drawn] .fill {
+      opacity: 1;
     }
     /* The rail keeps drawing down as the frame scrolls into view. Its tip trails the bottom of the
        screen by up to 15vh and catches up at the end of the frame, so the drawing stays visible.
@@ -159,20 +132,6 @@
     }
   }
 
-  @keyframes ribbon-run {
-    from { --run: 0%; }
-    to { --run: 100%; }
-  }
-  @keyframes ribbon-arc {
-    from { --arc: 0deg; }
-    to { --arc: 90deg; }
-  }
-  /* The tail just opens the layer fully. The .bands scroll clip bounds what shows. */
-  @keyframes ribbon-rail {
-    0% { --draw: 0px; }
-    75% { --draw: calc(75vh - var(--r)); }
-    100% { --draw: 9000px; }
-  }
   @keyframes draw-down {
     from { clip-path: inset(0 0 calc(100% + 15vh) 0); }
     to { clip-path: inset(0 0 -100vh 0); }
@@ -189,11 +148,151 @@
 </style>
 
 <script>
-  // Fallback for browsers without scroll timelines: same draw-down via scroll events.
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const supported = window.CSS && CSS.supports("animation-timeline: scroll()");
   const bands = document.querySelector<HTMLElement>(".bands");
+  const svg = bands?.querySelector<SVGSVGElement>(".ribbon");
 
+  // Ribbon: write path data from the CSS tokens, then run one dashoffset entrance.
+  if (bands && svg) {
+    const paths = Array.from(svg.querySelectorAll<SVGPathElement>(".rib"));
+    const INSET = ["0px", "var(--o2)", "var(--o3)", "var(--o4)", "var(--o5)"];
+    const THICK = ["var(--t1)", "var(--t2)", "var(--t3)", "var(--t4)", "var(--t5)"];
+
+    // Hidden probe that turns a token expression into pixels.
+    const probe = document.createElement("span");
+    probe.style.cssText = "position:absolute;visibility:hidden;pointer-events:none;height:0;left:0;top:0";
+    bands.appendChild(probe);
+    const px = (v: string) => {
+      probe.style.width = `calc(${v})`;
+      return probe.getBoundingClientRect().width;
+    };
+
+    let lastW = 0;
+    let lastH = 0;
+    let outerE = 0; // x where the outer top arc starts
+    let rcs: number[] = []; // centerline radius of each band
+    let started = false;
+
+    // Route: in from the right along the top, quarter circle down (counterclockwise, sweep 0),
+    // down the rail, quarter circle at the bottom-left (sweep 0), out along the bottom.
+    const layout = () => {
+      const W = svg.clientWidth;
+      const H = svg.clientHeight;
+      if (!W || !H) return false;
+      // Don't rewrite mid-entrance; a late size pass would desync dash lengths.
+      if (started && !reduce && !bands.hasAttribute("data-drawn")) return false;
+      if (W === lastW && H === lastH) return false;
+      lastW = W;
+      lastH = H;
+      const r = Math.min(px("var(--r)"), H / 2);
+      const next: number[] = [];
+      paths.forEach((p, i) => {
+        const t = px(THICK[i]);
+        const c = px(INSET[i]) + t / 2; // centerline inset
+        const rc = Math.max(0, r - c); // centerline radius
+        const e = c + rc;
+        p.setAttribute(
+          "d",
+          `M${W} ${c}H${e}A${rc} ${rc} 0 0 0 ${c} ${e}V${H - e}A${rc} ${rc} 0 0 0 ${e} ${H - c}H${W}`
+        );
+        next.push(rc);
+        if (i === 0) outerE = e;
+      });
+      rcs = next;
+      paths.forEach((p) => {
+        const L = p.getTotalLength();
+        p.style.strokeDasharray = String(L);
+        if (bands.hasAttribute("data-drawn")) p.style.strokeDashoffset = "0";
+      });
+      return true;
+    };
+
+    const finish = () => {
+      paths.forEach((p) => (p.style.strokeDashoffset = "0"));
+      bands.setAttribute("data-drawn", "");
+    };
+
+    const enter = () => {
+      if (reduce) {
+        bands.setAttribute("data-ready", "");
+        finish();
+        return;
+      }
+      const Ls = paths.map((p) => p.getTotalLength());
+      const T = Math.max(0, lastW - outerE); // shared top-run length
+      const As = rcs.map((rc) => (Math.PI / 2) * rc);
+      const rail = Math.max(0, lastH - 2 * outerE);
+      const railShown = Math.min(rail, Math.max(0, 0.75 * window.innerHeight - outerE));
+      const prefix = T + As[0] + railShown;
+      const oTop = prefix > 0 ? (T / prefix) * 0.94 : 0;
+      const oCorner = prefix > 0 ? ((T + As[0]) / prefix) * 0.94 : 0.94;
+
+      // Same time marks for every band, with each path drawing its own arc length in
+      // that window, so the front stays in a line: same x on the top, same angle
+      // through the corner, same y down the rail. One duration, one easing.
+      const keyOffset = (n: number) => Math.max(0, Math.min(0.94, n));
+      const timing: KeyframeAnimationOptions = {
+        duration: 1050,
+        delay: 60,
+        easing: "cubic-bezier(0.25, 0.12, 0.25, 1)",
+        fill: "both", // holds the hidden state during the delay
+      };
+      paths.forEach((p, i) => {
+        p.style.strokeDashoffset = String(Ls[i]);
+      });
+      bands.setAttribute("data-ready", "");
+
+      const anims = paths.map((p, i) => {
+        const L = Ls[i];
+        const frames: Keyframe[] = [{ strokeDashoffset: L, offset: 0 }];
+        const marks: [number, number][] = [
+          [L - T, keyOffset(oTop)],
+          [L - T - As[i], keyOffset(oCorner)],
+          [L - T - As[i] - railShown, 0.94],
+          [0, 1],
+        ];
+        let last = 0;
+        for (const [value, offset] of marks) {
+          if (offset > last) {
+            frames.push({ strokeDashoffset: value, offset });
+            last = offset;
+          } else {
+            frames[frames.length - 1] = { strokeDashoffset: value, offset: last };
+          }
+        }
+        return p.animate(frames, timing);
+      });
+      Promise.all(anims.map((a) => a.finished))
+        .then(() => {
+          finish();
+          anims.forEach((a) => a.cancel());
+        })
+        .catch(() => {});
+    };
+
+    let queued = false;
+    const update = () => {
+      queued = false;
+      if (!layout()) return;
+      if (!started) {
+        started = true;
+        enter();
+      }
+    };
+    const queue = () => {
+      if (!queued) {
+        queued = true;
+        requestAnimationFrame(update);
+      }
+    };
+
+    update();
+    if ("ResizeObserver" in window) new ResizeObserver(queue).observe(bands);
+    else window.addEventListener("resize", queue);
+  }
+
+  // Fallback for browsers without scroll timelines: same draw-down via scroll events.
   if (!reduce && !supported && bands) {
     let queued = false;
     const update = () => {

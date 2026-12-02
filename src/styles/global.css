@@ -269,6 +269,8 @@ body::after {
   @supports (animation-timeline: view()) {
     .reveal {
       animation: rise linear both;
+    }
+    body .reveal {
       animation-timeline: view();
       animation-range: entry 5% cover 30%;
     }

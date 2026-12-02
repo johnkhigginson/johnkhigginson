@@ -184,6 +184,8 @@ const color = projectColor(order);
     @supports (animation-timeline: view()) {
       .content :global(h2) {
         animation: rise linear both;
+      }
+      :global(main) .content :global(h2) {
         animation-timeline: view();
         animation-range: entry 5% cover 30%;
       }

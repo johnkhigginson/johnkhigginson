@@ -395,6 +395,8 @@ const focus = [
       .trail span {
         transform-origin: left;
         animation: trail-in linear both;
+      }
+      .trail > span {
         animation-timeline: view();
         animation-range: entry 20% cover 55%;
       }
@@ -406,11 +408,15 @@ const focus = [
     @supports (animation-timeline: view()) {
       .sky {
         animation: twinkle 6s ease-in-out 3 alternate, sky-near linear both;
+      }
+      .night > .sky {
         animation-timeline: auto, view();
         animation-range: normal, cover 0% cover 100%;
       }
       .sky--far {
         animation: sky-far linear both;
+      }
+      .night > .sky--far {
         animation-timeline: view();
         animation-range: cover 0% cover 100%;
       }
