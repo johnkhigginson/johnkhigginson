@@ -15,6 +15,7 @@ const ogImage = new URL("/og.png", Astro.site);
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="/fonts/tasa-orbiter-vf.woff2" as="font" type="font/woff2" crossorigin />
     <meta name="theme-color" content="#2a5a8c" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
@@ -29,112 +30,384 @@ const ogImage = new URL("/og.png", Astro.site);
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
     <style is:global>
+      @font-face {
+        font-family: "TASA Orbiter";
+        src: url("/fonts/tasa-orbiter-vf.woff2") format("woff2");
+        font-weight: 400 800;
+        font-style: normal;
+        font-display: swap;
+      }
+
+      /* Light: cream paper, ink text, hairlines (site tokens) */
       :root {
-        --green: #6aaa64;
-        --yellow: #c9b458;
-        --color-tone-1: #1a1a1b;
-        --color-tone-2: #787c7e;
-        --color-tone-3: #878a8c;
-        --color-tone-4: #d3d6da;
-        --color-tone-5: #edeff1;
-        --color-tone-6: #f6f7f8;
-        --color-tone-7: #ffffff;
-        --opacity-50: rgba(255, 255, 255, 0.5);
+        --bg: #f2eadb;
+        --ink: #1e2a38;
+        --muted: #3a4553;
+        --meta: #5a6573;
+        --hairline: #d9cdb8;
+        --surface: #e6dcc9;
+
+        --color-tone-1: #1e2a38;
+        --color-tone-2: #5a6573;
+        --color-tone-3: #5a6573;
+        --color-tone-4: #d9cdb8;
+        --color-tone-5: #e6dcc9;
+        --color-tone-6: #ece3d2;
+        --color-tone-7: #f2eadb;
+        --opacity-50: rgba(242, 234, 219, 0.78);
         --white: #ffffff;
-        --color-present: var(--yellow);
-        --color-correct: var(--green);
-        --color-absent: var(--color-tone-2);
+
+        --color-correct: #2a5a8c;
+        --color-present: #f6b858;
+        --color-absent: #5a6573;
+        --text-correct: #ffffff;
+        --text-present: #1e2a38;
+        --text-absent: #ffffff;
+
         --tile-text-color: #ffffff;
-        --key-text-color: #1a1a1b;
-        --key-evaluated-text-color: #ffffff;
-        --key-bg: var(--color-tone-4);
-        --key-bg-present: var(--color-present);
-        --key-bg-correct: var(--color-correct);
-        --key-bg-absent: var(--color-absent);
-        --color-background: var(--color-tone-7);
-        --modal-content-bg: var(--color-tone-7);
+        --tile-empty-border: #bfb199;
+        --tile-tbd-border: #3a4553;
+        --key-text-color: #1e2a38;
+        --key-bg: #e6dcc9;
+        --key-border: #1e2a38;
+        --key-shadow: rgba(30, 42, 56, 0.35);
+        --switch-off: #5a6573;
+        --focus: #2a5a8c;
+
+        --color-background: #f2eadb;
+        --modal-content-bg: #f2eadb;
+        --modal-border: #1e2a38;
+        --modal-shadow: rgba(30, 42, 56, 0.25);
+
+        --label: #b3321f;
         --game-max-width: 500px;
         --header-height: 50px;
         --keyboard-height: 200px;
         --app-height: 100vh;
+        --bar-h: 58px;
+        --gutter: clamp(1.25rem, 4vw, 3rem);
       }
       @supports (height: 100dvh) {
         :root {
           --app-height: 100dvh;
         }
       }
+
+      /* Derived vars live on body so the body theme classes re-resolve them */
+      body {
+        --key-evaluated-text-color: var(--text-absent);
+        --key-bg-present: var(--color-present);
+        --key-bg-correct: var(--color-correct);
+        --key-bg-absent: var(--color-absent);
+      }
+
+      /* Dark: the site's night navy */
       body.nightmode {
-        --color-tone-1: #d7dadc;
-        --color-tone-2: #818384;
-        --color-tone-3: #565758;
-        --color-tone-4: #3a3a3c;
-        --color-tone-5: #272729;
-        --color-tone-6: #1a1a1b;
-        --color-tone-7: #121213;
-        --opacity-50: rgba(0, 0, 0, 0.5);
-        --color-absent: var(--color-tone-4);
-        --key-text-color: var(--color-tone-1);
-        --key-bg: var(--color-tone-2);
-        --key-bg-absent: var(--color-tone-4);
-        --modal-content-bg: var(--color-tone-7);
+        --color-tone-1: #d8d1c3;
+        --color-tone-2: #b9b2a5;
+        --color-tone-3: #9aa3ad;
+        --color-tone-4: #24466b;
+        --color-tone-5: #1d3350;
+        --color-tone-6: #141e2c;
+        --color-tone-7: #0f1620;
+        --opacity-50: rgba(15, 22, 32, 0.8);
+
+        --color-correct: #2f6aa8;
+        --color-present: #f6b858;
+        --color-absent: #3a4a5e;
+        --text-correct: #ffffff;
+        --text-present: #1e2a38;
+        --text-absent: #f1ece1;
+
+        --tile-empty-border: #2f5784;
+        --tile-tbd-border: #5d86b3;
+        --key-text-color: #d8d1c3;
+        --key-bg: #1d3350;
+        --key-border: #3d6a9c;
+        --key-shadow: #24466b;
+        --switch-off: #3a4a5e;
+        --focus: #f2eadb;
+
+        --color-background: #0f1620;
+        --modal-content-bg: #141e2c;
+        --modal-border: #3d6a9c;
+        --modal-shadow: rgba(0, 0, 0, 0.55);
+        --label: #f6b858;
       }
-      body.colorblind {
-        --color-correct: #f5793a;
-        --color-present: #85c0f9;
+
+      /* Colorblind: orange and light blue, ink letters. Works with light and dark. */
+      body.colorblind,
+      body.nightmode.colorblind {
+        --color-correct: #ec6f2d;
+        --color-present: #b7dbfb;
+        --text-correct: #1e2a38;
+        --text-present: #1e2a38;
       }
+
       html,
       body {
         margin: 0;
         padding: 0;
         height: 100%;
-        background: var(--color-background);
+        font-family: "TASA Orbiter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        font-synthesis: none;
         color: var(--color-tone-1);
-        font-family: "Clear Sans", "Helvetica Neue", Arial, sans-serif;
       }
+      /* Background only on body so it paints the whole canvas */
       body {
+        background: var(--color-background);
         overflow: hidden;
       }
+
+      /* Slim site header */
+      .site-bar {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        background: var(--color-background);
+      }
+      .site-bar-inner {
+        box-sizing: border-box;
+        height: 52px;
+        width: min(100% - 2 * var(--gutter), 72rem);
+        margin: 0 auto;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+      }
+      .site-bar-rule {
+        height: 1px;
+        background: var(--color-tone-4);
+      }
+      .site-wordmark {
+        color: var(--color-tone-1);
+        font-weight: 600;
+        font-size: 1.3rem;
+        letter-spacing: -0.02em;
+        text-decoration: none;
+        white-space: nowrap;
+      }
+      .site-wordmark:hover {
+        text-decoration: underline;
+        text-decoration-color: #ec6f2d;
+        text-underline-offset: 0.2em;
+        text-decoration-thickness: 2px;
+      }
+      .site-label {
+        color: var(--label);
+        font-weight: 600;
+        font-size: 0.78rem;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+      body.nightmode .site-bar {
+        background: #0f1620;
+      }
+      body.nightmode .site-wordmark {
+        color: #d8d1c3;
+      }
+      .site-stripes {
+        display: grid;
+        grid-template-rows: repeat(3, 1px);
+        height: 5px;
+        gap: 0;
+      }
+      .site-stripes span:nth-child(1) { background: #d8412e; }
+      .site-stripes span:nth-child(2) { background: #ec6f2d; }
+      .site-stripes span:nth-child(3) { background: #f6b858; }
+      .site-stripes { grid-template-rows: repeat(3, 2px); height: 6px; }
+      .site-bar a:focus-visible {
+        outline: 2px solid var(--focus);
+        outline-offset: 3px;
+        border-radius: 4px;
+      }
+
       #game {
         width: 100%;
         max-width: var(--game-max-width);
         margin: 0 auto;
-        height: 100vh;
-        height: var(--app-height);
+        height: calc(100vh - var(--bar-h));
+        height: calc(var(--app-height) - var(--bar-h));
       }
       game-app {
         display: block;
         height: 100%;
       }
-      .back-link {
-        position: fixed;
-        left: 8px;
-        bottom: 4px;
-        z-index: 10;
-        font-size: 11px;
-        line-height: 1;
-        color: var(--color-tone-3);
-        text-decoration: none;
-        opacity: 0.8;
-      }
-      .back-link:hover,
-      .back-link:focus-visible {
-        text-decoration: underline;
-        opacity: 1;
-      }
       noscript p {
         padding: 24px;
         text-align: center;
       }
+      noscript a {
+        color: var(--color-tone-1);
+      }
     </style>
   </head>
   <body>
+    <header class="site-bar">
+      <div class="site-bar-inner">
+        <a class="site-wordmark" href="/">John K Higginson</a>
+        <span class="site-label">Wordle</span>
+      </div>
+      <div class="site-bar-rule"></div>
+      <div class="site-stripes" aria-hidden="true"><span></span><span></span><span></span></div>
+    </header>
     <game-theme-manager>
       <div id="game">
         <game-app></game-app>
       </div>
     </game-theme-manager>
     <noscript><p>Wordle needs JavaScript. <a href="/">johnkhigginson.com</a></p></noscript>
-    <a class="back-link" href="/">johnkhigginson.com</a>
+    <script is:inline>
+      (function () {
+        // Saved themes can end up un-applied at startup (double toggle in main.js).
+        // Re-apply body classes from the theme manager state. Not run on clicks.
+        function syncThemeClasses() {
+          try {
+            var tm = document.querySelector("game-theme-manager");
+            if (!tm || !document.body) return;
+            if (typeof tm.isDarkTheme === "boolean") {
+              document.body.classList.toggle("nightmode", !!tm.isDarkTheme);
+            }
+            if (typeof tm.isColorBlindTheme === "boolean") {
+              document.body.classList.toggle("colorblind", !!tm.isColorBlindTheme);
+            }
+          } catch (e) {}
+        }
+        try {
+          document.addEventListener("DOMContentLoaded", syncThemeClasses);
+          window.addEventListener("load", syncThemeClasses);
+          [0, 300, 1500].forEach(function (ms) {
+            setTimeout(syncThemeClasses, ms);
+          });
+        } catch (e) {}
+
+        try {
+          // theme-color follows dark mode (MutationObserver below re-runs after each sync)
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta && document.body) {
+            var syncMeta = function () {
+              try {
+                meta.setAttribute("content", document.body.classList.contains("nightmode") ? "#0f1620" : "#2a5a8c");
+              } catch (e) {}
+            };
+            syncMeta();
+            new MutationObserver(syncMeta).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+          }
+        } catch (e) {}
+
+        try {
+          if (!window.CSSStyleSheet || !("adoptedStyleSheets" in Document.prototype)) return;
+          var CSS_TEXT = [
+            /* tiles */
+            ".tile{border-radius:4px;font-weight:700;font-family:inherit}",
+            ".tile[data-state='empty']{border-color:var(--tile-empty-border)}",
+            ".tile[data-state='tbd']{border-color:var(--tile-tbd-border);color:var(--color-tone-1)}",
+            ".tile[data-state='correct']{color:var(--text-correct)}",
+            ".tile[data-state='present']{color:var(--text-present)}",
+            ".tile[data-state='absent']{color:var(--text-absent)}",
+            /* keyboard: rounded print style */
+            "#keyboard button{box-sizing:border-box;font-family:inherit;font-weight:700;border:2px solid var(--key-border);border-radius:8px;box-shadow:0 2px 0 var(--key-shadow);transition:transform .08s ease,box-shadow .08s ease,background-color .1s ease,color .1s ease}",
+            "#keyboard button:active{transform:translateY(2px);box-shadow:0 0 0 var(--key-shadow)}",
+            "#keyboard button[data-state='correct']{color:var(--text-correct)}",
+            "#keyboard button[data-state='present']{color:var(--text-present)}",
+            "#keyboard button[data-state='absent']{color:var(--text-absent)}",
+            "#keyboard button svg path{fill:currentColor}",
+            "#keyboard button game-icon{color:inherit}",
+            /* game header */
+            "header .title a{color:var(--color-tone-1)!important;font-family:inherit}",
+            "header .title{font-weight:800}",
+            "#home-button svg{stroke:var(--color-tone-3)}",
+            "button.icon{border-radius:8px}",
+            /* focus rings */
+            "button:focus-visible,a:focus-visible,[tabindex]:focus-visible,:host(:focus-visible){outline:2px solid var(--focus);outline-offset:2px}",
+            /* modal */
+            ".overlay .content{border-radius:16px;border:2px solid var(--modal-border);box-shadow:4px 4px 0 var(--modal-shadow)}",
+            ".overlay .content,.overlay.closing .content{font-family:inherit}",
+            /* toast */
+            ".toast{border-radius:10px;font-family:inherit;box-shadow:3px 3px 0 var(--modal-shadow)}",
+            ".toast.win{color:var(--text-correct)}",
+            /* stats */
+            "button#share-button{border-radius:999px;color:var(--text-correct);border:2px solid var(--modal-border);box-shadow:3px 3px 0 var(--modal-shadow)}",
+            ".graph-bar .num-guesses{color:var(--text-absent)!important}",
+            ".graph-bar.highlight .num-guesses{color:var(--text-correct)!important}",
+            ".graph-bar{border-radius:3px}",
+            /* settings switches */
+            ".switch{background:var(--switch-off)!important}",
+            ":host([checked]) .switch{background:var(--color-correct)!important}",
+            ":host([checked]) .knob{background:var(--text-correct)}",
+            ".knob{background:var(--white)}",
+            /* help page credit link (inline white style would be invisible on cream) */
+            "#jkh-name,#jkh-name a{color:var(--color-tone-1)!important}",
+            "#jkh-name a{text-underline-offset:.2em}",
+            "a,a:visited{color:var(--color-tone-2)}",
+            "@media (prefers-reduced-motion: reduce){#keyboard button,#keyboard button:active{transition:none;transform:none}}"
+          ].join("\n");
+
+          var sheet = new CSSStyleSheet();
+          sheet.replaceSync(CSS_TEXT);
+          var seen = new WeakSet();
+
+          var visit = function (el) {
+            try {
+              if (el && el.shadowRoot) adopt(el.shadowRoot);
+            } catch (e) {}
+          };
+          var scan = function (root) {
+            try {
+              root.querySelectorAll("*").forEach(visit);
+            } catch (e) {}
+          };
+          var scanNode = function (n) {
+            try {
+              if (n.nodeType !== 1) return;
+              visit(n);
+              scan(n);
+            } catch (e) {}
+          };
+          var watch = function (target) {
+            try {
+              new MutationObserver(function (muts) {
+                try {
+                  muts.forEach(function (m) {
+                    m.addedNodes.forEach(scanNode);
+                  });
+                } catch (e) {}
+              }).observe(target, { childList: true, subtree: true });
+            } catch (e) {}
+          };
+          var adopt = function (root) {
+            if (seen.has(root)) return;
+            seen.add(root);
+            try {
+              var cur = root.adoptedStyleSheets;
+              if (cur.indexOf(sheet) < 0) root.adoptedStyleSheets = cur.concat([sheet]);
+            } catch (e) {}
+            watch(root);
+            scan(root);
+          };
+
+          var sweep = function () {
+            scan(document);
+          };
+          watch(document.documentElement);
+          sweep();
+          document.addEventListener("DOMContentLoaded", sweep);
+          window.addEventListener("load", sweep);
+          [
+            "game-app", "game-page", "game-modal", "game-keyboard", "game-row", "game-tile",
+            "game-toast", "game-stats", "game-switch", "game-help", "game-settings", "game-icon",
+            "game-theme-manager"
+          ].forEach(function (name) {
+            try {
+              customElements.whenDefined(name).then(sweep, function () {});
+            } catch (e) {}
+          });
+          setTimeout(sweep, 300);
+          setTimeout(sweep, 1500);
+        } catch (e) {}
+      })();
+    </script>
     <script is:inline src="/wordle/main.js" defer></script>
   </body>
 </html>
