@@ -85,11 +85,18 @@ const ogImage = new URL("/og.png", Astro.site);
         --keyboard-height: 200px;
         --app-height: 100vh;
         --bar-h: 58px;
+        --safe-bottom: calc(max(16px, env(safe-area-inset-bottom, 0px)) + 16px);
         --gutter: clamp(1.25rem, 4vw, 3rem);
       }
       @supports (height: 100dvh) {
         :root {
           --app-height: 100dvh;
+        }
+      }
+      /* Short phones: smaller keyboard host so the board is not squeezed */
+      @media (max-height: 720px) {
+        :root {
+          --keyboard-height: 180px;
         }
       }
 
@@ -229,6 +236,8 @@ const ogImage = new URL("/og.png", Astro.site);
         margin: 0 auto;
         height: calc(100vh - var(--bar-h));
         height: calc(var(--app-height) - var(--bar-h));
+        box-sizing: border-box;
+        padding-bottom: var(--safe-bottom);
       }
       game-app {
         display: block;
@@ -308,6 +317,8 @@ const ogImage = new URL("/og.png", Astro.site);
             ".tile[data-state='absent']{color:var(--text-absent)}",
             /* keyboard: rounded print style */
             "#keyboard button{box-sizing:border-box;font-family:inherit;font-weight:700;border:2px solid var(--key-border);border-radius:8px;box-shadow:0 2px 0 var(--key-shadow);transition:transform .08s ease,box-shadow .08s ease,background-color .1s ease,color .1s ease}",
+            /* key height follows the keyboard host: 3 rows + 2 gaps of 8px + row margins */
+            "#keyboard button{height:min(58px,calc((var(--keyboard-height) - 24px) / 3))}",
             "#keyboard button:active{transform:translateY(2px);box-shadow:0 0 0 var(--key-shadow)}",
             "#keyboard button[data-state='correct']{color:var(--text-correct)}",
             "#keyboard button[data-state='present']{color:var(--text-present)}",
@@ -348,9 +359,24 @@ const ogImage = new URL("/og.png", Astro.site);
           sheet.replaceSync(CSS_TEXT);
           var seen = new WeakSet();
 
+          var cleanStray = function (root) {
+            try {
+              var kids = Array.prototype.slice.call(root.childNodes);
+              kids.forEach(function (k) {
+                try {
+                  if (k.nodeType === 3 && k.textContent.trim() === "');") {
+                    k.parentNode.removeChild(k);
+                  }
+                } catch (e) {}
+              });
+            } catch (e) {}
+          };
           var visit = function (el) {
             try {
-              if (el && el.shadowRoot) adopt(el.shadowRoot);
+              if (el && el.shadowRoot) {
+                cleanStray(el.shadowRoot);
+                adopt(el.shadowRoot);
+              }
             } catch (e) {}
           };
           var scan = function (root) {
@@ -370,6 +396,7 @@ const ogImage = new URL("/og.png", Astro.site);
               new MutationObserver(function (muts) {
                 try {
                   muts.forEach(function (m) {
+                    if (m.target && m.target.nodeType === 11) cleanStray(m.target);
                     m.addedNodes.forEach(scanNode);
                   });
                 } catch (e) {}
@@ -407,6 +434,22 @@ const ogImage = new URL("/og.png", Astro.site);
           setTimeout(sweep, 1500);
         } catch (e) {}
       })();
+
+      // Re-run game-app.sizeBoard() (bound to window "resize") after layout settles.
+      function refit() {
+        try {
+          window.dispatchEvent(new Event("resize"));
+        } catch (e) {}
+      }
+      window.addEventListener("load", refit);
+      [0, 300, 800, 1500].forEach(function (ms) {
+        setTimeout(refit, ms);
+      });
+      try {
+        if (document.fonts && document.fonts.ready) {
+          document.fonts.ready.then(refit, function () {});
+        }
+      } catch (e) {}
     </script>
     <script is:inline src="/wordle/main.js" defer></script>
   </body>
