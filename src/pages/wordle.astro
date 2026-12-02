@@ -1,0 +1,140 @@
+---
+const site = "John K Higginson";
+const title = `Wordle | ${site}`;
+const description = "A free Wordle word game you can play in the browser. Guess the five letter word in six tries.";
+const canonical = new URL("/wordle", Astro.site);
+const ogImage = new URL("/og.png", Astro.site);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#2a5a8c" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+    <style is:global>
+      :root {
+        --green: #6aaa64;
+        --yellow: #c9b458;
+        --color-tone-1: #1a1a1b;
+        --color-tone-2: #787c7e;
+        --color-tone-3: #878a8c;
+        --color-tone-4: #d3d6da;
+        --color-tone-5: #edeff1;
+        --color-tone-6: #f6f7f8;
+        --color-tone-7: #ffffff;
+        --opacity-50: rgba(255, 255, 255, 0.5);
+        --white: #ffffff;
+        --color-present: var(--yellow);
+        --color-correct: var(--green);
+        --color-absent: var(--color-tone-2);
+        --tile-text-color: #ffffff;
+        --key-text-color: #1a1a1b;
+        --key-evaluated-text-color: #ffffff;
+        --key-bg: var(--color-tone-4);
+        --key-bg-present: var(--color-present);
+        --key-bg-correct: var(--color-correct);
+        --key-bg-absent: var(--color-absent);
+        --color-background: var(--color-tone-7);
+        --modal-content-bg: var(--color-tone-7);
+        --game-max-width: 500px;
+        --header-height: 50px;
+        --keyboard-height: 200px;
+        --app-height: 100vh;
+      }
+      @supports (height: 100dvh) {
+        :root {
+          --app-height: 100dvh;
+        }
+      }
+      body.nightmode {
+        --color-tone-1: #d7dadc;
+        --color-tone-2: #818384;
+        --color-tone-3: #565758;
+        --color-tone-4: #3a3a3c;
+        --color-tone-5: #272729;
+        --color-tone-6: #1a1a1b;
+        --color-tone-7: #121213;
+        --opacity-50: rgba(0, 0, 0, 0.5);
+        --color-absent: var(--color-tone-4);
+        --key-text-color: var(--color-tone-1);
+        --key-bg: var(--color-tone-2);
+        --key-bg-absent: var(--color-tone-4);
+        --modal-content-bg: var(--color-tone-7);
+      }
+      body.colorblind {
+        --color-correct: #f5793a;
+        --color-present: #85c0f9;
+      }
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        height: 100%;
+        background: var(--color-background);
+        color: var(--color-tone-1);
+        font-family: "Clear Sans", "Helvetica Neue", Arial, sans-serif;
+      }
+      body {
+        overflow: hidden;
+      }
+      #game {
+        width: 100%;
+        max-width: var(--game-max-width);
+        margin: 0 auto;
+        height: 100vh;
+        height: var(--app-height);
+      }
+      game-app {
+        display: block;
+        height: 100%;
+      }
+      .back-link {
+        position: fixed;
+        left: 8px;
+        bottom: 4px;
+        z-index: 10;
+        font-size: 11px;
+        line-height: 1;
+        color: var(--color-tone-3);
+        text-decoration: none;
+        opacity: 0.8;
+      }
+      .back-link:hover,
+      .back-link:focus-visible {
+        text-decoration: underline;
+        opacity: 1;
+      }
+      noscript p {
+        padding: 24px;
+        text-align: center;
+      }
+    </style>
+  </head>
+  <body>
+    <game-theme-manager>
+      <div id="game">
+        <game-app></game-app>
+      </div>
+    </game-theme-manager>
+    <noscript><p>Wordle needs JavaScript. <a href="/">johnkhigginson.com</a></p></noscript>
+    <a class="back-link" href="/">johnkhigginson.com</a>
+    <script is:inline src="/wordle/main.js" defer></script>
+  </body>
+</html>
