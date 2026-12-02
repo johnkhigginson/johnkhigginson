@@ -1,7 +1,7 @@
 ---
 title: The field app behind a bread company's daily store routes
 summary: Harper's Homemade drivers and merchandisers use it at every store stop to clock in with a photo, count what's on the shelf, flag problems, and send the day's report to their supervisors.
-role: Lead engineer
+role: Sole developer
 stack: [C#, ASP.NET Core, EF Core, SQL Server, Web Push, Postmark]
 year: "2023 to 2026"
 order: 2
