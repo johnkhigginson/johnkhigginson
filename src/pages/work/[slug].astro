@@ -47,6 +47,15 @@ const color = projectColor(order);
       <Content />
     </div>
 
+    <aside class="cta" aria-labelledby="cta-title">
+      <div class="cta-bars" aria-hidden="true"></div>
+      <div class="cta-body">
+        <h2 id="cta-title">Working on something like this?</h2>
+        <p>Let's talk.</p>
+        <p class="cta-action"><a class="btn btn--arrow" href="/contact">Start a conversation</a></p>
+      </div>
+    </aside>
+
     <a class="next" href={`/work/${next.id}`} style={`--n: ${projectColor(next.data.order)}`}>
       <span class="next-label">Next project &middot; {projectNumber(next.data.order)}</span>
       <span class="next-title" set:html={ai(next.data.title)} />
@@ -177,12 +186,49 @@ const color = projectColor(order);
     text-decoration-color: var(--c);
   }
 
+  /* Contact prompt */
+  .cta {
+    margin-top: clamp(3rem, 7vw, 5rem);
+    border: 1.5px solid var(--ink);
+    background: color-mix(in srgb, var(--bg) 60%, #fff);
+  }
+  /* Project color bar over the four stripe colors. */
+  .cta-bars {
+    height: 1.1rem;
+    background:
+      linear-gradient(var(--c), var(--c)) top / 100% 6px no-repeat,
+      linear-gradient(
+        to bottom,
+        transparent 6px,
+        var(--rust) 6px 8px,
+        var(--orange) 8px 10px,
+        var(--gold) 10px 12px,
+        var(--yellow) 12px 14px,
+        transparent 14px
+      );
+  }
+  .cta-body {
+    padding: 0.5rem clamp(1.25rem, 4vw, 2rem) clamp(1.5rem, 4vw, 2rem);
+  }
+  .cta h2 {
+    margin: 0 0 0.25em;
+    font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem);
+  }
+  .cta p {
+    margin: 0;
+    color: var(--ink);
+    font-size: 1.15rem;
+  }
+  .cta .cta-action {
+    margin-top: 1.25rem;
+  }
+
   /* Next project */
   .next {
     display: grid;
     grid-template-columns: 1fr auto;
     gap: 0.35rem 1.5rem;
-    margin-top: clamp(3rem, 7vw, 5rem);
+    margin-top: 1.5rem;
     padding: 1.5rem 1.5rem 1.6rem;
     border-left: 6px solid var(--n);
     background: color-mix(in srgb, var(--n) 9%, var(--bg));
