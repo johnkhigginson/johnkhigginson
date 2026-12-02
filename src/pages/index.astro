@@ -69,6 +69,7 @@ const focus = [
   </section>
 
   <section class="night" aria-labelledby="night-heading">
+    <div class="sky sky--far" aria-hidden="true"></div>
     <div class="sky" aria-hidden="true"></div>
     <div class="wrap night-inner">
       <p class="night-code reveal">Featured project <span>Agent systems</span></p>
@@ -82,7 +83,10 @@ const focus = [
           readouts.map((r, i) => (
             <div class="readout reveal" style={`--c: ${colors[i]}`}>
               <dt>{r.label}</dt>
-              <dd>{r.value}</dd>
+              <dd>
+                <span class="sr-only">{r.value}</span>
+                <span aria-hidden="true" data-count={r.value.replace("~", "")} data-prefix={r.value.startsWith("~") ? "~" : ""}>{r.value}</span>
+              </dd>
             </div>
           ))
         }
@@ -116,6 +120,32 @@ const focus = [
     </ol>
   </section>
 </Base>
+
+<script is:inline>
+  // Count the readouts up once when they scroll into view. Final values are already in the markup.
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches && "IntersectionObserver" in window) {
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach(({ isIntersecting, target: el }) => {
+          if (!isIntersecting) return;
+          io.unobserve(el);
+          const end = Number(el.dataset.count);
+          const prefix = el.dataset.prefix;
+          let t0;
+          const tick = (t) => {
+            t0 ??= t;
+            const p = Math.min((t - t0) / 1200, 1);
+            el.textContent = prefix + Math.round(end * (1 - (1 - p) ** 3));
+            if (p < 1) requestAnimationFrame(tick);
+          };
+          requestAnimationFrame(tick);
+        });
+      },
+      { threshold: 0.6 },
+    );
+    document.querySelectorAll("[data-count]").forEach((el) => io.observe(el));
+  }
+</script>
 
 <style>
   /* Hero */
@@ -185,9 +215,10 @@ const focus = [
     overflow: hidden;
     isolation: isolate;
   }
+  /* Taller than the section so the parallax drift never shows a gap. .night clips the overflow. */
   .sky {
     position: absolute;
-    inset: 0;
+    inset: -10% 0;
     z-index: -1;
     background-image:
       radial-gradient(1.5px 1.5px at 12% 18%, #f2eadb 50%, transparent 51%),
@@ -202,6 +233,24 @@ const focus = [
       radial-gradient(1.5px 1.5px at 34% 85%, #f2eadb 50%, transparent 51%),
       radial-gradient(1px 1px at 70% 80%, #f2eadb 50%, transparent 51%),
       radial-gradient(ellipse 60% 50% at 85% 110%, rgba(42, 90, 140, 0.55), transparent 70%);
+  }
+  /* Far layer: fewer, smaller, dimmer stars at different positions. */
+  .sky--far {
+    z-index: -2;
+    opacity: 0.6;
+    background-image:
+      radial-gradient(1px 1px at 5% 30%, #f2eadb 50%, transparent 51%),
+      radial-gradient(1px 1px at 19% 8%, #f2eadb 50%, transparent 51%),
+      radial-gradient(1px 1px at 33% 52%, #f6b858 50%, transparent 51%),
+      radial-gradient(1px 1px at 47% 72%, #f2eadb 50%, transparent 51%),
+      radial-gradient(1px 1px at 52% 40%, #f2eadb 50%, transparent 51%),
+      radial-gradient(1px 1px at 68% 66%, #f2eadb 50%, transparent 51%),
+      radial-gradient(1px 1px at 74% 6%, #f2eadb 50%, transparent 51%),
+      radial-gradient(1px 1px at 82% 90%, #f6b858 50%, transparent 51%),
+      radial-gradient(1px 1px at 91% 36%, #f2eadb 50%, transparent 51%),
+      radial-gradient(1px 1px at 97% 70%, #f2eadb 50%, transparent 51%),
+      radial-gradient(1px 1px at 14% 92%, #f2eadb 50%, transparent 51%),
+      radial-gradient(1px 1px at 38% 20%, #f2eadb 50%, transparent 51%);
   }
   /* Two dither layers: a teal dot field rising from the horizon, and an orange glow right above the stripes. */
   .night::before,
@@ -286,6 +335,14 @@ const focus = [
     font-variant-numeric: tabular-nums;
     text-shadow: 0 0 24px color-mix(in srgb, var(--c) 55%, transparent);
   }
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
   .readout dt {
     margin-top: 0.6rem;
     font-size: 0.92rem;
@@ -329,6 +386,27 @@ const focus = [
     .sky {
       animation: twinkle 6s ease-in-out infinite alternate;
     }
+    /* Star layers drift at different speeds while the section scrolls past. Translate only. */
+    @supports (animation-timeline: view()) {
+      .sky {
+        animation: twinkle 6s ease-in-out infinite alternate, sky-near linear both;
+        animation-timeline: auto, view();
+        animation-range: normal, cover 0% cover 100%;
+      }
+      .sky--far {
+        animation: sky-far linear both;
+        animation-timeline: view();
+        animation-range: cover 0% cover 100%;
+      }
+    }
+  }
+  @keyframes sky-near {
+    from { translate: 0 8%; }
+    to { translate: 0 -8%; }
+  }
+  @keyframes sky-far {
+    from { translate: 0 3%; }
+    to { translate: 0 -3%; }
   }
   @keyframes trail-in {
     from { scale: 0 1; }
