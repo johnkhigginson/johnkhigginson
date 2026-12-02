@@ -306,7 +306,7 @@ const ogImage = new URL("/og.png", Astro.site);
         } catch (e) {}
 
         try {
-          if (!window.CSSStyleSheet || !("adoptedStyleSheets" in Document.prototype)) return;
+          var canAdopt = !!(window.CSSStyleSheet && "adoptedStyleSheets" in Document.prototype);
           var CSS_TEXT = [
             /* tiles */
             ".tile{border-radius:4px;font-weight:700;font-family:inherit}",
@@ -352,11 +352,13 @@ const ogImage = new URL("/og.png", Astro.site);
             "#jkh-name,#jkh-name a{color:var(--color-tone-1)!important}",
             "#jkh-name a{text-underline-offset:.2em}",
             "a,a:visited{color:var(--color-tone-2)}",
-            "@media (prefers-reduced-motion: reduce){#keyboard button,#keyboard button:active{transition:none;transform:none}}"
+            "@media (prefers-reduced-motion: reduce){#keyboard button,#keyboard button:active{transition:none;transform:none}}",
+            /* reduced motion: near-zero duration, not animation:none, because main.js waits for animationend */
+            "@media (prefers-reduced-motion: reduce){.tile[data-animation='pop'],.tile[data-animation='flip-in'],.tile[data-animation='flip-out']{animation-duration:1ms!important}:host([invalid]){animation-duration:1ms!important}.win{animation-duration:1ms!important;animation-delay:0s!important}.overlay,.overlay.closing,.content,.content.closing{animation-duration:1ms!important}.knob{transition-duration:1ms!important}}"
           ].join("\n");
 
-          var sheet = new CSSStyleSheet();
-          sheet.replaceSync(CSS_TEXT);
+          var sheet = canAdopt ? new CSSStyleSheet() : null;
+          if (sheet) sheet.replaceSync(CSS_TEXT);
           var seen = new WeakSet();
 
           var cleanStray = function (root) {
@@ -371,8 +373,55 @@ const ogImage = new URL("/og.png", Astro.site);
               });
             } catch (e) {}
           };
+          /* accessibility: roles and labels for the board, tiles and toasts */
+          var tileSeen = new WeakSet();
+          var tileLabel = function (t) {
+            var letter = t.getAttribute("letter");
+            if (!letter || letter === "null") return "empty";
+            letter = letter.toUpperCase();
+            var ev = t.getAttribute("evaluation");
+            // Only name the result once the tile has been revealed.
+            return ev && t.hasAttribute("reveal") ? letter + ", " + ev : letter;
+          };
+          var setLabel = function (t) {
+            try {
+              var label = tileLabel(t);
+              if (t.getAttribute("aria-label") !== label) t.setAttribute("aria-label", label);
+            } catch (e) {}
+          };
+          var tileObserver = new MutationObserver(function (muts) {
+            muts.forEach(function (m) {
+              setLabel(m.target);
+            });
+          });
+          var enhance = function (el) {
+            try {
+              if (!el || el.nodeType !== 1) return;
+              var tag = el.localName;
+              if (tag === "game-tile") {
+                if (tileSeen.has(el)) return;
+                tileSeen.add(el);
+                var tileHost = el.getRootNode().host;
+                el.setAttribute("role", tileHost && tileHost.localName === "game-row" ? "gridcell" : "img");
+                setLabel(el);
+                tileObserver.observe(el, { attributes: true, attributeFilter: ["letter", "evaluation", "reveal"] });
+              } else if (tag === "game-row") {
+                el.setAttribute("role", "row");
+              } else if (el.id === "board") {
+                var boardHost = el.getRootNode().host;
+                if (boardHost && boardHost.localName === "game-app") {
+                  el.setAttribute("role", "grid");
+                  el.setAttribute("aria-label", "Game board");
+                }
+              } else if (el.id === "game-toaster" || el.id === "system-toaster") {
+                el.setAttribute("role", "status");
+                el.setAttribute("aria-live", "polite");
+              }
+            } catch (e) {}
+          };
           var visit = function (el) {
             try {
+              enhance(el);
               if (el && el.shadowRoot) {
                 cleanStray(el.shadowRoot);
                 adopt(el.shadowRoot);
@@ -408,7 +457,7 @@ const ogImage = new URL("/og.png", Astro.site);
             seen.add(root);
             try {
               var cur = root.adoptedStyleSheets;
-              if (cur.indexOf(sheet) < 0) root.adoptedStyleSheets = cur.concat([sheet]);
+              if (sheet && cur.indexOf(sheet) < 0) root.adoptedStyleSheets = cur.concat([sheet]);
             } catch (e) {}
             watch(root);
             scan(root);

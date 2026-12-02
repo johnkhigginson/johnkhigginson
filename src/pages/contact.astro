@@ -319,9 +319,10 @@ import { site } from "../data/site";
   }
   input:focus,
   textarea:focus {
-    outline: none;
-    border-bottom-color: var(--orange);
-    box-shadow: 0 2px 0 var(--orange);
+    /* Teal 2px outline: 7.03:1 on the field (#fffdf8) and 6.43:1 on the form panel. */
+    outline: 2px solid var(--teal);
+    outline-offset: 2px;
+    border-bottom-color: var(--teal);
   }
   [aria-invalid="true"] {
     border-bottom-color: var(--rust);
@@ -349,11 +350,21 @@ import { site } from "../data/site";
     background: var(--teal);
     color: var(--bg);
     cursor: pointer;
-    transition: background-color 200ms ease, translate 200ms ease;
+    transition: background-color 200ms ease;
   }
+  /* Cream text on --rust-fill is 4.95:1. */
   .send:hover {
-    background: var(--rust);
-    translate: 0 -2px;
+    background: var(--rust-fill);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .send:hover {
+      translate: 0 -2px;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .send {
+      transition: background-color 200ms ease, translate 200ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
   }
   .send:disabled {
     opacity: 0.6;

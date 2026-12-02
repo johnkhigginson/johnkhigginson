@@ -79,8 +79,10 @@ const colors = ["var(--rust)", "var(--orange)", "var(--gold)", "var(--yellow)", 
     margin-bottom: 0.35rem;
     font-weight: 600;
     font-size: 0.8rem;
-    color: var(--c);
-    filter: brightness(0.85);
+    color: var(--ink);
+    text-decoration: underline 3px var(--c);
+    text-underline-offset: 0.2em;
+    text-decoration-skip-ink: none;
   }
   h3 {
     font-size: 1.1rem;

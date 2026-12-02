@@ -23,7 +23,9 @@ Defined in `:root` in `src/styles/global.css`.
 | `--meta` | `#5a6573` | Eyebrows, captions, small labels |
 | `--hairline` | `#d9cdb8` | Thin rules and borders |
 | `--surface` | `#e6dcc9` | Raised paper |
-| `--rust` | `#d8412e` | Stripe 1, errors in fills, hover |
+| `--rust` | `#d8412e` | Stripe 1, decorative bars and underlines only. Never text, never a fill under small text |
+| `--rust-text` | `#b23a0e` | Rust as text on cream: link hover, nav hover and current, the Contact nav link |
+| `--rust-fill` | `#b8341f` | Rust as a fill under cream text: night pill, contact send hover, 404 button hover |
 | `--orange` | `#ec6f2d` | Stripe 2, link underline, focus accents |
 | `--gold` | `#f39a35` | Stripe 3 |
 | `--yellow` | `#f6b858` | Stripe 4, primary button |
@@ -49,13 +51,19 @@ Normal text needs 4.5:1. Large text (24px, or 18.66px bold) and UI parts need 3:
 | footer tint `#f4d6a7` on teal | 5.11 | Pass |
 | yellow on teal | 4.05 | Fails normal text, do not use for small text |
 | orange `#ec6f2d` on bg | 2.55 | Underlines and large shapes only |
-| rust on bg | 3.73 | Large text and shapes only |
+| rust `#d8412e` on bg | 3.73 | Large text and shapes only |
+| `--rust-text` `#b23a0e` on bg | 5.01 | Pass |
+| cream on `--rust-fill` `#b8341f` | 4.95 | Pass |
+| teal focus outline on field `#fffdf8` | 7.03 | Pass (needs 3) |
+| teal focus outline on form panel | 6.43 | Pass (needs 3) |
+| meta on row or next-block tint (9 to 18% project color) | 3.82 to 4.57 | Fails, so those states use `--muted` |
+| muted on the same tints (worst case: rust 18%) | 6.46 | Pass |
 | night text `#c9c2b4` on `#141e2c` | 9.47 | Pass |
 | night label `#b9b2a5` on `#141e2c` | 7.97 | Pass |
 | form error `#b3321f` on form panel | 5.55 | Pass |
 | form success `#256a44` on form panel | 5.84 | Pass |
 
-Known gaps: the orange "Contact" nav link (2.55) and cream text on the small rust pill in the night section (3.73) are below 4.5. Fix them before adding more text in those colors.
+Rules that came out of this pass: never set text in `--rust` or `--orange`. Use `--rust-text` for rust text and `--rust-fill` under cream text. `--rust-text` is 4.41 on `--surface`, so use it on `--bg` or lighter panels only. Step and row numbers (home work row `.num`, `AgentFlow` `.step`, `StepFlow` `.num`) are `--ink` text with a 3px underline in the project color (`text-decoration: underline 3px var(--c)`). The color is decoration only, so the text keeps the ink contrast (12.17 on cream). Never set these numbers in `--c`. No known contrast gaps remain.
 
 ## Typography
 
@@ -92,7 +100,7 @@ Rust, orange, gold, yellow, in that order, then a teal base. Always straight and
 ## Components
 
 - Button (`.btn`, `src/styles/global.css`): yellow pill, 2px border, ink text, weight 600. `.btn--ghost` is outlined for dark backgrounds. `.btn--arrow` adds an arrow that nudges on hover. Focus ring is two-tone (cream gap, ink outline) so it shows on cream and on teal. Pressed state scales to 0.97. Page variants stay scoped in the page (`.night .btn`, the teal 404 button, the borderless resume button).
-- Work row (home page `.row`): number in the project color, title, summary, side meta from 60rem. A project-colored bar grows in behind the row on hover and focus, and an arrow slides in.
+- Work row (home page `.row`): ink number with a project-colored underline, title, summary, side meta from 60rem. A project-colored bar grows in behind the row on hover and focus, and an arrow slides in.
 - Readouts (`.night .readouts`): three stat tiles with a 3px project-colored top border. The final value sits in a visually hidden span. A visible `aria-hidden` span counts up once.
 - Case study contact prompt (`.cta` in `work/[slug].astro`): bordered panel with a project color bar over four stripe bars, the heading "Working on something like this?", "Let's talk." and a `.btn btn--arrow` to `/contact`. Sits above "Next project".
 - Footer (`Base.astro`): teal, halftone dots toward the lower right. A large "Let's talk" mailto line (clamped up to 3rem, wraps with `overflow-wrap: anywhere`) from `site.email`. Text uses solid tints, never opacity. Focus ring is cream.
@@ -107,6 +115,8 @@ Rust, orange, gold, yellow, in that order, then a teal base. Always straight and
 - JS stays minimal and optional: the email copy button, the contact form, the readout count-up. Each one works, or degrades to final content, without animation.
 - Page transitions use `@view-transition` and turn off under reduced motion.
 - Color changes on hover and focus stay under reduced motion. Only movement and timed transitions are gated.
+- Hover-driven movement (lift, sweep, underline draw, arrow nudge) sits inside `@media (hover: hover) and (pointer: fine)`. Colour-only hover changes and every `:focus-visible` rule stay outside it. Movement transitions sit inside the no-preference query and use `cubic-bezier(0.22, 1, 0.36, 1)`.
+- Case studies reveal only the section headings (`h2`) on scroll, not the whole body.
 
 ## Accessibility
 
@@ -116,6 +126,9 @@ Rust, orange, gold, yellow, in that order, then a teal base. Always straight and
 - Decorative elements get `aria-hidden="true"`. Animated numbers must not announce intermediate values.
 - Forms: visible labels, `aria-invalid`, `aria-describedby` to a specific message, a live region for status, a honeypot hidden from people.
 - Keep the skip link and `lang="en"`. Use real links and buttons.
+- Nav and footer links have about 44px tall hit areas (`padding-block`).
+- `html` has `scroll-padding-top` (6rem, 8.5rem under 40rem) so anchors and focused elements clear the sticky header.
+- Form fields show a 2px teal outline on focus. Do not rely on the orange underline.
 
 ## File map
 

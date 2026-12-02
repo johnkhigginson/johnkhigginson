@@ -297,7 +297,7 @@ const focus = [
   .night-code span {
     padding: 0.25rem 0.6rem;
     border-radius: 999px;
-    background: var(--rust);
+    background: var(--rust-fill);
     color: var(--bg);
     font-weight: 600;
   }
@@ -384,12 +384,12 @@ const focus = [
       }
     }
     .sky {
-      animation: twinkle 6s ease-in-out infinite alternate;
+      animation: twinkle 6s ease-in-out 3 alternate;
     }
     /* Star layers drift at different speeds while the section scrolls past. Translate only. */
     @supports (animation-timeline: view()) {
       .sky {
-        animation: twinkle 6s ease-in-out infinite alternate, sky-near linear both;
+        animation: twinkle 6s ease-in-out 3 alternate, sky-near linear both;
         animation-timeline: auto, view();
         animation-range: normal, cover 0% cover 100%;
       }
@@ -439,6 +439,7 @@ const focus = [
     color: inherit;
     text-decoration: none;
     isolation: isolate;
+    -webkit-tap-highlight-color: transparent;
   }
   /* A band of the row's stripe color sweeps in behind it on hover. */
   .row::before {
@@ -450,14 +451,33 @@ const focus = [
     border-left: 4px solid var(--c);
     scale: 0 1;
     transform-origin: left;
-    transition: scale 400ms cubic-bezier(0.22, 1, 0.36, 1);
   }
-  .row:hover::before,
+  /* Keyboard focus shows the bar everywhere. Hover shows it only for real hover pointers. */
   .row:focus-visible::before {
     scale: 1 1;
   }
+  /* The meta text is 4.36:1 on the tinted bar, so it darkens to --muted while the bar shows. */
+  .row:focus-visible .side {
+    color: var(--muted);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .row:hover::before {
+      scale: 1 1;
+    }
+    .row:hover .side {
+      color: var(--muted);
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .row::before {
+      transition: scale 250ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+  }
   .num {
-    color: var(--c);
+    color: var(--ink);
+    text-decoration: underline 3px var(--c);
+    text-underline-offset: 0.25em;
+    text-decoration-skip-ink: none;
     font-weight: 600;
     font-size: 1.1rem;
     font-variant-numeric: tabular-nums;
@@ -487,12 +507,21 @@ const focus = [
     font-size: 1.5rem;
     translate: -0.5rem 0;
     opacity: 0;
-    transition: translate 300ms ease, opacity 300ms ease;
   }
-  .row:hover .arrow,
   .row:focus-visible .arrow {
     translate: 0 0;
     opacity: 1;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .row:hover .arrow {
+      translate: 0 0;
+      opacity: 1;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .arrow {
+      transition: translate 300ms cubic-bezier(0.22, 1, 0.36, 1), opacity 300ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
   }
   @media (min-width: 60rem) {
     .row {

@@ -22,8 +22,12 @@
   --yellow: #f6b858;
   --teal: #2a5a8c;
 
+  /* Rust as text, or as a fill under cream text. Plain --rust stays for stripes and shapes. */
+  --rust-text: #b23a0e;
+  --rust-fill: #b8341f;
+
   --link: #ec6f2d;
-  --link-hover: #d8412e;
+  --link-hover: var(--rust-text);
 
   /* Print grain: SVG noise turned into sparse dark specks. */
   --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.4 0 0 0 -.62'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
@@ -43,6 +47,13 @@
 
 html {
   -webkit-text-size-adjust: 100%;
+  /* Sticky header is about 5rem tall on one line, about 8rem when it wraps. */
+  scroll-padding-top: 6rem;
+}
+@media (max-width: 40rem) {
+  html {
+    scroll-padding-top: 8.5rem;
+  }
 }
 
 body {
@@ -178,12 +189,18 @@ body::after {
   color: var(--ink);
   font-weight: 600;
   text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
 }
 .btn:hover {
   color: var(--ink);
   background: var(--bg);
   border-color: var(--bg);
-  translate: 0 -2px;
+}
+/* Lift only for real hover pointers. Must stay above .btn:active so pressing resets it. */
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover {
+    translate: 0 -2px;
+  }
 }
 .btn--ghost {
   background: transparent;
@@ -208,15 +225,17 @@ body::after {
   display: inline-block;
   margin-left: 0.5em;
 }
-@media (prefers-reduced-motion: no-preference) {
-  .btn {
-    transition: translate 200ms ease, scale 120ms ease, background-color 200ms ease, color 200ms ease, border-color 200ms ease;
-  }
-  .btn--arrow::after {
-    transition: translate 200ms ease;
-  }
+@media (hover: hover) and (pointer: fine) {
   .btn--arrow:hover::after {
     translate: 0.25em 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .btn {
+    transition: translate 200ms cubic-bezier(0.22, 1, 0.36, 1), scale 120ms cubic-bezier(0.22, 1, 0.36, 1), background-color 200ms cubic-bezier(0.22, 1, 0.36, 1), color 200ms cubic-bezier(0.22, 1, 0.36, 1), border-color 200ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .btn--arrow::after {
+    transition: translate 200ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 }
 
@@ -261,9 +280,11 @@ body::after {
     background: linear-gradient(var(--link), var(--link)) left bottom / 100% 2px no-repeat;
     transition: background-size 300ms ease, color 200ms ease;
   }
-  a.sweep:hover {
-    background-size: 0% 2px;
-    background-position: right bottom;
+  @media (hover: hover) and (pointer: fine) {
+    a.sweep:hover {
+      background-size: 0% 2px;
+      background-position: right bottom;
+    }
   }
 }
 

@@ -43,7 +43,7 @@ const color = projectColor(order);
     {diagram === "agent-flow" && <AgentFlow />}
     {flow && <StepFlow steps={flow} caption="A store stop, start to finish." />}
 
-    <div class="prose content reveal">
+    <div class="prose content">
       <Content />
     </div>
 
@@ -179,6 +179,16 @@ const color = projectColor(order);
   .content :global(h2:first-child) {
     margin-top: 0;
   }
+  /* Only the section headings fade up on scroll. The tall body stays still. */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .content :global(h2) {
+        animation: rise linear both;
+        animation-timeline: view();
+        animation-range: entry 5% cover 30%;
+      }
+    }
+  }
   .content :global(li::marker) {
     color: var(--c);
   }
@@ -245,7 +255,8 @@ const color = projectColor(order);
     font-size: 0.78rem;
     letter-spacing: 0.14em;
     text-transform: uppercase;
-    color: var(--meta);
+    /* --muted, not --meta: meta falls to 3.8 to 4.4 on the tinted block. */
+    color: var(--muted);
   }
   .next-title {
     grid-column: 1;
@@ -260,9 +271,15 @@ const color = projectColor(order);
     align-self: center;
     color: var(--n);
     font-size: 1.75rem;
-    transition: translate 250ms ease;
   }
-  .next:hover .arrow {
-    translate: 0.35rem 0;
+  @media (hover: hover) and (pointer: fine) {
+    .next:hover .arrow {
+      translate: 0.35rem 0;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .arrow {
+      transition: translate 250ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
   }
 </style>

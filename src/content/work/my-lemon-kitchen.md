@@ -4,7 +4,7 @@ summary: A meal planning and cookbook app that I built, with a public recipe blo
 role: Sole engineer
 stack: [Next.js, React, TypeScript, Prisma, SQL Server, Tailwind CSS, Gemini]
 year: "2026"
-order: 7
+order: 8
 link: https://mylemonkitchen.com
 linkLabel: mylemonkitchen.com
 draft: false
