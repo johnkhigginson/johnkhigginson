@@ -1,0 +1,131 @@
+# Design system
+
+Notes for anyone changing the look of johnkhigginson.com. Everything here comes from the code. If the code and this file disagree, fix the file.
+
+## Purpose and voice
+
+The site shows work by a full-stack engineer who builds production AI agent systems and multi-tenant SaaS. It reads like a printed spec sheet: cream paper, flat stripes, engineering-drawing details.
+
+- Plain language. Short sentences. Active voice.
+- No em dashes anywhere (copy, code comments, commits).
+- Calls to action frame working together, for example "Working on something like this? Let's talk."
+- Client-facing and case study copy is written by a person and reviewed before it ships.
+
+## Color tokens
+
+Defined in `:root` in `src/styles/global.css`.
+
+| Token | Hex | Use |
+| --- | --- | --- |
+| `--bg` | `#f2eadb` | Page paper, cream text on dark |
+| `--ink` | `#1e2a38` | Headings, primary text, strong borders |
+| `--muted` | `#3a4553` | Body text |
+| `--meta` | `#5a6573` | Eyebrows, captions, small labels |
+| `--hairline` | `#d9cdb8` | Thin rules and borders |
+| `--surface` | `#e6dcc9` | Raised paper |
+| `--rust` | `#d8412e` | Stripe 1, errors in fills, hover |
+| `--orange` | `#ec6f2d` | Stripe 2, link underline, focus accents |
+| `--gold` | `#f39a35` | Stripe 3 |
+| `--yellow` | `#f6b858` | Stripe 4, primary button |
+| `--teal` | `#2a5a8c` | Base band, footer, focus ring on cream |
+
+Project colors cycle rust, orange, gold, teal by case study order (`src/lib/work.ts`, exposed as `--c`).
+
+The night section on the home page uses its own darks: `#0f1620`, `#141e2c`, `#1d3350`, `#24466b`, with text `#c9c2b4`, `#d8d1c3`, `#b9b2a5`, `#9aa3ad`.
+
+### Measured contrast (WCAG 2.x)
+
+Normal text needs 4.5:1. Large text (24px, or 18.66px bold) and UI parts need 3:1.
+
+| Foreground on background | Ratio | Verdict |
+| --- | --- | --- |
+| ink on bg | 12.17 | Pass |
+| muted on bg | 8.15 | Pass |
+| meta on bg | 4.96 | Pass |
+| teal on bg | 5.98 | Pass |
+| cream on teal | 5.98 | Pass |
+| ink on yellow (button) | 8.25 | Pass |
+| footer text `#e2ded5` on teal | 5.32 | Pass |
+| footer tint `#f4d6a7` on teal | 5.11 | Pass |
+| yellow on teal | 4.05 | Fails normal text, do not use for small text |
+| orange `#ec6f2d` on bg | 2.55 | Underlines and large shapes only |
+| rust on bg | 3.73 | Large text and shapes only |
+| night text `#c9c2b4` on `#141e2c` | 9.47 | Pass |
+| night label `#b9b2a5` on `#141e2c` | 7.97 | Pass |
+| form error `#b3321f` on form panel | 5.55 | Pass |
+| form success `#256a44` on form panel | 5.84 | Pass |
+
+Known gaps: the orange "Contact" nav link (2.55) and cream text on the small rust pill in the night section (3.73) are below 4.5. Fix them before adding more text in those colors.
+
+## Typography
+
+One family: TASA Orbiter, variable, weights 400 to 800, self-hosted at `/fonts/tasa-orbiter-vf.woff2`, preloaded. Fallback is the system sans stack. `font-synthesis: none`.
+
+- Body: 400, 1.0625rem, line-height 1.6, `--muted`.
+- h1: 500, `clamp(2.75rem, 1.4rem + 5.2vw, 5.75rem)`, letter-spacing -0.035em, line-height 1.04.
+- h2: 600, `clamp(2rem, 1.5rem + 2vw, 3rem)`. h3: 600, `clamp(1.3rem, 1.1rem + 0.6vw, 1.6rem)`.
+- Headings use `text-wrap: balance` and `--ink`.
+- Eyebrow: 500, 0.8rem, uppercase, letter-spacing 0.12em, `--meta`.
+- Wrap "AI" in `<span class="ai">` (the `ai()` helper in `src/lib/work.ts`). The capital I looks like a lowercase l next to A, so it gets extra letter-spacing.
+- Numbers that change or align use `font-variant-numeric: tabular-nums`.
+
+## Spacing and layout
+
+- `--measure: 42rem` for reading text (`.prose`).
+- `--wide: 72rem` for page width (`.wrap`).
+- `--gutter: clamp(1.25rem, 4vw, 3rem)`. `.wrap` is `min(100% - 2 * gutter, wide)`, centered.
+- Section gaps use `clamp()` with `vw`, for example `clamp(3rem, 7vw, 5rem)`. Do not add fixed breakpoints for spacing.
+- Grids use `auto-fit` with `minmax(min(100%, Nrem), 1fr)` so they never overflow on small screens.
+- Paper grain (`--grain`) sits over the whole page at 8% opacity and is hidden in print.
+
+## Stripe motif
+
+Rust, orange, gold, yellow, in that order, then a teal base. Always straight and flat. No gradients between stripes.
+
+- `Stripes variant="hero"`: four bands over a teal base with a halftone dot field. Bands sweep in on load and shear apart as the hero scrolls away.
+- `Stripes variant="rule"`: four thin bands (5px, then 7px) as a divider. No base.
+- `Stripes variant="footer"`: bands (6px, then 9px) on a 28px teal base, running into the footer. Used on pages that are not framed.
+- `Frame` (`framed` prop on `Base`): wraps inner pages. Nested rounded bands (teal, yellow, gold, orange, rust) run along the top, down the left edge and along the bottom, meeting the teal footer. Scale `--k` is 0.5, 0.75 (40rem), 1 (64rem). The side rail fills as the page scrolls.
+- Small accents (case study CTA, form success bar) reuse the four colors as thin bars. Keep the order.
+- `.halftone` sets a dot field. Pass `--dot` and `--pitch`, and add a mask.
+
+## Components
+
+- Button (`.btn`, `src/styles/global.css`): yellow pill, 2px border, ink text, weight 600. `.btn--ghost` is outlined for dark backgrounds. `.btn--arrow` adds an arrow that nudges on hover. Focus ring is two-tone (cream gap, ink outline) so it shows on cream and on teal. Pressed state scales to 0.97. Page variants stay scoped in the page (`.night .btn`, the teal 404 button, the borderless resume button).
+- Work row (home page `.row`): number in the project color, title, summary, side meta from 60rem. A project-colored bar grows in behind the row on hover and focus, and an arrow slides in.
+- Readouts (`.night .readouts`): three stat tiles with a 3px project-colored top border. The final value sits in a visually hidden span. A visible `aria-hidden` span counts up once.
+- Case study contact prompt (`.cta` in `work/[slug].astro`): bordered panel with a project color bar over four stripe bars, the heading "Working on something like this?", "Let's talk." and a `.btn btn--arrow` to `/contact`. Sits above "Next project".
+- Footer (`Base.astro`): teal, halftone dots toward the lower right. A large "Let's talk" mailto line (clamped up to 3rem, wraps with `overflow-wrap: anywhere`) from `site.email`. Text uses solid tints, never opacity. Focus ring is cream.
+- Contact form (`contact.astro`): each field sits in a `.field` with a hidden `.field-error`. Errors set `aria-invalid` and `aria-describedby`, clear on input, and move focus to the first invalid field. Status text is a polite live region. Success shows a stripe accent bar.
+
+## Motion
+
+- CSS only for animation. Scroll effects use `animation-timeline: view()` or `scroll()`.
+- Every animation sits inside `@media (prefers-reduced-motion: no-preference)`. Scroll effects also sit inside `@supports (animation-timeline: view())`. Without support, or with reduced motion, the page is static and complete.
+- Animate `translate`, `scale` and `opacity`. No layout properties.
+- No scroll-jacking. No full-page shaders or canvas backgrounds.
+- JS stays minimal and optional: the email copy button, the contact form, the readout count-up. Each one works, or degrades to final content, without animation.
+- Page transitions use `@view-transition` and turn off under reduced motion.
+- Color changes on hover and focus stay under reduced motion. Only movement and timed transitions are gated.
+
+## Accessibility
+
+- Target WCAG 2.2 AA. Measure new color pairs before using them and add them to the table above.
+- Never use opacity to lower text contrast. Use a solid color.
+- Every interactive element needs a visible `:focus-visible` ring. The global ring is teal 2px. On teal or dark backgrounds, override it (footer: cream, buttons: two-tone).
+- Decorative elements get `aria-hidden="true"`. Animated numbers must not announce intermediate values.
+- Forms: visible labels, `aria-invalid`, `aria-describedby` to a specific message, a live region for status, a honeypot hidden from people.
+- Keep the skip link and `lang="en"`. Use real links and buttons.
+
+## File map
+
+- `src/styles/global.css`: tokens, base type, buttons, motion helpers (`.rise`, `.reveal`, `a.sweep`).
+- `src/layouts/Base.astro`: head and meta, header, footer, frame switch.
+- `src/components/Stripes.astro`: hero, rule and footer stripe bands.
+- `src/components/Frame.astro`: the corner-turn frame for inner pages.
+- `src/components/AgentFlow.astro`, `StepFlow.astro`: diagrams for case studies.
+- `src/pages/index.astro`: hero, focus areas, night section, work list.
+- `src/pages/work/[slug].astro`: case study layout, contact prompt, next project link.
+- `src/pages/contact.astro`, `resume.astro`, `404.astro`: other pages.
+- `src/content/work/`: case study Markdown. `src/lib/work.ts`: numbers, colors, `ai()`.
+- `src/data/site.ts`: email, links, public Turnstile key. `src/worker.ts`: form endpoint. Do not change the request format.
