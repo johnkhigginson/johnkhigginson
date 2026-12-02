@@ -29,23 +29,32 @@ import { site } from "../data/site";
       <h2 id="form-heading" class="sr-only">Send a message</h2>
       <form id="contact-form" action="/api/contact" method="post" novalidate>
         <div class="row">
-          <label>
-            <span>Name</span>
-            <input name="name" autocomplete="name" required maxlength="100" />
-          </label>
-          <label>
-            <span>Email</span>
-            <input name="email" type="email" autocomplete="email" required maxlength="200" />
-          </label>
+          <div class="field">
+            <label>
+              <span>Name</span>
+              <input name="name" autocomplete="name" required maxlength="100" />
+            </label>
+            <p class="field-error" id="err-name" hidden></p>
+          </div>
+          <div class="field">
+            <label>
+              <span>Email</span>
+              <input name="email" type="email" autocomplete="email" required maxlength="200" />
+            </label>
+            <p class="field-error" id="err-email" hidden></p>
+          </div>
         </div>
         <label>
           <span>Company <em>(optional)</em></span>
           <input name="company" autocomplete="organization" maxlength="120" />
         </label>
-        <label>
-          <span>Message</span>
-          <textarea name="message" rows="7" required minlength="10" maxlength="5000"></textarea>
-        </label>
+        <div class="field">
+          <label>
+            <span>Message</span>
+            <textarea name="message" rows="7" required minlength="10" maxlength="5000"></textarea>
+          </label>
+          <p class="field-error" id="err-message" hidden></p>
+        </div>
 
         <!-- Honeypot: hidden from people, tempting to bots. -->
         <label class="hp" aria-hidden="true">
@@ -98,9 +107,62 @@ import { site } from "../data/site";
     send_failed: `Something went wrong sending that. Please email me at ${email}.`,
   };
 
+  const fieldMessages = {
+    name: "Please enter your name",
+    email: "Please enter a valid email",
+    message: "Message needs at least 10 characters",
+  };
+
+  function setError(name) {
+    const input = form.elements[name];
+    const err = document.getElementById(`err-${name}`);
+    if (!input || !err) return null;
+    err.textContent = fieldMessages[name];
+    err.hidden = false;
+    input.setAttribute("aria-invalid", "true");
+    input.setAttribute("aria-describedby", err.id);
+    return input;
+  }
+
+  function clearError(name) {
+    const input = form.elements[name];
+    const err = document.getElementById(`err-${name}`);
+    if (!input || !err) return;
+    err.hidden = true;
+    err.textContent = "";
+    input.removeAttribute("aria-invalid");
+    input.removeAttribute("aria-describedby");
+  }
+
+  function clientInvalid() {
+    const bad = [];
+    if (!form.elements.name.value.trim()) bad.push("name");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.elements.email.value.trim())) bad.push("email");
+    if (form.elements.message.value.trim().length < 10) bad.push("message");
+    return bad;
+  }
+
+  // Show errors, then move focus to the first invalid field.
+  function showErrors(names) {
+    const inputs = names.map(setError).filter(Boolean);
+    inputs[0]?.focus();
+  }
+
+  Object.keys(fieldMessages).forEach((name) => {
+    form.elements[name].addEventListener("input", () => clearError(name));
+  });
+
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
-    form.querySelectorAll("[aria-invalid]").forEach((el) => el.removeAttribute("aria-invalid"));
+    Object.keys(fieldMessages).forEach(clearError);
+    status.className = "status";
+    const bad = clientInvalid();
+    if (bad.length) {
+      status.classList.add("err");
+      status.textContent = messages.invalid;
+      showErrors(bad);
+      return;
+    }
     status.className = "status";
     status.textContent = "Sending...";
     button.disabled = true;
@@ -111,11 +173,11 @@ import { site } from "../data/site";
       if (data.ok) {
         form.reset();
         status.classList.add("ok");
-        status.textContent = "Thanks. Your message is on its way, and I'll reply soon.";
+        status.textContent = "Thanks, your message is on its way. I'll reply to the address you gave.";
       } else {
-        (data.fields || []).forEach((f) => form.elements[f]?.setAttribute("aria-invalid", "true"));
         status.classList.add("err");
         status.textContent = messages[data.error] || messages.send_failed;
+        if (data.fields?.length) showErrors(data.fields.filter((f) => f in fieldMessages));
       }
     } catch {
       status.classList.add("err");
@@ -218,6 +280,16 @@ import { site } from "../data/site";
     display: grid;
     gap: 0.35rem;
   }
+  .field {
+    display: grid;
+    gap: 0.35rem;
+  }
+  .field-error {
+    margin: 0;
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: #b3321f; /* 5.55:1 on the form panel */
+  }
   label span {
     font-weight: 500;
     font-size: 0.75rem;
@@ -294,11 +366,35 @@ import { site } from "../data/site";
     color: var(--meta);
   }
   .status.ok {
-    color: #2d7a50;
+    flex-basis: 100%;
+    color: #256a44; /* 5.84:1 on the form panel */
     font-weight: 500;
   }
+  /* Stripe-colored accent bar above the success message. Visible without motion. */
+  .status.ok::before {
+    content: "";
+    display: block;
+    width: 4.5rem;
+    height: 8px;
+    margin-bottom: 0.6rem;
+    background: linear-gradient(to bottom, var(--rust) 0 25%, var(--orange) 25% 50%, var(--gold) 50% 75%, var(--yellow) 75%);
+    transform-origin: left;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .status.ok::before {
+      animation: bar-in 500ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+  }
+  @keyframes bar-in {
+    from {
+      scale: 0 1;
+    }
+    to {
+      scale: 1 1;
+    }
+  }
   .status.err {
-    color: var(--rust);
+    color: #b3321f; /* 5.55:1 on the form panel */
     font-weight: 500;
   }
   .sr-only {
