@@ -2,6 +2,7 @@
 import "../styles/global.css";
 import Stripes from "../components/Stripes.astro";
 import Frame from "../components/Frame.astro";
+import { site as siteData } from "../data/site";
 
 interface Props {
   title?: string;
@@ -71,6 +72,10 @@ const path = Astro.url.pathname;
     </main>
     {!framed && <Stripes variant="footer" />}
     <footer class="site-footer">
+      <div class="wrap footer-talk">
+        <p class="label">Let's talk</p>
+        <a class="footer-big-mail" href={`mailto:${siteData.email}`}>{siteData.email}</a>
+      </div>
       <div class="wrap footer-grid">
         <div class="footer-id">
           <a class="footer-name" href="/">John K Higginson</a>
@@ -82,10 +87,6 @@ const path = Astro.url.pathname;
           <a href="https://github.com/johnkhigginson">GitHub</a>
           <a href="https://linkedin.com/in/johnkhigginson">LinkedIn</a>
         </nav>
-        <div class="footer-mail">
-          <p class="label">Say hello</p>
-          <a href="mailto:johnkhigginson@gmail.com">johnkhigginson@gmail.com</a>
-        </div>
         <p class="small">&copy; {year} John K Higginson</p>
       </div>
     </footer>
@@ -179,7 +180,10 @@ const path = Astro.url.pathname;
     isolation: isolate;
     overflow: hidden;
     background: var(--teal);
-    color: color-mix(in srgb, var(--bg) 82%, var(--teal));
+    /* Solid tints on teal. Contrast on #2a5a8c: cream 5.98, body text 5.32, tint 5.11. */
+    --footer-text: color-mix(in srgb, var(--bg) 92%, var(--teal));
+    --footer-tint: color-mix(in srgb, var(--yellow) 40%, var(--bg));
+    color: var(--footer-text);
     padding-block: clamp(2.5rem, 6vw, 4rem) 2rem;
   }
   /* Halftone dots building toward the lower right, same texture as the hero band. */
@@ -199,7 +203,7 @@ const path = Astro.url.pathname;
   }
   @media (min-width: 48rem) {
     .footer-grid {
-      grid-template-columns: 1.4fr 1fr 1.2fr;
+      grid-template-columns: 1.4fr 1fr;
       align-items: start;
     }
   }
@@ -211,7 +215,34 @@ const path = Astro.url.pathname;
     text-decoration: none;
   }
   .site-footer a:hover {
-    color: var(--yellow);
+    color: var(--footer-tint);
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.2em;
+  }
+  /* The global focus ring is teal, which disappears on the teal footer. */
+  .site-footer :focus-visible {
+    outline: 2px solid var(--bg);
+    outline-offset: 4px;
+    border-radius: 2px;
+  }
+  .footer-talk {
+    margin-bottom: clamp(2rem, 5vw, 3rem);
+  }
+  .site-footer a.footer-big-mail {
+    display: inline-block;
+    max-width: 100%;
+    font-size: clamp(1.5rem, 0.8rem + 3.6vw, 3rem);
+    font-weight: 500;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+    overflow-wrap: anywhere;
+    border-bottom: 3px solid var(--yellow);
+    padding-bottom: 0.1em;
+  }
+  .site-footer a.footer-big-mail:hover {
+    text-decoration: none;
+    border-bottom-color: var(--footer-tint);
   }
   .footer-name {
     display: inline-block;
@@ -228,25 +259,18 @@ const path = Astro.url.pathname;
   .footer-nav a {
     width: fit-content;
   }
-  .footer-mail a {
-    font-size: 1.1rem;
-    font-weight: 500;
-    border-bottom: 2px solid var(--yellow);
-    padding-bottom: 0.1rem;
-  }
   .label {
     margin-bottom: 0.5rem !important;
     font-size: 0.75rem;
     font-weight: 500;
     letter-spacing: 0.14em;
     text-transform: uppercase;
-    color: var(--yellow);
+    color: var(--footer-tint);
   }
   .small {
     grid-column: 1 / -1;
     padding-top: 1.25rem;
     border-top: 1px solid color-mix(in srgb, var(--bg) 22%, transparent);
     font-size: 0.85rem;
-    opacity: 0.8;
   }
 </style>
