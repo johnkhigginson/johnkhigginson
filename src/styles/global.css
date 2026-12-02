@@ -166,6 +166,60 @@ body::after {
   padding: 0.5rem 0.75rem;
 }
 
+/* ---------- Buttons ----------
+   Yellow pill by default. .btn--ghost is the outlined version for dark backgrounds.
+   Pages scope their own variants (for example .night .btn on the home page). */
+.btn {
+  display: inline-block;
+  padding: 0.7rem 1.15rem;
+  border: 2px solid var(--yellow);
+  border-radius: 999px;
+  background: var(--yellow);
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+.btn:hover {
+  color: var(--ink);
+  background: var(--bg);
+  border-color: var(--bg);
+  translate: 0 -2px;
+}
+.btn--ghost {
+  background: transparent;
+  color: var(--bg);
+  border-color: color-mix(in srgb, var(--bg) 55%, transparent);
+}
+/* Two-tone ring: a cream gap inside an ink outline, so it shows on cream and on teal or night. */
+.btn:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+  border-radius: 999px;
+  box-shadow: 0 0 0 2px var(--bg);
+}
+.btn:active {
+  translate: 0 0;
+  scale: 0.97;
+}
+/* Optional arrow that nudges forward on hover. */
+.btn--arrow::after {
+  content: "\2192";
+  content: "\2192" / "";
+  display: inline-block;
+  margin-left: 0.5em;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .btn {
+    transition: translate 200ms ease, scale 120ms ease, background-color 200ms ease, color 200ms ease, border-color 200ms ease;
+  }
+  .btn--arrow::after {
+    transition: translate 200ms ease;
+  }
+  .btn--arrow:hover::after {
+    translate: 0.25em 0;
+  }
+}
+
 /* ---------- Motion ----------
    Everything below is progressive enhancement. Browsers without support, and anyone with
    reduced motion turned on, get the static page. */
