@@ -7,10 +7,19 @@ import { ai, projectNumber, projectColor } from "../lib/work";
 
 const work = (await getCollection("work", ({ data }) => !data.draft)).sort((a, b) => a.data.order - b.data.order);
 const colors = ["var(--rust)", "var(--orange)", "var(--gold)", "var(--teal)"];
-const readouts = [
-  { value: "~29", label: "Claude agents in daily operation" },
-  { value: "0", label: "credentials any agent can read" },
-  { value: "1", label: "approval per exact command" },
+const principles = [
+  {
+    title: "Guardrails live in code",
+    text: "Agents never hold a password or API key. Brokers do, and the rules are enforced there, not in the prompt.",
+  },
+  {
+    title: "People approve what matters",
+    text: "Anything that changes a real system waits for a person to approve that exact command.",
+  },
+  {
+    title: "Boring in production",
+    text: "Logs for everything, a backup before every write, and an undo for DNS. The model is the easy part.",
+  },
 ];
 const focus = [
   {
@@ -73,26 +82,23 @@ const focus = [
     <div class="sky" aria-hidden="true"></div>
     <div class="trails" aria-hidden="true"></div>
     <div class="wrap night-inner">
-      <p class="night-code reveal">Featured project <span>Agent systems</span></p>
-      <h2 id="night-heading" class="reveal">Agents that never touch a credential.</h2>
+      <p class="night-code reveal">How I build with <span class="ai">AI</span></p>
+      <h2 id="night-heading" class="reveal">Put <span class="ai">AI</span> to work on real systems, safely.</h2>
       <p class="night-text reveal">
-        A self-hosted platform where Claude agents run real operational work. Brokers hold every secret, and anything
-        risky waits for a person to approve the exact command.
+        Much of my recent work is agents that run day-to-day operations: deploying sites, checking databases, managing
+        DNS. The interesting part isn't the model. It's the system around it that keeps it useful and safe.
       </p>
-      <dl class="readouts">
+      <ul class="principles">
         {
-          readouts.map((r, i) => (
-            <div class="readout reveal" style={`--c: ${colors[i]}`}>
-              <dt>{r.label}</dt>
-              <dd>
-                <span class="sr-only">{r.value}</span>
-                <span aria-hidden="true" data-count={r.value.replace("~", "")} data-prefix={r.value.startsWith("~") ? "~" : ""}>{r.value}</span>
-              </dd>
-            </div>
+          principles.map((pr, i) => (
+            <li class="principle reveal" style={`--c: ${colors[i]}`}>
+              <h3>{pr.title}</h3>
+              <p>{pr.text}</p>
+            </li>
           ))
         }
-      </dl>
-      <p class="reveal"><a class="btn" href="/work/agent-operations">Read the case study</a></p>
+      </ul>
+      <p class="reveal"><a class="btn" href="/work/agent-operations">See how it works</a></p>
     </div>
     <div class="trail" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
   </section>
@@ -121,32 +127,6 @@ const focus = [
     </ol>
   </section>
 </Base>
-
-<script is:inline>
-  // Count the readouts up once when they scroll into view. Final values are already in the markup.
-  if (!matchMedia("(prefers-reduced-motion: reduce)").matches && "IntersectionObserver" in window) {
-    const io = new IntersectionObserver(
-      (entries) => {
-        entries.forEach(({ isIntersecting, target: el }) => {
-          if (!isIntersecting) return;
-          io.unobserve(el);
-          const end = Number(el.dataset.count);
-          const prefix = el.dataset.prefix;
-          let t0;
-          const tick = (t) => {
-            t0 ??= t;
-            const p = Math.min((t - t0) / 1200, 1);
-            el.textContent = prefix + Math.round(end * (1 - (1 - p) ** 3));
-            if (p < 1) requestAnimationFrame(tick);
-          };
-          requestAnimationFrame(tick);
-        });
-      },
-      { threshold: 0.6 },
-    );
-    document.querySelectorAll("[data-count]").forEach((el) => io.observe(el));
-  }
-</script>
 
 <style>
   /* Hero */
@@ -310,7 +290,7 @@ const focus = [
     color: #9aa3ad;
     margin: 0 0 1.25rem;
   }
-  .night-code span {
+  .night-code span:not(.ai) {
     padding: 0.25rem 0.6rem;
     border-radius: 999px;
     background: var(--rust-fill);
@@ -328,40 +308,40 @@ const focus = [
     max-width: 38rem;
     color: #EBD3BB;
   }
-  .readouts {
+  .principles {
+    list-style: none;
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
     gap: 1rem;
     margin: 2.5rem 0;
+    padding: 0;
   }
-  .readout {
-    display: flex;
-    flex-direction: column-reverse;
-    padding: 1.1rem 1.25rem;
+  .principle {
+    padding: 1.2rem 1.25rem 1.35rem;
     border: 1px solid rgba(242, 234, 219, 0.14);
     border-top: 3px solid var(--c);
     background: rgba(242, 234, 219, 0.04);
   }
-  .readout dd {
+  .principle h3 {
+    margin: 0 0 0.5rem;
+    font-size: 1.2rem;
+    color: var(--bg);
+  }
+  .principle h3::before {
+    content: "";
+    display: inline-block;
+    width: 0.55rem;
+    height: 0.55rem;
+    margin-right: 0.55rem;
+    border-radius: 50%;
+    background: var(--c);
+    box-shadow: 0 0 12px var(--c);
+    translate: 0 -0.12rem;
+  }
+  .principle p {
     margin: 0;
-    font-size: clamp(2.75rem, 2rem + 2.5vw, 4rem);
-    font-weight: 500;
-    line-height: 1;
-    color: var(--c);
-    font-variant-numeric: tabular-nums;
-    text-shadow: 0 0 24px color-mix(in srgb, var(--c) 55%, transparent);
-  }
-  .sr-only {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-  .readout dt {
-    margin-top: 0.6rem;
-    font-size: 0.92rem;
+    font-size: 0.95rem;
+    line-height: 1.55;
     color: #d8d1c3;
   }
   .night .btn {
