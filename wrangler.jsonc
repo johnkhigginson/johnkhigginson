@@ -17,6 +17,8 @@
     "CONTACT_TO": "johnkhigginson@gmail.com"
   },
   // TURNSTILE_SECRET is a secret, set in the dashboard (Settings > Variables and Secrets).
+  // MISSIONS_PEOPLE_CSV and MISSIONS_AREAS_CSV are secrets too: the published-to-web CSV
+  // URLs for the Missionaries and Areas tabs of the family missions sheet (see src/missions.ts).
   //
   // Contact form delivery: Cloudflare Email Routing is on for johnkhigginson.com and
   // johnkhigginson@gmail.com is a verified destination, so the EMAIL binding can send to it.

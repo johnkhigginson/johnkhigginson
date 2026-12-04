@@ -1,0 +1,667 @@
+---
+// Family missions map. Unlinked on purpose: nothing in the nav or footer points here, the page
+// is noindex, and astro.config.mjs keeps it out of the sitemap. Data loads at runtime from
+// /api/missions (src/missions.ts), so nothing about the family lives in this public repo.
+import Base from "../layouts/Base.astro";
+import "leaflet/dist/leaflet.css";
+---
+
+<Base
+  title="Where we served"
+  description="The Higginson family's missions, on one map."
+  framed
+  noindex
+>
+  <div class="wrap missions">
+    <header class="intro">
+      <p class="code rise">Lynn and Karen Higginson family</p>
+      <h1 class="rise" style="--delay: 80ms">Where we served.</h1>
+      <p class="lede rise" style="--delay: 160ms" data-summary>Every mission in the family, on one map.</p>
+    </header>
+
+    <div class="layout">
+      <div class="map-col">
+        <div class="map-box">
+          <div id="map" class="map" role="region" aria-label="Map of missions. The list of missionaries has the same information."></div>
+          <div class="map-bar">
+            <p class="map-caption" data-caption aria-live="polite">All missions</p>
+            <button type="button" class="reset" data-reset hidden>Show everyone</button>
+          </div>
+        </div>
+      </div>
+
+      <section class="list-col" aria-labelledby="people-heading">
+        <h2 id="people-heading" class="sr-only">Missionaries</h2>
+        <p class="status" data-status role="status">Loading missions...</p>
+        <ol class="people" data-people></ol>
+      </section>
+    </div>
+  </div>
+</Base>
+
+<script>
+  import L from "leaflet";
+
+  interface Area {
+    name: string;
+    region: string;
+    country: string;
+    note: string;
+    lat: number | null;
+    lng: number | null;
+  }
+  interface Missionary {
+    id: string;
+    name: string;
+    mission: string;
+    country: string;
+    start: { year: number | null; month: number | null };
+    end: { year: number | null; month: number | null };
+    details: string | null;
+    photo: string | null;
+    lat: number | null;
+    lng: number | null;
+    areas: Area[];
+  }
+
+  const COLORS = ["--rust", "--orange", "--gold", "--teal"];
+  const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const animate = matchMedia("(prefers-reduced-motion: no-preference)").matches;
+
+  const $ = <T extends HTMLElement>(sel: string) => document.querySelector<T>(sel)!;
+  const statusEl = $("[data-status]");
+  const listEl = $<HTMLOListElement>("[data-people]");
+  const summaryEl = $("[data-summary]");
+  const captionEl = $("[data-caption]");
+  const resetBtn = $<HTMLButtonElement>("[data-reset]");
+
+  // Small helper: every piece of sheet text goes in through textContent, never innerHTML.
+  function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: string) {
+    const node = document.createElement(tag);
+    if (cls) node.className = cls;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+
+  function when(d: { year: number | null; month: number | null }) {
+    if (!d.year) return "";
+    return d.month ? `${MONTHS[d.month - 1]} ${d.year}` : String(d.year);
+  }
+  function years(m: Missionary) {
+    const a = when(m.start);
+    const b = when(m.end);
+    return a && b ? `${a} to ${b}` : a || b;
+  }
+  function initials(name: string) {
+    const parts = name.split(/\s+/).filter(Boolean);
+    return ((parts[0]?.[0] ?? "") + (parts.length > 1 ? parts[parts.length - 1][0] : "")).toUpperCase();
+  }
+  function avatar(m: Missionary, cls: string) {
+    const box = el("span", cls);
+    box.setAttribute("aria-hidden", "true");
+    if (m.photo) {
+      const img = el("img");
+      img.src = m.photo;
+      img.alt = "";
+      img.loading = "lazy";
+      img.referrerPolicy = "no-referrer";
+      // A broken or private photo falls back to initials.
+      img.addEventListener("error", () => img.replaceWith(document.createTextNode(initials(m.name))));
+      box.append(img);
+    } else box.textContent = initials(m.name);
+    return box;
+  }
+  const hasPoint = (p: { lat: number | null; lng: number | null }): p is { lat: number; lng: number } =>
+    p.lat !== null && p.lng !== null;
+
+  // ---------- Map ----------
+  const map = L.map("map", {
+    worldCopyJump: true,
+    scrollWheelZoom: false,
+    zoomSnap: 0.25,
+    minZoom: 2,
+  }).setView([30, 0], 2);
+
+  // OpenStreetMap's own tiles: no key, fine for a low-traffic family page under the OSM tile
+  // usage policy, as long as the attribution stays visible.
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+    maxZoom: 18,
+  }).addTo(map);
+
+  // No scroll-jacking: the wheel only zooms after someone clicks into the map.
+  map.on("click focus", () => map.scrollWheelZoom.enable());
+  map.getContainer().addEventListener("mouseleave", () => map.scrollWheelZoom.disable());
+
+  const pins = L.layerGroup().addTo(map);
+  const route = L.layerGroup().addTo(map);
+  let everyone: L.LatLngBounds | null = null;
+  let people: Missionary[] = [];
+  let selected: string | null = null;
+
+  const pad = () => (matchMedia("(min-width: 60rem)").matches ? L.point(48, 48) : L.point(24, 24));
+
+  function fit(bounds: L.LatLngBounds, maxZoom: number) {
+    if (!bounds.isValid()) return;
+    const opts = { padding: pad(), maxZoom };
+    if (animate) map.flyToBounds(bounds, { ...opts, duration: 0.9 });
+    else map.fitBounds(bounds, opts);
+  }
+
+  function drawPins() {
+    pins.clearLayers();
+    const points: L.LatLngExpression[] = [];
+    people.forEach((m, i) => {
+      if (!hasPoint(m)) return;
+      const pin = avatar(m, "pin");
+      pin.style.setProperty("--c", `var(${COLORS[i % COLORS.length]})`);
+      const marker = L.marker([m.lat, m.lng], {
+        icon: L.divIcon({ html: pin, className: "pin-wrap", iconSize: [40, 40], iconAnchor: [20, 20] }),
+        title: `${m.name}, ${m.mission}`,
+        alt: `${m.name}, ${m.mission}`,
+        riseOnHover: true,
+      });
+      const tip = el("span", "", m.name);
+      marker.bindTooltip(tip, { direction: "top", offset: [0, -20] });
+      marker.on("click", () => select(m.id, { scroll: true }));
+      marker.addTo(pins);
+      points.push([m.lat, m.lng]);
+    });
+    everyone = L.latLngBounds(points);
+  }
+
+  function drawRoute(m: Missionary, color: string) {
+    route.clearLayers();
+    const stops = m.areas.filter(hasPoint);
+    const line = stops.map((a) => [a.lat, a.lng] as L.LatLngTuple);
+    if (line.length > 1) {
+      L.polyline(line, { color, weight: 3, opacity: 0.85, dashArray: "6 6", interactive: false }).addTo(route);
+    }
+    m.areas.forEach((a, i) => {
+      if (!hasPoint(a)) return;
+      const dot = el("span", "stop", String(i + 1));
+      dot.style.setProperty("--c", color);
+      const marker = L.marker([a.lat, a.lng], {
+        icon: L.divIcon({ html: dot, className: "pin-wrap", iconSize: [26, 26], iconAnchor: [13, 13] }),
+        title: `${i + 1}. ${a.name}`,
+        alt: `${i + 1}. ${a.name}`,
+        keyboard: false,
+      });
+      marker.bindTooltip(el("span", "", a.name), { direction: "top", offset: [0, -13] });
+      marker.addTo(route);
+    });
+    const bounds = L.latLngBounds(line);
+    if (hasPoint(m)) bounds.extend([m.lat, m.lng]);
+    return bounds;
+  }
+
+  // ---------- List ----------
+  function card(m: Missionary, i: number) {
+    const color = `var(${COLORS[i % COLORS.length]})`;
+    const li = el("li", "person");
+    li.id = m.id;
+    li.style.setProperty("--c", color);
+
+    const bodyId = `${m.id}-more`;
+    const head = el("button", "person-head");
+    head.type = "button";
+    head.setAttribute("aria-expanded", "false");
+    head.setAttribute("aria-controls", bodyId);
+    const who = el("span", "who");
+    who.append(el("span", "name", m.name), el("span", "mission", m.mission));
+    head.append(avatar(m, "avatar"), who, el("span", "years", years(m)));
+    head.addEventListener("click", () => select(selected === m.id ? null : m.id));
+
+    const body = el("div", "person-body");
+    body.id = bodyId;
+    body.hidden = true;
+
+    if (m.areas.length) {
+      body.append(el("p", "label", "Areas, in order"));
+      const ol = el("ol", "areas");
+      m.areas.forEach((a, n) => {
+        const row = el("li");
+        row.append(el("span", "n", String(n + 1)), el("span", "area", a.name));
+        const where = [a.region, a.country !== m.country ? a.country : ""].filter(Boolean).join(", ");
+        if (where) row.append(el("span", "where", where));
+        if (a.note) row.append(el("span", "note", a.note));
+        ol.append(row);
+      });
+      body.append(ol);
+    } else body.append(el("p", "empty", "No areas listed yet."));
+
+    if (m.details) body.append(el("p", "details", m.details));
+
+    li.append(head, body);
+    return li;
+  }
+
+  function select(id: string | null, opts: { scroll?: boolean } = {}) {
+    if (selected) {
+      const prev = document.getElementById(selected);
+      prev?.classList.remove("is-open");
+      prev?.querySelector(".person-head")?.setAttribute("aria-expanded", "false");
+      const prevBody = prev?.querySelector<HTMLElement>(".person-body");
+      if (prevBody) prevBody.hidden = true;
+    }
+    selected = id;
+    const m = people.find((p) => p.id === id);
+
+    if (!m) {
+      route.clearLayers();
+      captionEl.textContent = "All missions";
+      resetBtn.hidden = true;
+      history.replaceState(null, "", location.pathname + location.search);
+      if (everyone) fit(everyone, 3);
+      return;
+    }
+
+    const li = document.getElementById(m.id)!;
+    li.classList.add("is-open");
+    li.querySelector(".person-head")!.setAttribute("aria-expanded", "true");
+    li.querySelector<HTMLElement>(".person-body")!.hidden = false;
+    captionEl.textContent = `${m.name}: ${m.mission}`;
+    resetBtn.hidden = false;
+    history.replaceState(null, "", `#${m.id}`);
+
+    const color = getComputedStyle(li).getPropertyValue("--c").trim() || "#2a5a8c";
+    const bounds = drawRoute(m, resolveColor(color));
+    fit(bounds, 9);
+    if (opts.scroll) li.scrollIntoView({ behavior: animate ? "smooth" : "auto", block: "nearest" });
+  }
+
+  // Leaflet draws lines in SVG attributes, which can't read var(); resolve it once.
+  function resolveColor(value: string) {
+    const probe = el("span");
+    probe.style.color = value;
+    document.body.append(probe);
+    const out = getComputedStyle(probe).color;
+    probe.remove();
+    return out;
+  }
+
+  resetBtn.addEventListener("click", () => select(null));
+
+  function summarize() {
+    const missions = new Set(people.map((m) => m.mission)).size;
+    const countries = new Set(people.map((m) => m.country).filter(Boolean)).size;
+    const allYears = people.flatMap((m) => [m.start.year, m.end.year]).filter((y): y is number => !!y);
+    const span = allYears.length ? `, from ${Math.min(...allYears)} to ${Math.max(...allYears)}` : "";
+    const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+    summaryEl.textContent = [
+      count(people.length, "missionary", "missionaries"),
+      count(missions, "mission", "missions"),
+      count(countries, "country", "countries"),
+    ].join(", ") + `${span}. Pick a name to see where they served.`;
+  }
+
+  async function load() {
+    try {
+      const res = await fetch("/api/missions", { headers: { Accept: "application/json" } });
+      const data = (await res.json()) as { ok: boolean; missionaries?: Missionary[] };
+      if (!res.ok || !data.ok || !data.missionaries) throw new Error(String(res.status));
+      people = data.missionaries.sort(
+        (a, b) => (a.start.year ?? 9999) - (b.start.year ?? 9999) || a.name.localeCompare(b.name),
+      );
+    } catch (err) {
+      console.error(err);
+      statusEl.textContent = "The missions couldn't load right now. Try again in a minute.";
+      return;
+    }
+
+    if (!people.length) {
+      statusEl.textContent = "No missions yet.";
+      return;
+    }
+    statusEl.textContent = "";
+    statusEl.hidden = true;
+    listEl.replaceChildren(...people.map(card));
+    summarize();
+    drawPins();
+
+    const fromHash = decodeURIComponent(location.hash.slice(1));
+    if (fromHash && people.some((p) => p.id === fromHash)) select(fromHash, { scroll: true });
+    else if (everyone) map.fitBounds(everyone, { padding: pad(), maxZoom: 3 });
+  }
+
+  // The sticky map sits under the sticky site header, whose height changes when it wraps.
+  const header = document.querySelector<HTMLElement>(".site-header");
+  if (header) {
+    const setTop = () => document.documentElement.style.setProperty("--header-h", `${header.offsetHeight}px`);
+    new ResizeObserver(setTop).observe(header);
+    setTop();
+  }
+  new ResizeObserver(() => map.invalidateSize()).observe(map.getContainer());
+
+  load();
+</script>
+
+<style is:global>
+  .missions {
+    padding-top: clamp(1rem, 3vw, 2rem);
+  }
+  .missions .code {
+    font-weight: 500;
+    font-size: 0.8rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--meta);
+    margin: 0 0 1.25rem;
+  }
+  .missions .intro h1 {
+    max-width: 14ch;
+  }
+  .missions .lede {
+    max-width: var(--measure);
+    font-size: 1.2rem;
+    color: var(--ink);
+  }
+
+  .missions .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(1.25rem, 3vw, 2.5rem);
+    margin-top: clamp(1.5rem, 4vw, 3rem);
+    align-items: start;
+  }
+  @media (min-width: 60rem) {
+    .missions .layout {
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    }
+  }
+
+  /* The map stays in view while the list scrolls, just under the sticky header. */
+  .missions .map-col {
+    position: sticky;
+    top: var(--header-h, 5rem);
+    z-index: 2;
+    background: var(--bg);
+    padding-block: 0.5rem;
+  }
+  .missions .map-box {
+    border: 2px solid var(--ink);
+    border-radius: 14px;
+    overflow: hidden;
+    background: var(--surface);
+    box-shadow: inset 0 -4px 0 var(--teal);
+  }
+  .missions .map {
+    /* Keeps Leaflet's internal z-indexes (up to 1000) from covering the site header. */
+    isolation: isolate;
+    height: 40vh;
+    min-height: 16rem;
+    background: #e9e2d3;
+    font-family: var(--font);
+  }
+  @media (min-width: 60rem) {
+    .missions .map {
+      height: calc(100vh - var(--header-h, 5rem) - 6rem);
+      max-height: 44rem;
+    }
+  }
+  .missions .map-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.55rem 0.9rem 0.75rem;
+    border-top: 2px solid var(--ink);
+    background: var(--bg);
+  }
+  .missions .map-caption {
+    margin: 0;
+    color: var(--ink);
+    font-weight: 600;
+    font-size: 0.95rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .missions .reset {
+    flex: none;
+    min-height: 2.5rem;
+    padding: 0.35rem 0.9rem;
+    border: 2px solid var(--ink);
+    border-radius: 999px;
+    background: var(--yellow);
+    color: var(--ink);
+    font: 600 0.9rem var(--font);
+    cursor: pointer;
+  }
+  .missions .reset:hover {
+    background: var(--bg);
+  }
+
+  /* Warm the neutral basemap toward the cream paper. */
+  .missions .map .leaflet-tile-pane {
+    filter: sepia(0.3) saturate(0.7) brightness(1.02);
+  }
+  .missions .map .leaflet-control-attribution {
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    color: var(--muted);
+    font-size: 0.7rem;
+  }
+  .missions .map .leaflet-tooltip {
+    font: 600 0.85rem var(--font);
+    color: var(--ink);
+    border: 1.5px solid var(--ink);
+    border-radius: 8px;
+    box-shadow: none;
+    background: var(--bg);
+  }
+
+  /* Map pins are built in the script, so these styles are global. */
+  .missions .pin-wrap {
+    background: none;
+    border: 0;
+  }
+  .missions .pin,
+  .missions .stop {
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    font-family: var(--font);
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+  }
+  .missions .pin {
+    width: 40px;
+    height: 40px;
+    overflow: hidden;
+    border: 3px solid var(--c);
+    background: var(--bg);
+    font-weight: 700;
+    font-size: 0.85rem;
+    box-shadow: 0 2px 0 var(--ink);
+  }
+  .missions .pin img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .missions .stop {
+    width: 26px;
+    height: 26px;
+    border: 2px solid var(--ink);
+    background: var(--bg);
+    font-weight: 700;
+    font-size: 0.75rem;
+    box-shadow: inset 0 -3px 0 var(--c);
+  }
+
+  /* ---------- List ---------- */
+  .missions .status {
+    margin: 0;
+    padding: 1rem 0;
+    color: var(--ink);
+  }
+  .missions .people {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.75rem;
+  }
+  .missions .person {
+    border: 1.5px solid var(--hairline);
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--surface) 45%, var(--bg));
+    box-shadow: inset 4px 0 0 var(--c);
+    scroll-margin-top: calc(var(--header-h, 5rem) + 1rem);
+  }
+  @media (max-width: 59.99rem) {
+    /* On phones the sticky map is above the list, so keep opened cards below it. */
+    .missions .person {
+      scroll-margin-top: calc(var(--header-h, 5rem) + 40vh + 5rem);
+    }
+  }
+  .missions .person.is-open {
+    border-color: var(--ink);
+    background: var(--bg);
+  }
+  .missions .person-head {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.9rem;
+    width: 100%;
+    padding: 0.85rem 1rem 0.85rem 1.1rem;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    border-radius: 12px;
+  }
+  .missions .person-head:focus-visible {
+    outline-offset: -2px;
+  }
+  .missions .avatar {
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    overflow: hidden;
+    border-radius: 50%;
+    border: 3px solid var(--c);
+    background: var(--bg);
+    color: var(--ink);
+    font-weight: 700;
+    font-size: 0.95rem;
+  }
+  .missions .avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .missions .who {
+    display: grid;
+    min-width: 0;
+  }
+  .missions .name {
+    color: var(--ink);
+    font-weight: 600;
+    font-size: 1.1rem;
+    line-height: 1.25;
+  }
+  .missions .mission {
+    color: var(--muted);
+    font-size: 0.95rem;
+    line-height: 1.35;
+  }
+  .missions .years {
+    color: var(--muted);
+    font-size: 0.85rem;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
+  @media (max-width: 30rem) {
+    .missions .person-head {
+      grid-template-columns: auto minmax(0, 1fr);
+    }
+    .missions .years {
+      grid-column: 2;
+      text-align: left;
+      margin-top: -0.6rem;
+    }
+  }
+
+  .missions .person-body {
+    padding: 0 1.1rem 1.1rem 1.1rem;
+  }
+  .missions .label {
+    margin: 0.25rem 0 0.5rem;
+    font-weight: 500;
+    font-size: 0.75rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--meta);
+  }
+  .missions .areas {
+    list-style: none;
+    margin: 0 0 1rem;
+    padding: 0;
+    display: grid;
+    gap: 0.4rem;
+  }
+  .missions .areas li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.15rem 0.6rem;
+  }
+  /* Ink number with a colored underline, the same rule as the work list numbers. */
+  .missions .n {
+    flex: none;
+    min-width: 1.5rem;
+    color: var(--ink);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    text-decoration: underline 3px var(--c);
+    text-underline-offset: 0.25em;
+  }
+  .missions .area {
+    color: var(--ink);
+    font-weight: 500;
+  }
+  .missions .where,
+  .missions .note {
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  .missions .note {
+    flex-basis: 100%;
+    padding-left: 2.1rem;
+    font-style: italic;
+  }
+  .missions .details,
+  .missions .empty {
+    margin: 0;
+    max-width: var(--measure);
+    color: var(--muted);
+  }
+  .missions .details {
+    padding-top: 0.9rem;
+    border-top: 1px solid var(--hairline);
+    white-space: pre-line;
+  }
+
+  .missions .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .missions .person:not(.is-open):hover {
+      border-color: var(--ink);
+    }
+  }
+</style>

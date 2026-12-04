@@ -211,6 +211,9 @@
     const finish = () => {
       paths.forEach((p) => (p.style.strokeDashoffset = "0"));
       bands.setAttribute("data-drawn", "");
+      // layout() skips size changes during the entrance. Catch up on any that happened,
+      // for example a page that renders its content after a fetch.
+      queue();
     };
 
     const enter = () => {

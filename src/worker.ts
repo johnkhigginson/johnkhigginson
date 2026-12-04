@@ -3,6 +3,9 @@
 // Static pages are served straight from assets. Only /api/* reaches this script (see
 // run_worker_first in wrangler.jsonc), so normal page views stay free static requests.
 //
+// GET /api/missions
+//   Family missions data for the unlinked /missions page. See src/missions.ts.
+//
 // POST /api/contact
 //   1. Rejects bots with a honeypot field and a Cloudflare Turnstile check.
 //   2. Validates the fields.
@@ -10,12 +13,13 @@
 //      with Reply-To set to the sender so a reply goes straight back to them.
 
 import { EmailMessage } from "cloudflare:email";
+import { handleMissions, type MissionsEnv } from "./missions";
 
 interface SendEmail {
   send(message: EmailMessage): Promise<void>;
 }
 
-interface Env {
+interface Env extends MissionsEnv {
   ASSETS: { fetch(request: Request): Promise<Response> };
   TURNSTILE_SECRET?: string;
   EMAIL?: SendEmail;
@@ -30,6 +34,7 @@ export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
     if (url.pathname === "/api/contact") return handleContact(request, env);
+    if (url.pathname === "/api/missions") return handleMissions(request, env);
     if (url.pathname.startsWith("/api/")) return json({ ok: false, error: "not_found" }, 404);
     return env.ASSETS.fetch(request);
   },
