@@ -3,8 +3,8 @@
 // Static pages are served straight from assets. Only /api/* reaches this script (see
 // run_worker_first in wrangler.jsonc), so normal page views stay free static requests.
 //
-// GET /api/missions
-//   Family missions data for the unlinked /missions page. See src/missions.ts.
+// /api/missions/*
+//   Family missions data, edit links and photos for the unlinked /missions pages. See src/missions.ts.
 //
 // POST /api/contact
 //   1. Rejects bots with a honeypot field and a Cloudflare Turnstile check.
@@ -34,7 +34,9 @@ export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
     if (url.pathname === "/api/contact") return handleContact(request, env);
-    if (url.pathname === "/api/missions") return handleMissions(request, env);
+    if (url.pathname === "/api/missions" || url.pathname.startsWith("/api/missions/")) {
+      return handleMissions(request, env, url.pathname);
+    }
     if (url.pathname.startsWith("/api/")) return json({ ok: false, error: "not_found" }, 404);
     return env.ASSETS.fetch(request);
   },

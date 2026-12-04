@@ -4,7 +4,7 @@ import sitemap from "@astrojs/sitemap";
 import rehypeAi from "./src/lib/rehype-ai.mjs";
 
 // Pages that set `noindex` in Base.astro must stay out of the sitemap.
-const noindexPaths = ["/resume", "/missions"];
+const noindexPaths = ["/resume", "/missions", "/missions/edit", "/missions/admin"];
 
 const clean = (page) => {
   const url = new URL(page);
