@@ -1,28 +1,71 @@
 ---
-// Family missions map. Unlinked on purpose: nothing in the nav or footer points here, the page
-// is noindex, and astro.config.mjs keeps it out of the sitemap. Data loads at runtime from
+// Family missions map. A standalone page with its own design ("letters home"), like /wordle:
+// no portfolio header, footer or frame. Unlinked on purpose: nothing points here, the page is
+// noindex, and astro.config.mjs keeps it out of the sitemap. Data loads at runtime from
 // /api/missions (src/missions.ts), so nothing about the family lives in this public repo.
-import Base from "../layouts/Base.astro";
 import "leaflet/dist/leaflet.css";
+import "@fontsource-variable/fraunces/opsz.css";
+import "@fontsource-variable/fraunces/opsz-italic.css";
+import "@fontsource/ibm-plex-sans/latin-400.css";
+import "@fontsource/ibm-plex-sans/latin-500.css";
+import "@fontsource/ibm-plex-sans/latin-600.css";
+import "@fontsource/ibm-plex-mono/latin-500.css";
+
+const title = "Where we served";
+const description = "The Higginson family's missions, on one map.";
+const canonical = new URL("/missions", Astro.site);
 ---
 
-<Base
-  title="Where we served"
-  description="The Higginson family's missions, on one map."
-  framed
-  noindex
->
-  <div class="wrap missions">
-    <header class="intro">
-      <p class="code rise">Lynn and Karen Higginson family</p>
-      <h1 class="rise" style="--delay: 80ms">Where we served.</h1>
-      <p class="lede rise" style="--delay: 160ms" data-summary>Every mission in the family, on one map.</p>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="robots" content="noindex" />
+    <link rel="canonical" href={canonical} />
+    <meta name="theme-color" content="#f4ecdc" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23f4ecdc'/%3E%3Cpath d='M0 8 8 0h6L0 14zM10 32 32 10v6L16 32zM18 0h6L0 24v-6zM32 20v6l-6 6h-6z' fill='%23b0302a'/%3E%3Cpath d='M4 32h-4v-2L30 0h2v4z' fill='%231f3d7a'/%3E%3Ccircle cx='16' cy='16' r='7' fill='%23141414'/%3E%3C/svg%3E"
+    />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+  </head>
+  <body>
+    <a class="skip" href="#people">Skip to the list</a>
+    <div class="airmail" aria-hidden="true"></div>
+
+    <header class="hero">
+      <div class="hero-text">
+        <p class="kicker">The Lynn and Karen Higginson family</p>
+        <h1>Where we <em>served</em></h1>
+        <p class="lede">Every mission in the family, on one map. Pick a name to follow the areas in the order they served them.</p>
+      </div>
+      <div class="postmark" aria-hidden="true" data-postmark>
+        <svg viewBox="0 0 200 200" class="postmark-ring">
+          <defs>
+            <path id="pm-top" d="M30 100a70 70 0 0 1 140 0" />
+            <path id="pm-bottom" d="M24 100a76 76 0 0 0 152 0" />
+          </defs>
+          <circle cx="100" cy="100" r="92" />
+          <circle cx="100" cy="100" r="60" />
+          <text><textPath href="#pm-top" startOffset="50%" text-anchor="middle">Higginson family</textPath></text>
+          <text><textPath href="#pm-bottom" startOffset="50%" text-anchor="middle" data-pm-years>Letters home</textPath></text>
+        </svg>
+        <div class="postmark-core">
+          <span class="pm-num" data-pm-count>&nbsp;</span>
+          <span class="pm-label">missions</span>
+        </div>
+      </div>
     </header>
 
-    <div class="layout">
+    <main class="board">
       <div class="map-col">
-        <div class="map-box">
-          <div id="map" class="map" role="region" aria-label="Map of missions. The list of missionaries has the same information."></div>
+        <div class="map-frame">
+          <div id="map" class="map" role="region" aria-label="Map of missions. The list has the same information."></div>
           <div class="map-bar">
             <p class="map-caption" data-caption aria-live="polite">All missions</p>
             <button type="button" class="reset" data-reset hidden>Show everyone</button>
@@ -30,14 +73,19 @@ import "leaflet/dist/leaflet.css";
         </div>
       </div>
 
-      <section class="list-col" aria-labelledby="people-heading">
-        <h2 id="people-heading" class="sr-only">Missionaries</h2>
+      <section class="list-col" id="people" aria-labelledby="people-heading" tabindex="-1">
+        <h2 id="people-heading" class="list-heading">The missionaries <span class="tally" data-tally></span></h2>
         <p class="status" data-status role="status">Loading missions...</p>
         <ol class="people" data-people></ol>
       </section>
-    </div>
-  </div>
-</Base>
+    </main>
+
+    <footer class="foot">
+      <div class="airmail airmail--thin" aria-hidden="true"></div>
+      <p>Something missing or wrong? Tell John and he'll fix it.</p>
+    </footer>
+  </body>
+</html>
 
 <script>
   import L from "leaflet";
@@ -53,6 +101,7 @@ import "leaflet/dist/leaflet.css";
   interface Missionary {
     id: string;
     name: string;
+    title: string;
     mission: string;
     country: string;
     start: { year: number | null; month: number | null };
@@ -64,18 +113,19 @@ import "leaflet/dist/leaflet.css";
     areas: Area[];
   }
 
-  const COLORS = ["--rust", "--orange", "--gold", "--teal"];
+  // Stamp colors alternate airmail red and airmail blue.
+  const INKS = ["#b0302a", "#1f3d7a"];
   const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   const animate = matchMedia("(prefers-reduced-motion: no-preference)").matches;
+  const wide = () => matchMedia("(min-width: 62rem)").matches;
 
-  const $ = <T extends HTMLElement>(sel: string) => document.querySelector<T>(sel)!;
+  const $ = <T extends Element = HTMLElement>(sel: string) => document.querySelector<T>(sel)!;
   const statusEl = $("[data-status]");
   const listEl = $<HTMLOListElement>("[data-people]");
-  const summaryEl = $("[data-summary]");
   const captionEl = $("[data-caption]");
   const resetBtn = $<HTMLButtonElement>("[data-reset]");
 
-  // Small helper: every piece of sheet text goes in through textContent, never innerHTML.
+  // Every piece of sheet text goes in through textContent, never innerHTML.
   function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: string) {
     const node = document.createElement(tag);
     if (cls) node.className = cls;
@@ -83,44 +133,43 @@ import "leaflet/dist/leaflet.css";
     return node;
   }
 
-  function when(d: { year: number | null; month: number | null }) {
-    if (!d.year) return "";
-    return d.month ? `${MONTHS[d.month - 1]} ${d.year}` : String(d.year);
-  }
+  const when = (d: { year: number | null; month: number | null }) =>
+    !d.year ? "" : d.month ? `${MONTHS[d.month - 1]} ${d.year}` : String(d.year);
   function years(m: Missionary) {
     const a = when(m.start);
     const b = when(m.end);
     return a && b ? `${a} to ${b}` : a || b;
   }
+  const surname = (name: string) => name.trim().split(/\s+/).pop() ?? name;
+  const badgeText = (m: Missionary) => (m.title ? `${m.title} ${surname(m.name)}` : m.name);
   function initials(name: string) {
     const parts = name.split(/\s+/).filter(Boolean);
     return ((parts[0]?.[0] ?? "") + (parts.length > 1 ? parts[parts.length - 1][0] : "")).toUpperCase();
   }
-  function avatar(m: Missionary, cls: string) {
+  const hasPoint = (p: { lat: number | null; lng: number | null }): p is { lat: number; lng: number } =>
+    p.lat !== null && p.lng !== null;
+
+  // Postage stamp: perforated edge, photo if there is one, initials otherwise.
+  function stamp(m: Missionary, ink: string, cls: string) {
     const box = el("span", cls);
+    box.style.setProperty("--ink-c", ink);
     box.setAttribute("aria-hidden", "true");
+    const face = el("span", "stamp-face");
     if (m.photo) {
       const img = el("img");
       img.src = m.photo;
       img.alt = "";
       img.loading = "lazy";
       img.referrerPolicy = "no-referrer";
-      // A broken or private photo falls back to initials.
-      img.addEventListener("error", () => img.replaceWith(document.createTextNode(initials(m.name))));
-      box.append(img);
-    } else box.textContent = initials(m.name);
+      img.addEventListener("error", () => img.replaceWith(el("span", "stamp-initials", initials(m.name))));
+      face.append(img);
+    } else face.append(el("span", "stamp-initials", initials(m.name)));
+    box.append(face);
     return box;
   }
-  const hasPoint = (p: { lat: number | null; lng: number | null }): p is { lat: number; lng: number } =>
-    p.lat !== null && p.lng !== null;
 
   // ---------- Map ----------
-  const map = L.map("map", {
-    worldCopyJump: true,
-    scrollWheelZoom: false,
-    zoomSnap: 0.25,
-    minZoom: 2,
-  }).setView([30, 0], 2);
+  const map = L.map("map", { worldCopyJump: true, scrollWheelZoom: false, zoomSnap: 0.25, minZoom: 2 }).setView([30, 0], 2);
 
   // OpenStreetMap's own tiles: no key, fine for a low-traffic family page under the OSM tile
   // usage policy, as long as the attribution stays visible.
@@ -139,30 +188,26 @@ import "leaflet/dist/leaflet.css";
   let people: Missionary[] = [];
   let selected: string | null = null;
 
-  const pad = () => (matchMedia("(min-width: 60rem)").matches ? L.point(48, 48) : L.point(24, 24));
-
+  const pad = () => (wide() ? L.point(56, 56) : L.point(28, 28));
   function fit(bounds: L.LatLngBounds, maxZoom: number) {
     if (!bounds.isValid()) return;
     const opts = { padding: pad(), maxZoom };
-    if (animate) map.flyToBounds(bounds, { ...opts, duration: 0.9 });
+    if (animate) map.flyToBounds(bounds, { ...opts, duration: 1 });
     else map.fitBounds(bounds, opts);
   }
 
   function drawPins() {
     pins.clearLayers();
-    const points: L.LatLngExpression[] = [];
+    const points: L.LatLngTuple[] = [];
     people.forEach((m, i) => {
       if (!hasPoint(m)) return;
-      const pin = avatar(m, "pin");
-      pin.style.setProperty("--c", `var(${COLORS[i % COLORS.length]})`);
       const marker = L.marker([m.lat, m.lng], {
-        icon: L.divIcon({ html: pin, className: "pin-wrap", iconSize: [40, 40], iconAnchor: [20, 20] }),
+        icon: L.divIcon({ html: stamp(m, INKS[i % 2], "pin"), className: "pin-wrap", iconSize: [40, 50], iconAnchor: [20, 25] }),
         title: `${m.name}, ${m.mission}`,
         alt: `${m.name}, ${m.mission}`,
         riseOnHover: true,
       });
-      const tip = el("span", "", m.name);
-      marker.bindTooltip(tip, { direction: "top", offset: [0, -20] });
+      marker.bindTooltip(el("span", "", m.name), { direction: "top", offset: [0, -24] });
       marker.on("click", () => select(m.id, { scroll: true }));
       marker.addTo(pins);
       points.push([m.lat, m.lng]);
@@ -170,24 +215,25 @@ import "leaflet/dist/leaflet.css";
     everyone = L.latLngBounds(points);
   }
 
-  function drawRoute(m: Missionary, color: string) {
+  function drawRoute(m: Missionary, ink: string) {
     route.clearLayers();
-    const stops = m.areas.filter(hasPoint);
-    const line = stops.map((a) => [a.lat, a.lng] as L.LatLngTuple);
+    const line = m.areas.filter(hasPoint).map((a) => [a.lat, a.lng] as L.LatLngTuple);
     if (line.length > 1) {
-      L.polyline(line, { color, weight: 3, opacity: 0.85, dashArray: "6 6", interactive: false }).addTo(route);
+      L.polyline(line, { color: "#fffaf0", weight: 7, opacity: 0.9, interactive: false }).addTo(route);
+      L.polyline(line, { color: ink, weight: 3, dashArray: "2 8", lineCap: "round", interactive: false }).addTo(route);
     }
     m.areas.forEach((a, i) => {
       if (!hasPoint(a)) return;
       const dot = el("span", "stop", String(i + 1));
-      dot.style.setProperty("--c", color);
+      dot.style.setProperty("--ink-c", ink);
       const marker = L.marker([a.lat, a.lng], {
-        icon: L.divIcon({ html: dot, className: "pin-wrap", iconSize: [26, 26], iconAnchor: [13, 13] }),
+        icon: L.divIcon({ html: dot, className: "pin-wrap", iconSize: [28, 28], iconAnchor: [14, 14] }),
         title: `${i + 1}. ${a.name}`,
         alt: `${i + 1}. ${a.name}`,
         keyboard: false,
+        zIndexOffset: 500,
       });
-      marker.bindTooltip(el("span", "", a.name), { direction: "top", offset: [0, -13] });
+      marker.bindTooltip(el("span", "", a.name), { direction: "top", offset: [0, -14] });
       marker.addTo(route);
     });
     const bounds = L.latLngBounds(line);
@@ -197,42 +243,56 @@ import "leaflet/dist/leaflet.css";
 
   // ---------- List ----------
   function card(m: Missionary, i: number) {
-    const color = `var(${COLORS[i % COLORS.length]})`;
+    const ink = INKS[i % 2];
     const li = el("li", "person");
     li.id = m.id;
-    li.style.setProperty("--c", color);
+    li.style.setProperty("--ink-c", ink);
+    li.dataset.ink = ink;
 
-    const bodyId = `${m.id}-more`;
+    const bodyId = `${m.id}-letter`;
     const head = el("button", "person-head");
     head.type = "button";
     head.setAttribute("aria-expanded", "false");
     head.setAttribute("aria-controls", bodyId);
-    const who = el("span", "who");
-    who.append(el("span", "name", m.name), el("span", "mission", m.mission));
-    head.append(avatar(m, "avatar"), who, el("span", "years", years(m)));
+
+    // The name tag shows the badge as worn, so the full name sits underneath for clarity.
+    const tag = el("span", "nametag");
+    tag.append(el("span", "nametag-name", badgeText(m)), el("span", "nametag-mission", m.mission));
+    const meta = el("span", "person-meta");
+    // Without a title the badge already shows the full name, so don't repeat it.
+    if (m.title) meta.append(el("span", "person-full", m.name));
+    meta.append(el("span", "person-years", years(m)));
+    head.append(stamp(m, ink, "avatar"), tag, meta);
     head.addEventListener("click", () => select(selected === m.id ? null : m.id));
 
-    const body = el("div", "person-body");
-    body.id = bodyId;
-    body.hidden = true;
+    const letter = el("div", "letter");
+    letter.id = bodyId;
+    letter.hidden = true;
 
     if (m.areas.length) {
-      body.append(el("p", "label", "Areas, in order"));
+      letter.append(el("p", "letter-label", "Areas, in the order served"));
       const ol = el("ol", "areas");
       m.areas.forEach((a, n) => {
         const row = el("li");
-        row.append(el("span", "n", String(n + 1)), el("span", "area", a.name));
+        row.append(el("span", "n", String(n + 1).padStart(2, "0")));
+        const text = el("span", "area-text");
+        text.append(el("span", "area", a.name));
         const where = [a.region, a.country !== m.country ? a.country : ""].filter(Boolean).join(", ");
-        if (where) row.append(el("span", "where", where));
-        if (a.note) row.append(el("span", "note", a.note));
+        if (where) text.append(el("span", "where", where));
+        if (a.note) text.append(el("span", "note", a.note));
+        row.append(text);
         ol.append(row);
       });
-      body.append(ol);
-    } else body.append(el("p", "empty", "No areas listed yet."));
+      letter.append(ol);
+    } else letter.append(el("p", "empty", "No areas listed yet."));
 
-    if (m.details) body.append(el("p", "details", m.details));
+    if (m.details) {
+      const story = el("blockquote", "story");
+      story.append(el("p", "", m.details));
+      letter.append(story);
+    }
 
-    li.append(head, body);
+    li.append(head, letter);
     return li;
   }
 
@@ -241,8 +301,8 @@ import "leaflet/dist/leaflet.css";
       const prev = document.getElementById(selected);
       prev?.classList.remove("is-open");
       prev?.querySelector(".person-head")?.setAttribute("aria-expanded", "false");
-      const prevBody = prev?.querySelector<HTMLElement>(".person-body");
-      if (prevBody) prevBody.hidden = true;
+      const prevLetter = prev?.querySelector<HTMLElement>(".letter");
+      if (prevLetter) prevLetter.hidden = true;
     }
     selected = id;
     const m = people.find((p) => p.id === id);
@@ -259,25 +319,13 @@ import "leaflet/dist/leaflet.css";
     const li = document.getElementById(m.id)!;
     li.classList.add("is-open");
     li.querySelector(".person-head")!.setAttribute("aria-expanded", "true");
-    li.querySelector<HTMLElement>(".person-body")!.hidden = false;
-    captionEl.textContent = `${m.name}: ${m.mission}`;
+    li.querySelector<HTMLElement>(".letter")!.hidden = false;
+    captionEl.textContent = `${m.name}, ${m.mission}`;
     resetBtn.hidden = false;
     history.replaceState(null, "", `#${m.id}`);
 
-    const color = getComputedStyle(li).getPropertyValue("--c").trim() || "#2a5a8c";
-    const bounds = drawRoute(m, resolveColor(color));
-    fit(bounds, 9);
+    fit(drawRoute(m, li.dataset.ink ?? INKS[0]), 9);
     if (opts.scroll) li.scrollIntoView({ behavior: animate ? "smooth" : "auto", block: "nearest" });
-  }
-
-  // Leaflet draws lines in SVG attributes, which can't read var(); resolve it once.
-  function resolveColor(value: string) {
-    const probe = el("span");
-    probe.style.color = value;
-    document.body.append(probe);
-    const out = getComputedStyle(probe).color;
-    probe.remove();
-    return out;
   }
 
   resetBtn.addEventListener("click", () => select(null));
@@ -285,14 +333,10 @@ import "leaflet/dist/leaflet.css";
   function summarize() {
     const missions = new Set(people.map((m) => m.mission)).size;
     const countries = new Set(people.map((m) => m.country).filter(Boolean)).size;
-    const allYears = people.flatMap((m) => [m.start.year, m.end.year]).filter((y): y is number => !!y);
-    const span = allYears.length ? `, from ${Math.min(...allYears)} to ${Math.max(...allYears)}` : "";
-    const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
-    summaryEl.textContent = [
-      count(people.length, "missionary", "missionaries"),
-      count(missions, "mission", "missions"),
-      count(countries, "country", "countries"),
-    ].join(", ") + `${span}. Pick a name to see where they served.`;
+    const all = people.flatMap((m) => [m.start.year, m.end.year]).filter((y): y is number => !!y);
+    $("[data-pm-count]").textContent = String(missions);
+    if (all.length) $("[data-pm-years]").textContent = `${Math.min(...all)} to ${Math.max(...all)}`;
+    $("[data-tally]").textContent = `${people.length} missionaries, ${countries} ${countries === 1 ? "country" : "countries"}`;
   }
 
   async function load() {
@@ -308,12 +352,10 @@ import "leaflet/dist/leaflet.css";
       statusEl.textContent = "The missions couldn't load right now. Try again in a minute.";
       return;
     }
-
     if (!people.length) {
       statusEl.textContent = "No missions yet.";
       return;
     }
-    statusEl.textContent = "";
     statusEl.hidden = true;
     listEl.replaceChildren(...people.map(card));
     summarize();
@@ -324,344 +366,566 @@ import "leaflet/dist/leaflet.css";
     else if (everyone) map.fitBounds(everyone, { padding: pad(), maxZoom: 3 });
   }
 
-  // The sticky map sits under the sticky site header, whose height changes when it wraps.
-  const header = document.querySelector<HTMLElement>(".site-header");
-  if (header) {
-    const setTop = () => document.documentElement.style.setProperty("--header-h", `${header.offsetHeight}px`);
-    new ResizeObserver(setTop).observe(header);
-    setTop();
-  }
   new ResizeObserver(() => map.invalidateSize()).observe(map.getContainer());
-
   load();
 </script>
 
 <style is:global>
-  .missions {
-    padding-top: clamp(1rem, 3vw, 2rem);
-  }
-  .missions .code {
-    font-weight: 500;
-    font-size: 0.8rem;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--meta);
-    margin: 0 0 1.25rem;
-  }
-  .missions .intro h1 {
-    max-width: 14ch;
-  }
-  .missions .lede {
-    max-width: var(--measure);
-    font-size: 1.2rem;
-    color: var(--ink);
+  :root {
+    --paper: #f4ecdc;
+    --sheet: #fffaf0;
+    --ink: #1d2430;
+    --muted: #4a5260;
+    --rule: #d8cbb0;
+    --red: #b0302a;
+    --blue: #1f3d7a;
+    --badge: #151515;
+    --badge-text: #f5f1e8;
+    --badge-sub: #b9b4aa;
+    --postmark: #2b3a55;
+
+    --serif: "Fraunces Variable", Georgia, "Times New Roman", serif;
+    --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+
+    --gutter: clamp(1rem, 4vw, 3rem);
+    --airmail: repeating-linear-gradient(
+      -45deg,
+      var(--red) 0 16px,
+      var(--paper) 16px 24px,
+      var(--blue) 24px 40px,
+      var(--paper) 40px 48px
+    );
   }
 
-  .missions .layout {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font: 400 1.0625rem/1.6 var(--sans);
+  }
+  /* Faint laid-paper lines, like airmail stationery. */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background: repeating-linear-gradient(0deg, transparent 0 5px, rgba(120, 95, 50, 0.035) 5px 6px);
+    pointer-events: none;
+  }
+
+  a {
+    color: var(--blue);
+  }
+  :focus-visible {
+    outline: 2px solid var(--blue);
+    outline-offset: 3px;
+    border-radius: 3px;
+  }
+  .skip {
+    position: absolute;
+    left: -999px;
+  }
+  .skip:focus {
+    left: var(--gutter);
+    top: 1.5rem;
+    z-index: 2000;
+    background: var(--sheet);
+    padding: 0.5rem 0.75rem;
+  }
+
+  .airmail {
+    height: 12px;
+    background: var(--airmail);
+  }
+  .airmail--thin {
+    height: 8px;
+  }
+
+  /* ---------- Hero ---------- */
+  .hero {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: clamp(1.25rem, 3vw, 2.5rem);
-    margin-top: clamp(1.5rem, 4vw, 3rem);
+    gap: 1.5rem 3rem;
+    align-items: center;
+    width: min(100% - 2 * var(--gutter), 84rem);
+    margin: clamp(2rem, 6vw, 4.5rem) auto clamp(1.5rem, 4vw, 3rem);
+  }
+  @media (min-width: 48rem) {
+    .hero {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+  }
+  .kicker {
+    margin: 0 0 1rem;
+    font: 500 0.8rem var(--mono);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--red);
+  }
+  h1 {
+    margin: 0 0 1rem;
+    font-family: var(--serif);
+    font-optical-sizing: auto;
+    font-weight: 600;
+    font-size: clamp(3rem, 1.6rem + 6vw, 6.5rem);
+    line-height: 0.98;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+  }
+  h1 em {
+    font-style: italic;
+    font-weight: 400;
+    color: var(--blue);
+  }
+  .lede {
+    max-width: 34rem;
+    margin: 0;
+    font-size: clamp(1.05rem, 1rem + 0.3vw, 1.2rem);
+    color: var(--muted);
+  }
+
+  .postmark {
+    position: relative;
+    justify-self: start;
+    width: clamp(8.5rem, 16vw, 11.5rem);
+    aspect-ratio: 1;
+    color: var(--postmark);
+    rotate: -9deg;
+  }
+  @media (min-width: 48rem) {
+    .postmark {
+      justify-self: end;
+    }
+  }
+  .postmark-ring {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .postmark-ring circle {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 3;
+  }
+  .postmark-ring text {
+    fill: currentColor;
+    font: 500 15px var(--mono);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+  }
+  .postmark-core {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-content: center;
+    text-align: center;
+    line-height: 1;
+  }
+  .pm-num {
+    font: 600 clamp(2rem, 1.4rem + 2vw, 2.9rem) var(--serif);
+    font-variant-numeric: tabular-nums;
+  }
+  .pm-label {
+    margin-top: 0.2rem;
+    font: 500 0.68rem var(--mono);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+
+  /* ---------- Board: map plus list ---------- */
+  .board {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(1rem, 3vw, 2.5rem);
+    width: min(100% - 2 * var(--gutter), 84rem);
+    margin: 0 auto clamp(3rem, 8vw, 6rem);
     align-items: start;
   }
-  @media (min-width: 60rem) {
-    .missions .layout {
-      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  @media (min-width: 62rem) {
+    .board {
+      grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
     }
   }
 
-  /* The map stays in view while the list scrolls, just under the sticky header. */
-  .missions .map-col {
+  /* The map stays in view while the list scrolls. */
+  .map-col {
     position: sticky;
-    top: var(--header-h, 5rem);
-    z-index: 2;
-    background: var(--bg);
-    padding-block: 0.5rem;
+    top: 0;
+    z-index: 5;
+    padding-block: 0.75rem;
+    background: var(--paper);
   }
-  .missions .map-box {
-    border: 2px solid var(--ink);
-    border-radius: 14px;
-    overflow: hidden;
-    background: var(--surface);
-    box-shadow: inset 0 -4px 0 var(--teal);
-  }
-  .missions .map {
-    /* Keeps Leaflet's internal z-indexes (up to 1000) from covering the site header. */
-    isolation: isolate;
-    height: 40vh;
-    min-height: 16rem;
-    background: #e9e2d3;
-    font-family: var(--font);
-  }
-  @media (min-width: 60rem) {
-    .missions .map {
-      height: calc(100vh - var(--header-h, 5rem) - 6rem);
-      max-height: 44rem;
+  @media (min-width: 62rem) {
+    .map-col {
+      top: 1rem;
+      padding-block: 0;
+      background: none;
     }
   }
-  .missions .map-bar {
+  /* The map is a sheet of airmail stationery: striped border, cream inside. */
+  .map-frame {
+    padding: 8px;
+    background: var(--airmail);
+    border-radius: 6px;
+    box-shadow: 0 10px 30px -18px rgba(29, 36, 48, 0.55);
+  }
+  .map {
+    isolation: isolate;
+    height: 38vh;
+    min-height: 15rem;
+    border-radius: 2px 2px 0 0;
+    background: #e8e0cf;
+    font-family: var(--sans);
+  }
+  @media (min-width: 62rem) {
+    .map {
+      height: calc(100vh - 7rem);
+      max-height: 50rem;
+    }
+  }
+  .map-bar {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 0.75rem;
-    padding: 0.55rem 0.9rem 0.75rem;
-    border-top: 2px solid var(--ink);
-    background: var(--bg);
+    min-height: 3.25rem;
+    padding: 0.45rem 0.6rem 0.45rem 0.9rem;
+    background: var(--sheet);
+    border-radius: 0 0 2px 2px;
   }
-  .missions .map-caption {
+  .map-caption {
     margin: 0;
-    color: var(--ink);
-    font-weight: 600;
-    font-size: 0.95rem;
+    font: 600 1rem var(--serif);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  .missions .reset {
+  .reset {
     flex: none;
     min-height: 2.5rem;
-    padding: 0.35rem 0.9rem;
-    border: 2px solid var(--ink);
+    padding: 0.35rem 1rem;
+    border: 0;
     border-radius: 999px;
-    background: var(--yellow);
-    color: var(--ink);
-    font: 600 0.9rem var(--font);
+    background: var(--ink);
+    color: var(--sheet);
+    font: 500 0.88rem var(--sans);
     cursor: pointer;
   }
-  .missions .reset:hover {
-    background: var(--bg);
+  .reset:hover {
+    background: var(--blue);
   }
 
-  /* Warm the neutral basemap toward the cream paper. */
-  .missions .map .leaflet-tile-pane {
-    filter: sepia(0.3) saturate(0.7) brightness(1.02);
+  .map .leaflet-tile-pane {
+    filter: sepia(0.38) saturate(0.7) contrast(0.96) brightness(1.02);
   }
-  .missions .map .leaflet-control-attribution {
-    background: color-mix(in srgb, var(--bg) 88%, transparent);
+  .map .leaflet-control-attribution {
+    background: rgba(255, 250, 240, 0.88);
     color: var(--muted);
-    font-size: 0.7rem;
+    font: 400 0.68rem var(--sans);
   }
-  .missions .map .leaflet-tooltip {
-    font: 600 0.85rem var(--font);
+  .map .leaflet-control-zoom a {
     color: var(--ink);
-    border: 1.5px solid var(--ink);
-    border-radius: 8px;
+    background: var(--sheet);
+  }
+  .map .leaflet-tooltip {
+    padding: 0.2rem 0.55rem;
+    border: 0;
+    border-radius: 3px;
+    background: var(--badge);
+    color: var(--badge-text);
+    font: 500 0.82rem var(--sans);
     box-shadow: none;
-    background: var(--bg);
+  }
+  .map .leaflet-tooltip-top::before {
+    border-top-color: var(--badge);
   }
 
-  /* Map pins are built in the script, so these styles are global. */
-  .missions .pin-wrap {
+  /* ---------- Stamps (pins and list avatars) ---------- */
+  .pin-wrap {
     background: none;
     border: 0;
   }
-  .missions .pin,
-  .missions .stop {
+  /* Perforations: a dot grid of holes on the stamp paper. The face covers the middle, so the
+     holes only show around the edge. Sizes are multiples of the 10px grid so the edges land on
+     whole holes. */
+  .pin,
+  .avatar {
+    display: block;
+    flex: none;
+    padding: 5px;
+    background: radial-gradient(circle at 5px 5px, transparent 2.4px, var(--sheet) 2.9px) 0 0 / 10px 10px;
+    filter: drop-shadow(0 1px 1px rgba(29, 36, 48, 0.3));
+  }
+  .pin {
+    width: 40px;
+    height: 50px;
+  }
+  .avatar {
+    width: 60px;
+    height: 70px;
+  }
+  .stamp-face {
     display: grid;
     place-items: center;
-    border-radius: 50%;
-    font-family: var(--font);
-    font-variant-numeric: tabular-nums;
-    color: var(--ink);
-  }
-  .missions .pin {
-    width: 40px;
-    height: 40px;
+    width: 100%;
+    height: 100%;
     overflow: hidden;
-    border: 3px solid var(--c);
-    background: var(--bg);
-    font-weight: 700;
-    font-size: 0.85rem;
-    box-shadow: 0 2px 0 var(--ink);
+    border: 2px solid var(--ink-c);
+    background: color-mix(in srgb, var(--ink-c) 10%, var(--sheet));
   }
-  .missions .pin img {
+  .stamp-face img {
     width: 100%;
     height: 100%;
     object-fit: cover;
+    filter: sepia(0.2);
   }
-  .missions .stop {
-    width: 26px;
-    height: 26px;
-    border: 2px solid var(--ink);
-    background: var(--bg);
-    font-weight: 700;
-    font-size: 0.75rem;
-    box-shadow: inset 0 -3px 0 var(--c);
+  .stamp-initials {
+    font: 600 1.05rem var(--serif);
+    color: var(--ink-c);
+  }
+  .pin .stamp-initials {
+    font-size: 0.85rem;
+  }
+  /* Route stops: small postmark rings. */
+  .stop {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 2px solid var(--ink-c);
+    outline: 1.5px solid var(--ink-c);
+    outline-offset: -6px;
+    background: var(--sheet);
+    color: var(--ink-c);
+    font: 500 0.7rem var(--mono);
+    font-variant-numeric: tabular-nums;
   }
 
   /* ---------- List ---------- */
-  .missions .status {
-    margin: 0;
-    padding: 1rem 0;
-    color: var(--ink);
+  .list-col:focus {
+    outline: none;
   }
-  .missions .people {
+  .list-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 0.75rem;
+    margin: 0 0 1rem;
+    font: 600 clamp(1.5rem, 1.2rem + 1vw, 2rem) var(--serif);
+    letter-spacing: -0.01em;
+  }
+  .tally {
+    font: 500 0.75rem var(--mono);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .status {
+    margin: 0;
+    color: var(--muted);
+  }
+  .people {
     list-style: none;
     margin: 0;
     padding: 0;
     display: grid;
-    gap: 0.75rem;
+    gap: 0.85rem;
   }
-  .missions .person {
-    border: 1.5px solid var(--hairline);
-    border-radius: 12px;
-    background: color-mix(in srgb, var(--surface) 45%, var(--bg));
-    box-shadow: inset 4px 0 0 var(--c);
-    scroll-margin-top: calc(var(--header-h, 5rem) + 1rem);
+  .person {
+    border-radius: 6px;
+    background: var(--sheet);
+    box-shadow: 0 1px 0 var(--rule), 0 6px 18px -14px rgba(29, 36, 48, 0.6);
+    scroll-margin-top: 1rem;
   }
-  @media (max-width: 59.99rem) {
-    /* On phones the sticky map is above the list, so keep opened cards below it. */
-    .missions .person {
-      scroll-margin-top: calc(var(--header-h, 5rem) + 40vh + 5rem);
+  @media (max-width: 61.99rem) {
+    /* On phones the sticky map is above the list, so keep an opened card below it. */
+    .person {
+      scroll-margin-top: calc(38vh + 6rem);
     }
   }
-  .missions .person.is-open {
-    border-color: var(--ink);
-    background: var(--bg);
+  .person.is-open {
+    box-shadow: inset 0 0 0 2px var(--ink-c), 0 10px 26px -16px rgba(29, 36, 48, 0.7);
   }
-  .missions .person-head {
+  .person-head {
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas: "stamp tag" "stamp meta";
     align-items: center;
-    gap: 0.9rem;
+    gap: 0.45rem 1rem;
     width: 100%;
-    padding: 0.85rem 1rem 0.85rem 1.1rem;
+    padding: 0.9rem 1rem;
     border: 0;
+    border-radius: 6px;
     background: none;
     color: inherit;
     font: inherit;
     text-align: left;
     cursor: pointer;
-    border-radius: 12px;
   }
-  .missions .person-head:focus-visible {
-    outline-offset: -2px;
+  .person-head .avatar {
+    grid-area: stamp;
   }
-  .missions .avatar {
+
+  /* The missionary name tag: black badge, white caps, a soft sheen across the top. */
+  .nametag {
+    grid-area: tag;
+    justify-self: start;
     display: grid;
-    place-items: center;
-    width: 3rem;
-    height: 3rem;
-    overflow: hidden;
-    border-radius: 50%;
-    border: 3px solid var(--c);
-    background: var(--bg);
+    max-width: 100%;
+    padding: 0.4rem 0.85rem 0.45rem;
+    border-radius: 5px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0) 45%), var(--badge);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08), 0 2px 3px rgba(0, 0, 0, 0.25);
+    color: var(--badge-text);
+  }
+  .nametag-name {
+    font: 600 1.02rem/1.25 var(--sans);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    overflow-wrap: anywhere;
+  }
+  .nametag-mission {
+    font: 400 0.68rem/1.35 var(--sans);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--badge-sub);
+  }
+  .person-meta {
+    grid-area: meta;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.75rem;
+    align-items: baseline;
+  }
+  .person-full {
+    font-weight: 500;
     color: var(--ink);
-    font-weight: 700;
-    font-size: 0.95rem;
   }
-  .missions .avatar img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-  .missions .who {
-    display: grid;
-    min-width: 0;
-  }
-  .missions .name {
-    color: var(--ink);
-    font-weight: 600;
-    font-size: 1.1rem;
-    line-height: 1.25;
-  }
-  .missions .mission {
+  .person-years {
+    font: 500 0.78rem var(--mono);
     color: var(--muted);
-    font-size: 0.95rem;
-    line-height: 1.35;
-  }
-  .missions .years {
-    color: var(--muted);
-    font-size: 0.85rem;
     font-variant-numeric: tabular-nums;
-    text-align: right;
   }
-  @media (max-width: 30rem) {
-    .missions .person-head {
-      grid-template-columns: auto minmax(0, 1fr);
-    }
-    .missions .years {
-      grid-column: 2;
-      text-align: left;
-      margin-top: -0.6rem;
+  @media (hover: hover) and (pointer: fine) {
+    .person:not(.is-open):hover {
+      box-shadow: inset 0 0 0 1px var(--ink-c), 0 8px 22px -14px rgba(29, 36, 48, 0.7);
     }
   }
 
-  .missions .person-body {
-    padding: 0 1.1rem 1.1rem 1.1rem;
+  /* ---------- The letter (opened card) ---------- */
+  .letter {
+    margin: 0 1rem 1rem;
+    padding: 1rem 1.1rem 1.1rem;
+    border-top: 1px dashed var(--rule);
+    /* Ruled letter paper. */
+    background: repeating-linear-gradient(180deg, transparent 0 1.85rem, rgba(31, 61, 122, 0.09) 1.85rem calc(1.85rem + 1px));
   }
-  .missions .label {
-    margin: 0.25rem 0 0.5rem;
-    font-weight: 500;
-    font-size: 0.75rem;
-    letter-spacing: 0.12em;
+  .letter-label {
+    margin: 0 0 0.6rem;
+    font: 500 0.72rem var(--mono);
+    letter-spacing: 0.14em;
     text-transform: uppercase;
-    color: var(--meta);
+    color: var(--red);
   }
-  .missions .areas {
+  .areas {
     list-style: none;
-    margin: 0 0 1rem;
+    margin: 0;
     padding: 0;
     display: grid;
-    gap: 0.4rem;
+    gap: 0.5rem;
   }
-  .missions .areas li {
+  .areas li {
+    display: grid;
+    grid-template-columns: 2rem minmax(0, 1fr);
+    align-items: baseline;
+  }
+  .n {
+    font: 500 0.78rem var(--mono);
+    color: var(--ink-c);
+    font-variant-numeric: tabular-nums;
+  }
+  .area-text {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 0.15rem 0.6rem;
+    gap: 0 0.5rem;
   }
-  /* Ink number with a colored underline, the same rule as the work list numbers. */
-  .missions .n {
-    flex: none;
-    min-width: 1.5rem;
-    color: var(--ink);
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
-    text-decoration: underline 3px var(--c);
-    text-underline-offset: 0.25em;
+  .area {
+    font: 500 1.08rem/1.4 var(--serif);
   }
-  .missions .area {
-    color: var(--ink);
-    font-weight: 500;
-  }
-  .missions .where,
-  .missions .note {
+  .where {
+    font-size: 0.88rem;
     color: var(--muted);
-    font-size: 0.9rem;
   }
-  .missions .note {
+  .note {
     flex-basis: 100%;
-    padding-left: 2.1rem;
+    font-size: 0.86rem;
+    font-style: italic;
+    color: var(--muted);
+  }
+  .empty {
+    margin: 0;
+    color: var(--muted);
     font-style: italic;
   }
-  .missions .details,
-  .missions .empty {
-    margin: 0;
-    max-width: var(--measure);
-    color: var(--muted);
+  .story {
+    margin: 1.1rem 0 0;
+    padding: 0 0 0 1rem;
+    border-left: 3px solid var(--ink-c);
   }
-  .missions .details {
-    padding-top: 0.9rem;
-    border-top: 1px solid var(--hairline);
+  .story p {
+    margin: 0;
+    font: italic 400 1.05rem/1.65 var(--serif);
     white-space: pre-line;
   }
 
-  .missions .sr-only {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
-    border: 0;
+  /* ---------- Footer ---------- */
+  .foot p {
+    margin: 0;
+    padding: 1.25rem var(--gutter) 2rem;
+    text-align: center;
+    font-size: 0.92rem;
+    color: var(--muted);
   }
 
-  @media (hover: hover) and (pointer: fine) {
-    .missions .person:not(.is-open):hover {
-      border-color: var(--ink);
+  @media (prefers-reduced-motion: no-preference) {
+    .person,
+    .reset {
+      transition: box-shadow 200ms ease, background-color 200ms ease;
+    }
+    .hero-text > * {
+      animation: arrive 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .hero-text > :nth-child(2) {
+      animation-delay: 80ms;
+    }
+    .hero-text > :nth-child(3) {
+      animation-delay: 160ms;
+    }
+    .postmark {
+      animation: stamp-in 500ms 300ms cubic-bezier(0.3, 1.4, 0.5, 1) both;
+    }
+  }
+  @keyframes arrive {
+    from {
+      opacity: 0;
+      translate: 0 0.6rem;
+    }
+  }
+  @keyframes stamp-in {
+    from {
+      opacity: 0;
+      scale: 1.35;
     }
   }
 </style>

@@ -27,6 +27,8 @@ export interface Area {
 export interface Missionary {
   id: string;
   name: string;
+  /** "Elder" or "Sister" for the name tag. Empty when not set in the sheet. */
+  title: string;
   mission: string;
   country: string;
   start: { year: number | null; month: number | null };
@@ -80,6 +82,7 @@ export async function handleMissions(request: Request, env: MissionsEnv): Promis
       return {
         id,
         name: row.name.trim(),
+        title: row.badge_title?.trim() ?? "",
         mission: row.mission?.trim() ?? "",
         country: row.country?.trim() ?? "",
         start: { year: num(row.start_year), month: num(row.start_month) },

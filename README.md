@@ -33,14 +33,14 @@ npm run resume:pdf             # prints /resume to public/resume.pdf with headle
 
 ## Family missions page
 
-`/missions` is a family page, unlinked on purpose: nothing points to it, it's `noindex`, and it's left out of the sitemap. The page loads its data from `/api/missions` at runtime (`src/missions.ts`), which reads two tabs of a Google Sheet published to the web as CSV. Nothing about the family is in this repo, because the repo is public.
+`/missions` is a standalone family page with its own design (airmail stationery, missionary name tags, stamp pins; Fraunces and IBM Plex, self-hosted). It's unlinked on purpose: nothing points to it, it's `noindex`, and it's left out of the sitemap. The page loads its data from `/api/missions` at runtime (`src/missions.ts`), which reads two tabs of a Google Sheet published to the web as CSV. Nothing about the family is in this repo, because the repo is public.
 
 Setup, once:
 
 1. In the sheet, choose File > Share > Publish to web. Publish the `Missionaries` tab as CSV, then the `Areas` tab as CSV, and copy both links.
 2. Add them as Worker secrets: `npx wrangler secret put MISSIONS_PEOPLE_CSV` and `npx wrangler secret put MISSIONS_AREAS_CSV`.
 
-Sheet edits show up within about 5 minutes, with no deploy. `show_details` controls whether a person's story is shown. `photo_url` takes any https image link, and Google Drive share links are converted to a thumbnail (the file must be shared as "anyone with the link"). Rows without `lat` and `lng` are listed but not drawn on the map.
+Sheet edits show up within about 5 minutes, with no deploy. `show_details` controls whether a person's story is shown. `badge_title` (Elder or Sister) goes on the name tag; leave it blank to show the full name instead. `photo_url` takes any https image link, and Google Drive share links are converted to a thumbnail (the file must be shared as "anyone with the link"). Rows without `lat` and `lng` are listed but not drawn on the map.
 
 To try it locally, put the two URLs in `.dev.vars` and run `npm run preview`.
 
