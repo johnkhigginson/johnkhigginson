@@ -4,12 +4,15 @@ const title = `Wordle | ${site}`;
 const description = "A free Wordle word game you can play in the browser. Guess the five letter word in six tries.";
 const canonical = new URL("/wordle", Astro.site);
 const ogImage = new URL("/og.png", Astro.site);
+import GtmHead from "../components/GtmHead.astro";
+import GtmBody from "../components/GtmBody.astro";
 ---
 
 <!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    <GtmHead />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{title}</title>
     <meta name="description" content={description} />
@@ -253,6 +256,7 @@ const ogImage = new URL("/og.png", Astro.site);
     </style>
   </head>
   <body>
+    <GtmBody />
     <header class="site-bar">
       <div class="site-bar-inner">
         <a class="site-wordmark" href="/">John K Higginson</a>
