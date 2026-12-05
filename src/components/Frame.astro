@@ -10,7 +10,10 @@
 //    down the rail). Only the top run, the corner and the first part of the rail (about 75vh) use
 //    most of the time. The rest of the rail lands in the last few percent.
 //  - after that the rail keeps drawing downward as the page scrolls, so it doubles as a progress
-//    bar. Browsers without scroll timelines get the same effect from a tiny script at the bottom.
+//    bar. A cream cover slides down over the rail with a transform, which the compositor moves
+//    without repainting the SVG, and its soft top edge feathers the tip of the stroke. Sizes use
+//    lvh so the mobile toolbar sliding in and out doesn't nudge it. Browsers without scroll
+//    timelines get the same effect from a tiny script at the bottom.
 //  - a ResizeObserver rewrites the paths when the frame changes size. It never restarts the entrance.
 ---
 
@@ -24,6 +27,7 @@
       <path class="rib r5"></path>
     </svg>
     <span class="fill" aria-hidden="true"></span>
+    <span class="cover" aria-hidden="true"></span>
   </div>
   <div class="frame-content">
     <slot />
@@ -65,6 +69,8 @@
   .bands {
     position: absolute;
     inset: 0;
+    /* Keeps the sliding cover inside the frame without adding scroll height. */
+    overflow: clip;
   }
 
   .ribbon {
@@ -102,6 +108,11 @@
     background: radial-gradient(circle at 100% 0%, transparent calc(var(--r) - 3px), var(--teal) calc(var(--r) - 2px));
   }
 
+  /* Hides the rail below its drawing tip. Off by default (reduced motion, print). */
+  .cover {
+    display: none;
+  }
+
   .frame-content {
     position: relative;
   }
@@ -118,23 +129,41 @@
     .bands[data-drawn] .fill {
       opacity: 1;
     }
-    /* The rail keeps drawing down as the frame scrolls into view. Its tip trails the bottom of the
-       screen by up to 15vh and catches up at the end of the frame, so the drawing stays visible.
+    /* The rail keeps drawing down as the frame scrolls into view. The cover starts 15lvh above
+       the frame, so the tip trails the bottom of the screen. Its first 64px fade from clear to
+       cream, which softens the tip instead of cutting it flat. The animation ends exactly when the
+       bottom of the frame reaches the bottom of the screen (exit 0%), with the cover, feather
+       included, fully past the bottom stripes, so they are never clipped.
        The timeline sits in its own rule on purpose: the build minifier folds same-rule animation
        longhands into a shorthand that browsers drop. */
+    .cover {
+      display: block;
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: -15lvh;
+      height: calc(100% + 15lvh);
+      background: linear-gradient(to bottom, color-mix(in srgb, var(--bg) 0%, transparent), var(--bg) 64px);
+      will-change: transform;
+      pointer-events: none;
+    }
     @supports (animation-timeline: scroll()) {
-      .bands {
-        animation: draw-down linear both;
+      .cover {
+        animation: cover-down linear both;
       }
-      .frame > .bands {
-        animation-timeline: view();
+      .frame > .bands > .cover {
+        animation-timeline: --frame;
+        animation-range: cover 0% exit 0%;
+      }
+      .frame {
+        view-timeline: --frame block;
       }
     }
   }
 
-  @keyframes draw-down {
-    from { clip-path: inset(0 0 calc(100% + 15vh) 0); }
-    to { clip-path: inset(0 0 -100vh 0); }
+  @keyframes cover-down {
+    from { transform: translate3d(0, 0, 0); }
+    to { transform: translate3d(0, calc(100% + 64px), 0); }
   }
 
   @media print {
@@ -143,6 +172,9 @@
     }
     .frame {
       padding: 0;
+    }
+    .cover {
+      display: none !important;
     }
   }
 </style>
@@ -200,19 +232,25 @@
         if (i === 0) outerE = e;
       });
       rcs = next;
+      // Once the entrance is over the stroke is solid, so a later size change can never leave
+      // part of the path undrawn. Dash lengths only matter while the entrance runs.
+      const drawn = bands.hasAttribute("data-drawn");
       paths.forEach((p) => {
-        const L = p.getTotalLength();
-        p.style.strokeDasharray = String(L);
-        if (bands.hasAttribute("data-drawn")) p.style.strokeDashoffset = "0";
+        p.style.strokeDasharray = drawn ? "none" : String(p.getTotalLength());
+        if (drawn) p.style.strokeDashoffset = "0";
       });
       return true;
     };
 
     const finish = () => {
-      paths.forEach((p) => (p.style.strokeDashoffset = "0"));
+      paths.forEach((p) => {
+        p.style.strokeDasharray = "none";
+        p.style.strokeDashoffset = "0";
+      });
       bands.setAttribute("data-drawn", "");
-      // layout() skips size changes during the entrance. Catch up on any that happened,
-      // for example a page that renders its content after a fetch.
+      // Catch any size change that was skipped while the entrance ran.
+      lastW = 0;
+      lastH = 0;
       queue();
     };
 
@@ -295,16 +333,19 @@
     else window.addEventListener("resize", queue);
   }
 
-  // Fallback for browsers without scroll timelines: same draw-down via scroll events.
-  if (!reduce && !supported && bands) {
+  // Fallback for browsers without scroll timelines: same progress, moving the cover by transform.
+  const cover = bands?.querySelector<HTMLElement>(".cover");
+  if (!reduce && !supported && bands && cover) {
     let queued = false;
     const update = () => {
       queued = false;
-      const h = bands.offsetHeight;
-      const top = bands.getBoundingClientRect().top;
+      const frame = bands.parentElement as HTMLElement;
+      const h = frame.offsetHeight;
+      const top = frame.getBoundingClientRect().top;
       const vh = window.innerHeight;
-      const pr = Math.min(1, Math.max(0, (vh - top) / (h + vh)));
-      bands.style.clipPath = `inset(0 0 ${(1 - pr) * (h + 0.15 * vh) - pr * vh}px 0)`;
+      // 0 when the frame's top meets the bottom of the screen, 1 when its bottom does.
+      const pr = Math.min(1, Math.max(0, (vh - top) / Math.max(1, h)));
+      cover.style.transform = `translate3d(0, ${pr * (cover.offsetHeight + 64)}px, 0)`;
     };
     const queue = () => {
       if (!queued) {
