@@ -27,12 +27,15 @@ const ogImage = new URL("/og.png", Astro.site);
 const ogAlt = `${site}: full-stack engineer, with the site's rust, orange and gold stripes`;
 const year = new Date().getFullYear();
 const path = Astro.url.pathname;
+import GtmHead from "../components/GtmHead.astro";
+import GtmBody from "../components/GtmBody.astro";
 ---
 
 <!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    <GtmHead />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
@@ -56,6 +59,7 @@ const path = Astro.url.pathname;
     <meta name="twitter:image" content={ogImage} />
   </head>
   <body>
+    <GtmBody />
     <a class="skip" href="#main">Skip to content</a>
     <header class="site-header">
       <div class="wrap header-inner">

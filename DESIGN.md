@@ -140,6 +140,5 @@ Rust, orange, gold, yellow, in that order, then a teal base. Always straight and
 - `src/pages/index.astro`: hero, focus areas, night section, work list.
 - `src/pages/work/[slug].astro`: case study layout, contact prompt, next project link.
 - `src/pages/contact.astro`, `resume.astro`, `404.astro`: other pages.
-- `src/pages/missions.astro`: unlinked family missions map. Standalone like `/wordle`, with its own palette and type, so none of the rules in this file apply to it. `src/missions.ts`: its data endpoint.
 - `src/content/work/`: case study Markdown. `src/lib/work.ts`: numbers, colors, `ai()`.
 - `src/data/site.ts`: email, links, public Turnstile key. `src/worker.ts`: form endpoint. Do not change the request format.
