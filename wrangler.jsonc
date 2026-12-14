@@ -10,13 +10,18 @@
     "binding": "ASSETS",
     "html_handling": "drop-trailing-slash",
     "not_found_handling": "404-page",
-    "run_worker_first": ["/api/*"]
+    "run_worker_first": ["/api/*", "/redirect"]
   },
   "vars": {
     "CONTACT_FROM": "contact@johnkhigginson.com",
-    "CONTACT_TO": "johnkhigginson@gmail.com"
+    "CONTACT_TO": "johnkhigginson@gmail.com",
+    "TESLA_CLIENT_ID": "ea94b99f-2dff-4be3-b8a7-ce8691bcbbfe"
   },
-  // TURNSTILE_SECRET is a secret, set in the dashboard (Settings > Variables and Secrets).
+  // Tesla token broker (src/tesla.ts). Secrets set in the dashboard: TESLA_CLIENT_SECRET and
+  // TESLA_BROKER_KEY (32+ random characters). No id here: Wrangler creates the namespace on
+  // first deploy and binds it.
+  "kv_namespaces": [{ "binding": "TESLA" }],
+  // TURNSTILE_SECRET is also a secret, set in the dashboard (Settings > Variables and Secrets).
   //
   // Contact form delivery: Cloudflare Email Routing is on for johnkhigginson.com and
   // johnkhigginson@gmail.com is a verified destination, so the EMAIL binding can send to it.
