@@ -1,6 +1,6 @@
 // Worker for johnkhigginson.com.
 //
-// Static pages are served straight from assets. Only /api/* reaches this script (see
+// Static pages are served straight from assets. Only /api/* and /redirect reach this script (see
 // run_worker_first in wrangler.jsonc), so normal page views stay free static requests.
 //
 // POST /api/contact
@@ -8,14 +8,17 @@
 //   2. Validates the fields.
 //   3. Sends the message to CONTACT_TO through Cloudflare Email Routing (the EMAIL binding),
 //      with Reply-To set to the sender so a reply goes straight back to them.
+//
+// /api/tesla/* and /redirect: Tesla Fleet API token broker, see src/tesla.ts.
 
 import { EmailMessage } from "cloudflare:email";
+import { handleTesla, type TeslaEnv } from "./tesla";
 
 interface SendEmail {
   send(message: EmailMessage): Promise<void>;
 }
 
-interface Env {
+interface Env extends TeslaEnv {
   ASSETS: { fetch(request: Request): Promise<Response> };
   TURNSTILE_SECRET?: string;
   EMAIL?: SendEmail;
@@ -30,6 +33,8 @@ export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
     if (url.pathname === "/api/contact") return handleContact(request, env);
+    const tesla = await handleTesla(request, env, url);
+    if (tesla) return tesla;
     if (url.pathname.startsWith("/api/")) return json({ ok: false, error: "not_found" }, 404);
     return env.ASSETS.fetch(request);
   },
