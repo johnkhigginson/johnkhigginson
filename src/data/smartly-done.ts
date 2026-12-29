@@ -9,7 +9,7 @@ export const smartlyDone = {
     "Ecommerce",
     "Umbraco CMS",
     "Custom programming",
-    "Intelligent, tailored AI systems",
+    "AI systems built around your business",
     "Hosting",
     "ADA compliance",
     "Digital marketing: SEO, PPC, content, email, and social",
