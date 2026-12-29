@@ -4,6 +4,8 @@ import Base from "../../layouts/Base.astro";
 import { ai, projectNumber, projectColor } from "../../lib/work";
 import AgentFlow from "../../components/AgentFlow.astro";
 import StepFlow from "../../components/StepFlow.astro";
+import Logo from "../../components/Logo.astro";
+import { site } from "../../data/site";
 
 export async function getStaticPaths() {
   const work = (await getCollection("work", ({ data }) => !data.draft)).sort((a, b) => a.data.order - b.data.order);
@@ -15,7 +17,8 @@ export async function getStaticPaths() {
 
 const { entry, next, total } = Astro.props;
 const { Content } = await render(entry);
-const { title, summary, role, stack, year, link, linkLabel, order, diagram, flow } = entry.data;
+const { title, summary, role, stack, year, link, linkLabel, order, diagram, flow, group, logo } = entry.data;
+const ours = group === "smartly-done";
 const color = projectColor(order);
 ---
 
@@ -24,6 +27,11 @@ const color = projectColor(order);
     <header class="project-head">
       <span class="big-num" aria-hidden="true">{projectNumber(order)}</span>
       <p class="code rise"><a href="/#work">Selected work</a> <span>{projectNumber(order)} / {String(total).padStart(2, "0")}</span></p>
+      {logo && (
+        <div class="project-logo rise">
+          <Logo name={logo} width={220} />
+        </div>
+      )}
       <h1 style={`view-transition-name: work-${entry.id}`} set:html={ai(title)} />
       <p class="lede rise" style="--delay: 120ms" set:html={ai(summary)} />
     </header>
@@ -32,6 +40,12 @@ const color = projectColor(order);
       <div><dt>Role</dt><dd>{role}</dd></div>
       <div><dt>Year</dt><dd>{year}</dd></div>
       <div class="wide"><dt>Stack</dt><dd>{stack.join(" · ")}</dd></div>
+      {ours && (
+        <div class="wide">
+          <dt>Built at</dt>
+          <dd><a href={site.smartlyDone}>Smartly Done</a></dd>
+        </div>
+      )}
       {link && (
         <div class="wide">
           <dt>Live</dt>
@@ -50,9 +64,12 @@ const color = projectColor(order);
     <aside class="cta" aria-labelledby="cta-title">
       <div class="cta-bars" aria-hidden="true"></div>
       <div class="cta-body">
-        <h2 id="cta-title">Working on something like this?</h2>
-        <p>Let's talk.</p>
-        <p class="cta-action"><a class="btn btn--arrow" href="/contact">Start a conversation</a></p>
+        <h2 id="cta-title">{ours ? "Need something like this?" : "Working on something like this?"}</h2>
+        <p>{ours ? "This is what we do at Smartly Done." : "Let's talk."}</p>
+        <p class="cta-action">
+          <a class="btn btn--arrow" href="/contact">Start a conversation</a>
+          {ours && <a class="cta-link" href={site.smartlyDone}>smartlydone.com</a>}
+        </p>
       </div>
     </aside>
 
@@ -121,6 +138,9 @@ const color = projectColor(order);
   .project-head h1 {
     font-size: clamp(2.25rem, 1.4rem + 3.4vw, 4.25rem);
     max-width: 18ch;
+  }
+  .project-logo {
+    margin-bottom: 1.25rem;
   }
   .lede {
     color: var(--ink);
@@ -215,7 +235,7 @@ const color = projectColor(order);
         var(--rust) 6px 8px,
         var(--orange) 8px 10px,
         var(--gold) 10px 12px,
-        var(--yellow) 12px 14px,
+        var(--teal) 12px 14px,
         transparent 14px
       );
   }
@@ -232,7 +252,14 @@ const color = projectColor(order);
     font-size: 1.15rem;
   }
   .cta .cta-action {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.5rem;
     margin-top: 1.25rem;
+  }
+  .cta-link {
+    padding-block: 0.6rem;
   }
 
   /* Next project */

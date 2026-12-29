@@ -4,7 +4,8 @@ summary: Harper's Homemade drivers and merchandisers use it at every store stop 
 role: Sole developer
 stack: [C#, ASP.NET Core, EF Core, SQL Server, Web Push, Postmark]
 year: "2023 to 2026"
-order: 2
+order: 3
+group: smartly-done
 flow:
   - title: Clock in
     text: The driver opens the stop and takes a photo. The visit is logged against their route.

@@ -6,8 +6,12 @@ import Base from "../layouts/Base.astro";
   <div class="wrap lost">
     <p class="code rise">Not found <span>404</span></p>
     <h1>That page isn't here.</h1>
-    <p class="rise" style="--delay: 120ms">It may have moved, or the link may be wrong.</p>
-    <p class="rise" style="--delay: 200ms"><a class="btn" href="/">Back to the home page</a></p>
+    <p class="rise" style="--delay: 120ms">It may have moved, or the link may be wrong. These still work:</p>
+    <p class="ways rise" style="--delay: 200ms">
+      <a class="btn" href="/">Back to the home page</a>
+      <a class="way" href="/#work">See the work</a>
+      <a class="way" href="/#smartly-done">Smartly Done</a>
+    </p>
   </div>
 </Base>
 
@@ -40,6 +44,15 @@ import Base from "../layouts/Base.astro";
     color: var(--bg);
     font-weight: 600;
     box-shadow: inset 0 -3px 0 var(--rust);
+  }
+  .ways {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.5rem;
+  }
+  .way {
+    padding-block: 0.5rem;
   }
   .btn {
     margin-top: 0.5rem;

@@ -1,0 +1,160 @@
+---
+// The home page spotlight on the business.
+import Logo from "./Logo.astro";
+import { smartlyDone } from "../data/smartly-done";
+import { ai } from "../lib/work";
+
+const colors = ["var(--rust)", "var(--orange)", "var(--gold)", "var(--teal)"];
+const { links, services, products } = smartlyDone;
+---
+
+<section id="smartly-done" class="spotlight" aria-labelledby="smartly-done-heading">
+  <div class="wrap">
+    <div class="head reveal">
+      <p class="eyebrow">The business</p>
+      <h2 id="smartly-done-heading">An agency that builds its own software.</h2>
+    </div>
+    <div class="logos reveal">
+      <a href={links.home}><Logo name="smartlydone-blue" width={240} /></a>
+      <a class="partner" href={links.mws}><Logo name="mws-blue" width={170} /></a>
+    </div>
+    <p class="about reveal">
+      Smartly Done works alongside Manwaring Web Solutions, with offices in Tampa, Florida and Idaho Falls, Idaho, and
+      25+ years in the industry. This is the business I'm committed to building.
+    </p>
+
+    <div class="parts">
+      <div class="clients reveal">
+        <h3>For clients</h3>
+        <ul>
+          {services.map((s) => <li>{s}</li>)}
+        </ul>
+      </div>
+      <div>
+        <div class="reveal">
+          <h3>Our own products</h3>
+          <p>Multi-tenant products, shipped as container images, with paying customers.</p>
+        </div>
+        <ul class="tiles">
+          {
+            products.map((p, i) => (
+              <li class="reveal" style={`--c: ${colors[i % colors.length]}`}>
+                <h4>{p.href ? <a href={p.href}>{p.name}</a> : p.name}</h4>
+                <p set:html={ai(p.text)} />
+                {p.credit && <p class="credit">{p.credit}</p>}
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+
+    <p class="actions reveal">
+      <a class="btn btn--arrow" href={links.home}>Visit smartlydone.com</a>
+      <a class="inside" href="/work/smartly-done-suite">Inside the product suite</a>
+    </p>
+  </div>
+</section>
+
+<style>
+  .spotlight {
+    background: var(--paper);
+    padding-block: clamp(3.5rem, 8vw, 6rem);
+  }
+  h2 {
+    margin-top: 0;
+    max-width: 18ch;
+  }
+  .logos {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem 2.5rem;
+    margin-block: 1.5rem;
+  }
+  .logos a {
+    display: inline-block;
+    padding-block: 0.25rem;
+  }
+  @media (min-width: 60rem) {
+    .partner {
+      border-left: 1px solid var(--hairline);
+      padding-left: 2.5rem;
+    }
+  }
+  .about {
+    max-width: var(--measure);
+    color: var(--ink);
+    font-size: clamp(1.1rem, 1rem + 0.4vw, 1.3rem);
+    line-height: 1.5;
+  }
+  .parts {
+    display: grid;
+    gap: 2.5rem 3rem;
+    margin-top: clamp(2rem, 5vw, 3rem);
+  }
+  @media (min-width: 60rem) {
+    .parts {
+      grid-template-columns: 1fr 1.6fr;
+      align-items: start;
+    }
+  }
+  .clients {
+    border-top: 4px solid var(--rust);
+    padding-top: 1rem;
+  }
+  .parts h3 {
+    margin-top: 0;
+  }
+  .clients ul,
+  .tiles {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .clients li {
+    padding-block: 0.5rem;
+    border-bottom: 1px solid var(--hairline);
+    color: var(--ink);
+  }
+  .tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    gap: 1rem;
+    margin-top: 1.25rem;
+  }
+  .tiles li {
+    border-top: 4px solid var(--c);
+    padding-top: 0.75rem;
+  }
+  h4 {
+    margin: 0 0 0.35rem;
+    color: var(--ink);
+    font-size: 1.15rem;
+    line-height: 1.2;
+  }
+  h4 a {
+    display: inline-block;
+    /* About 44px tall hit area without moving the text. */
+    padding-block: 0.7rem;
+    margin-block: -0.7rem;
+  }
+  .tiles p {
+    margin: 0;
+  }
+  .tiles .credit {
+    margin-top: 0.5rem;
+    font-size: 0.9rem;
+    color: var(--meta);
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.5rem;
+    margin: clamp(2rem, 5vw, 3rem) 0 0;
+  }
+  .inside {
+    padding-block: 0.6rem;
+  }
+</style>

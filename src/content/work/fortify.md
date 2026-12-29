@@ -5,6 +5,7 @@ role: Engineer
 stack: [React Native, Expo, RevenueCat]
 year: "2026"
 order: 6
+group: independent
 link: https://apps.apple.com/us/app/fortify-optimal-health/id6759353708
 linkLabel: App Store
 ---

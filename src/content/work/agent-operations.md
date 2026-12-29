@@ -4,13 +4,14 @@ summary: About 29 Claude agents run day-to-day product and client work, and ever
 role: Designer and sole engineer
 stack: [Python, Claude Agent SDK, Claude Code, Linux]
 year: "2026"
-order: 1
+order: 2
+group: smartly-done
 diagram: agent-flow
 ---
 
 ## The problem
 
-I wanted agents doing real operational work at the agency: deploying sites, checking databases, changing DNS. The usual setup hands an agent an API token and hopes the prompt keeps it in line. I didn't want any agent holding a credential it could misuse, leak, or be talked into using.
+I wanted agents doing real operational work at Smartly Done: deploying sites, checking databases, changing DNS. The usual setup hands an agent an API token and hopes the prompt keeps it in line. I didn't want any agent holding a credential it could misuse, leak, or be talked into using.
 
 ## What I built
 

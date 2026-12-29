@@ -10,6 +10,8 @@ const work = defineCollection({
     stack: z.array(z.string()),
     year: z.string(),
     order: z.number(),
+    group: z.enum(["smartly-done", "independent"]),
+    logo: z.literal("smartlydone-blue").optional(),
     link: z.string().url().optional(),
     linkLabel: z.string().optional(),
     draft: z.boolean().default(false),

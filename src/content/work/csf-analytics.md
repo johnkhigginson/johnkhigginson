@@ -5,6 +5,7 @@ role: Sole engineer
 stack: [C#, Blazor Server, ASP.NET Core, SQL Server, Stripe]
 year: "2026"
 order: 4
+group: smartly-done
 link: https://mycsfanalytics.com
 linkLabel: mycsfanalytics.com
 ---

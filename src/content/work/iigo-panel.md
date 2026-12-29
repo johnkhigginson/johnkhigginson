@@ -5,6 +5,7 @@ role: Open source contributor
 stack: [C#, Blazor, CSS]
 year: "2026"
 order: 5
+group: independent
 link: https://github.com/iigo-panel/iigo-panel
 linkLabel: github.com/iigo-panel/iigo-panel
 ---

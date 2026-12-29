@@ -5,6 +5,7 @@ role: Sole engineer
 stack: [Next.js, TypeScript, Prisma, Gemini]
 year: "2026"
 order: 7
+group: independent
 ---
 
 ## What it does

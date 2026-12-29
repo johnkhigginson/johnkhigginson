@@ -19,7 +19,7 @@
   --rust: #d8412e;
   --orange: #ec6f2d;
   --gold: #f39a35;
-  --yellow: #f6b858;
+  --paper: #fbf6ec;
   --teal: #2a5a8c;
 
   /* Rust as text, or as a fill under cream text. Plain --rust stays for stripes and shapes. */
@@ -178,14 +178,15 @@ body::after {
 }
 
 /* ---------- Buttons ----------
-   Yellow pill by default. .btn--ghost is the outlined version for dark backgrounds.
+   Gold pill by default. .btn--ghost is the outlined version for dark backgrounds,
+   .btn--line the outlined version for light ones.
    Pages scope their own variants (for example .night .btn on the home page). */
 .btn {
   display: inline-block;
   padding: 0.7rem 1.15rem;
-  border: 2px solid var(--yellow);
+  border: 2px solid var(--gold);
   border-radius: 999px;
-  background: var(--yellow);
+  background: var(--gold);
   color: var(--ink);
   font-weight: 600;
   text-decoration: none;
@@ -206,6 +207,16 @@ body::after {
   background: transparent;
   color: var(--bg);
   border-color: color-mix(in srgb, var(--bg) 55%, transparent);
+}
+.btn--line {
+  background: transparent;
+  color: var(--ink);
+  border-color: var(--ink);
+}
+.btn--line:hover {
+  background: var(--ink);
+  color: var(--bg);
+  border-color: var(--ink);
 }
 /* Two-tone ring: a cream gap inside an ink outline, so it shows on cream and on teal or night. */
 .btn:focus-visible {

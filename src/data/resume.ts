@@ -1,19 +1,20 @@
-// Single source for /resume and public/resume.pdf. Keep in step with the ATS resume doc.
+// Single source for /resume (shown as "Background") and public/resume.pdf.
+// It no longer mirrors the ATS resume document.
 // Numbers still being confirmed are left out here rather than shown as placeholders.
 
 export const resume = {
   name: "John K Higginson",
-  headline: "Full-stack engineer building production AI agent systems and multi-tenant SaaS",
+  headline: "Co-owner and engineering lead at Smartly Done",
   contact: [
-    { label: "Ammon, ID (Remote)" },
+    { label: "Ammon, Idaho" },
     { label: "johnkhigginson@gmail.com", href: "mailto:johnkhigginson@gmail.com" },
-    { label: "801-856-1567", href: "tel:+18018561567" },
+    { label: "smartlydone.com", href: "https://smartlydone.com" },
     { label: "johnkhigginson.com", href: "https://johnkhigginson.com" },
     { label: "github.com/johnkhigginson", href: "https://github.com/johnkhigginson" },
     { label: "linkedin.com/in/johnkhigginson", href: "https://linkedin.com/in/johnkhigginson" },
   ],
   summary:
-    "Engineer who scopes with the client, designs the system, and ships it. 7 years building production software and 5 years leading teams, across 100+ client engagements in healthcare, real estate, financial services, ecommerce, and government. In 2026, designed a self-hosted multi-agent system that runs about 29 Claude agents behind credential brokers and a human approval gate, and built most of a multi-tenant SaaS suite (forms, commerce, task tracking, sign-in) deployed as container images. Production depth in C# / .NET, TypeScript, Python, SQL Server, and Postgres.",
+    "I co-own Smartly Done and lead its engineering. I scope the work with the client, design the system, and ship it. I have 7 years of building production software, across 100+ client engagements in healthcare, real estate, financial services, ecommerce, and government. In 2026 I designed a self-hosted system that runs about 29 Claude agents behind credential brokers and a human approval gate, and built most of the Smartly Done product suite.",
   aiWork: [
     {
       lead: "Multi-agent operations platform.",
@@ -38,7 +39,7 @@ export const resume = {
   ],
   experience: [
     {
-      company: "Manwaring Web Solutions (Smartly Done)",
+      company: "Smartly Done and Manwaring Web Solutions",
       place: "Idaho Falls, ID",
       descriptor: "A digital agency that has served 1,300+ clients across 48 states and internationally.",
       roles: [
@@ -59,10 +60,10 @@ export const resume = {
           ],
         },
         {
-          title: "Lead Developer",
+          title: "Full stack developer",
           dates: "April 2020 to August 2022",
           bullets: [
-            "Led a team of 3 developers across concurrent client builds on ASP.NET Core, setting technical direction and reviewing implementation.",
+            "Built concurrent client projects on ASP.NET Core with a small team, and reviewed implementation.",
             "Built .NET worker services for MLS data synchronization and internal SEO and Google Business Profile tooling.",
           ],
         },
@@ -102,7 +103,7 @@ export const resume = {
   ],
   skills: [
     {
-      tier: "Production",
+      tier: "Languages and frameworks",
       items: "C# / .NET (through .NET 10), ASP.NET Core, Blazor, Razor, TypeScript, Node.js, React, Next.js, Python, SQL Server, PostgreSQL, MySQL, Entity Framework Core, Drizzle, Prisma",
     },
     {
@@ -117,8 +118,7 @@ export const resume = {
       tier: "Identity and security",
       items: "Keycloak OIDC, ASP.NET Core Identity, JWT, TOTP two-factor, rate limiting, CSRF and XSS mitigation",
     },
-    { tier: "Also production", items: "MongoDB, React Native and Expo, Stripe, GA4 and GTM APIs" },
-    { tier: "Additional exposure", items: "GraphQL, Vue, Java, Kotlin" },
+    { tier: "Also in use", items: "MongoDB, React Native and Expo, Stripe, GA4 and GTM APIs" },
   ],
   education: [
     { name: "Utah Valley University", detail: "B.S. Computer Science, 2022" },

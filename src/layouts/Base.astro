@@ -2,6 +2,7 @@
 import "../styles/global.css";
 import Stripes from "../components/Stripes.astro";
 import Frame from "../components/Frame.astro";
+import Logo from "../components/Logo.astro";
 import { site as siteData } from "../data/site";
 
 interface Props {
@@ -16,15 +17,15 @@ interface Props {
 const site = "John K Higginson";
 const {
   title,
-  description = "Full-stack engineer building production AI agent systems and multi-tenant SaaS.",
+  description = "John K Higginson co-owns Smartly Done and leads its engineering: client websites, custom software, and multi-tenant products.",
   framed = false,
   noindex = false,
 } = Astro.props;
-const pageTitle = title ? `${title} | ${site}` : site;
+const pageTitle = title ? `${title} | ${site}` : `${site}, co-owner of Smartly Done`;
 // build.format "file" makes Astro.url.pathname end in .html; the live URLs do not.
 const canonical = new URL(Astro.url.pathname.replace(/(^|\/)index\.html$/, "$1").replace(/\.html$/, "").replace(/(.)\/$/, "$1"), Astro.site);
-const ogImage = new URL("/og.png", Astro.site);
-const ogAlt = `${site}: full-stack engineer, with the site's rust, orange and gold stripes`;
+const ogImage = new URL("/og-smartly-done.png", Astro.site);
+const ogAlt = `${site}, co-owner and engineering lead at Smartly Done, with the Smartly Done logo and rust, orange and gold stripes`;
 const year = new Date().getFullYear();
 const path = Astro.url.pathname;
 import GtmHead from "../components/GtmHead.astro";
@@ -65,8 +66,8 @@ import GtmBody from "../components/GtmBody.astro";
       <div class="wrap header-inner">
       <a class="wordmark" href="/">John K Higginson</a>
       <nav aria-label="Primary">
+        <a href="/#smartly-done">Smartly Done</a>
         <a href="/#work" aria-current={path.startsWith("/work") ? "page" : undefined}>Work</a>
-        <a href="https://github.com/johnkhigginson">GitHub</a>
         <a class="contact" href="/contact" aria-current={path === "/contact" ? "page" : undefined}>Contact</a>
       </nav>
       </div>
@@ -77,19 +78,24 @@ import GtmBody from "../components/GtmBody.astro";
     {!framed && <Stripes variant="footer" />}
     <footer class="site-footer">
       <div class="wrap footer-talk">
-        <p class="label">Let's talk</p>
+        <p class="label">Let's build something</p>
         <a class="footer-big-mail" href={`mailto:${siteData.email}`}>{siteData.email}</a>
       </div>
       <div class="wrap footer-grid">
         <div class="footer-id">
           <a class="footer-name" href="/">John K Higginson</a>
-          <p>Engineer &middot; Ammon, Idaho</p>
+          <p>Co-owner, Smartly Done</p>
+          <p>Ammon, Idaho</p>
+          <a class="footer-logo" href={siteData.smartlyDone}><Logo name="smartlydone-white" width={180} /></a>
         </div>
         <nav class="footer-nav" aria-label="Footer">
+          <a href={siteData.smartlyDone}>Smartly Done</a>
+          <a href={siteData.mws}>Manwaring Web Solutions</a>
           <a href="/#work">Work</a>
           <a href="/contact">Contact</a>
-          <a href="https://github.com/johnkhigginson">GitHub</a>
-          <a href="https://linkedin.com/in/johnkhigginson">LinkedIn</a>
+          <a href="/resume">Background</a>
+          <a href={siteData.github}>GitHub</a>
+          <a href={siteData.linkedin}>LinkedIn</a>
         </nav>
         <p class="small">&copy; {year} John K Higginson</p>
       </div>
@@ -200,9 +206,9 @@ import GtmBody from "../components/GtmBody.astro";
     isolation: isolate;
     overflow: hidden;
     background: var(--teal);
-    /* Solid tints on teal. Contrast on #2a5a8c: cream 5.98, body text 5.32, tint 5.11. */
+    /* Solid tints on teal. Contrast on #2a5a8c: cream 5.98, body text 5.32, tint 4.65. */
     --footer-text: color-mix(in srgb, var(--bg) 92%, var(--teal));
-    --footer-tint: color-mix(in srgb, var(--yellow) 40%, var(--bg));
+    --footer-tint: color-mix(in srgb, var(--gold) 40%, var(--bg));
     color: var(--footer-text);
     padding-block: clamp(2.5rem, 6vw, 4rem) 2rem;
   }
@@ -212,7 +218,7 @@ import GtmBody from "../components/GtmBody.astro";
     position: absolute;
     inset: 0;
     z-index: -1;
-    background-image: radial-gradient(circle at center, rgba(246, 184, 88, 0.2) 0 30%, transparent 34%);
+    background-image: radial-gradient(circle at center, rgba(243, 154, 53, 0.2) 0 30%, transparent 34%);
     background-size: 11px 11px;
     -webkit-mask-image: linear-gradient(to top left, #000 0%, rgba(0, 0, 0, 0.45) 30%, transparent 60%);
     mask-image: linear-gradient(to top left, #000 0%, rgba(0, 0, 0, 0.45) 30%, transparent 60%);
@@ -257,7 +263,7 @@ import GtmBody from "../components/GtmBody.astro";
     letter-spacing: -0.03em;
     line-height: 1.1;
     overflow-wrap: anywhere;
-    border-bottom: 3px solid var(--yellow);
+    border-bottom: 3px solid var(--paper);
     padding-bottom: 0.1em;
   }
   .site-footer a.footer-big-mail:hover {
@@ -271,10 +277,21 @@ import GtmBody from "../components/GtmBody.astro";
     font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem);
     letter-spacing: -0.02em;
   }
+  .footer-logo {
+    display: inline-block;
+    margin-top: 1rem;
+    padding-block: 0.25rem;
+  }
   .footer-nav {
     display: grid;
-    gap: 0;
+    gap: 0 2.5rem;
+    align-content: start;
     font-weight: 500;
+  }
+  @media (min-width: 30rem) {
+    .footer-nav {
+      grid-template-columns: repeat(2, max-content);
+    }
   }
   /* 27px line plus 2 x 0.53rem is about 44px. The gap moved into the padding. */
   .footer-nav a {

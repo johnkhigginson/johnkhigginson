@@ -2,6 +2,9 @@
 import { getCollection } from "astro:content";
 import Base from "../layouts/Base.astro";
 import Stripes from "../components/Stripes.astro";
+import SmartlyDone from "../components/SmartlyDone.astro";
+import Logo from "../components/Logo.astro";
+import { site } from "../data/site";
 
 import { ai, projectNumber, projectColor } from "../lib/work";
 
@@ -21,58 +24,71 @@ const principles = [
     text: "Logs for everything, a backup before every write, and an undo for DNS. The model is the easy part.",
   },
 ];
-const focus = [
-  {
-    title: "Agent systems",
-    text: "Agents that do real work unattended, with credentials kept in brokers and risky actions waiting on a person.",
-  },
-  {
-    title: "Multi-tenant products",
-    text: "SaaS built end to end: identity, billing, APIs, and container deploys, often as the only engineer.",
-  },
-  {
-    title: "Client delivery",
-    text: "Scoping with the people who will use the software, then designing and shipping what they actually need.",
-  },
+const groups = [
+  { title: "Built at Smartly Done", items: work.filter((w) => w.data.group === "smartly-done") },
+  { title: "On my own and in the open", items: work.filter((w) => w.data.group === "independent") },
 ];
 ---
 
 <Base>
   <section class="hero">
     <div class="wrap">
-      <p class="eyebrow rise">Engineer &middot; Ammon, Idaho</p>
+      <p class="eyebrow rise">John K Higginson, co-owner and engineering lead</p>
+      <a class="hero-logo rise" href={site.smartlyDone}><Logo name="smartlydone-blue" width={220} eager /></a>
       <h1>
-        <span class="line rise" style="--delay: 60ms">I build production</span>
-        <span class="line rise" style="--delay: 140ms"><span class="ai">AI</span> agent systems</span>
-        <span class="line rise" style="--delay: 220ms">and the software</span>
-        <span class="line rise" style="--delay: 300ms">around them.</span>
+        <span class="line rise" style="--delay: 60ms">I build the</span>
+        <span class="line rise" style="--delay: 140ms">software behind</span>
+        <span class="line rise" style="--delay: 220ms">Smartly Done.</span>
       </h1>
     </div>
     <Stripes>
       <div class="wrap intro">
         <p class="lead reveal">
-          I'm a full-stack engineer with 7 years of shipping production software and 5 years of leading teams. Most of
-          that time I've been the one who scopes the work with the client, designs the system, and ships it, across more
-          than 100 engagements in healthcare, real estate, financial services, ecommerce, and government.
+          I co-own Smartly Done and lead its engineering. We design and build websites, online stores, and custom
+          software for clients. We also build and run products of our own.
         </p>
         <div class="intro-side reveal">
-          <p>I work in C# and .NET, TypeScript, Python, SQL Server, and Postgres.</p>
+          <p>
+            I've scoped, designed, and shipped work on more than 100 client engagements, in healthcare, real estate,
+            financial services, ecommerce, and government.
+          </p>
           <p class="ctas">
-            <a class="btn" href="#work">See my work</a>
-            <a class="btn btn--ghost" href="/contact">Get in touch</a>
+            <a class="btn" href="#smartly-done">See what we build</a>
+            <a class="btn btn--ghost" href="#work">See my work</a>
           </p>
         </div>
       </div>
     </Stripes>
   </section>
 
-  <section class="wrap focus" aria-label="What I do">
+  <SmartlyDone />
+
+  <section id="work" class="wrap work" aria-labelledby="work-heading">
+    <h2 id="work-heading" class="reveal">Selected work</h2>
+    <p class="work-intro reveal">The parts I designed, built, and shipped.</p>
     {
-      focus.map((f, i) => (
-        <div class="focus-item reveal" style={`--c: ${colors[i]}`}>
-          <h2>{f.title}</h2>
-          <p>{f.text}</p>
-        </div>
+      groups.map((group, g) => (
+        <>
+          <h3 class="group reveal">{group.title}</h3>
+          <ol class="work-list" start={g === 0 ? 1 : groups[0].items.length + 1}>
+            {group.items.map((item) => (
+              <li class="reveal" style={`--c: ${projectColor(item.data.order)}`}>
+                <a class="row" href={`/work/${item.id}`}>
+                  <span class="num">{projectNumber(item.data.order)}</span>
+                  <span class="main">
+                    <span class="title" style={`view-transition-name: work-${item.id}`} set:html={ai(item.data.title)} />
+                    <span class="summary" set:html={ai(item.data.summary)} />
+                  </span>
+                  <span class="side">
+                    <span class="role">{item.data.role}</span>
+                    <span class="stack">{item.data.stack.join(" · ")}</span>
+                  </span>
+                  <span class="arrow" aria-hidden="true">&rarr;</span>
+                </a>
+              </li>
+            ))}
+          </ol>
+        </>
       ))
     }
   </section>
@@ -82,11 +98,11 @@ const focus = [
     <div class="sky" aria-hidden="true"></div>
     <div class="trails" aria-hidden="true"></div>
     <div class="wrap night-inner">
-      <p class="night-code reveal">How I build with <span class="ai">AI</span></p>
+      <p class="night-code reveal">How we build with <span class="ai">AI</span></p>
       <h2 id="night-heading" class="reveal">Put <span class="ai">AI</span> to work on real systems, safely.</h2>
       <p class="night-text reveal">
-        Much of my recent work is agents that run day-to-day operations: deploying sites, checking databases, managing
-        DNS. The interesting part isn't the model. It's the system around it that keeps it useful and safe.
+        At Smartly Done, about 29 Claude agents help with product and client work: deploying sites, checking databases,
+        managing DNS. I designed and built the system that keeps them useful and safe.
       </p>
       <ul class="principles">
         {
@@ -103,28 +119,13 @@ const focus = [
     <div class="trail" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
   </section>
 
-  <section id="work" class="wrap work" aria-labelledby="work-heading">
-    <h2 id="work-heading" class="reveal">Selected work</h2>
-    <ol class="work-list">
-      {
-        work.map((item, i) => (
-          <li class="reveal" style={`--c: ${projectColor(item.data.order)}`}>
-            <a class="row" href={`/work/${item.id}`}>
-              <span class="num">{projectNumber(item.data.order)}</span>
-              <span class="main">
-                <span class="title" style={`view-transition-name: work-${item.id}`} set:html={ai(item.data.title)} />
-                <span class="summary" set:html={ai(item.data.summary)} />
-              </span>
-              <span class="side">
-                <span class="role">{item.data.role}</span>
-                <span class="stack">{item.data.stack.join(" · ")}</span>
-              </span>
-              <span class="arrow" aria-hidden="true">&rarr;</span>
-            </a>
-          </li>
-        ))
-      }
-    </ol>
+  <section class="wrap closing reveal" aria-labelledby="closing-heading">
+    <h2 id="closing-heading">Have something worth building?</h2>
+    <p>Bring it to Smartly Done, or write to me and we'll work out where it fits.</p>
+    <p class="ctas">
+      <a class="btn" href={site.smartlyDone}>Start with Smartly Done</a>
+      <a class="btn btn--line" href="/contact">Write to me</a>
+    </p>
   </section>
 </Base>
 
@@ -138,6 +139,16 @@ const focus = [
   }
   .line {
     display: block;
+  }
+  .hero-logo {
+    display: block;
+    width: fit-content;
+    margin-bottom: 1.25rem;
+  }
+  @media (max-width: 40rem) {
+    .hero-logo {
+      --logo-w: 180px;
+    }
   }
   .intro {
     display: grid;
@@ -166,25 +177,6 @@ const focus = [
     display: flex;
     flex-wrap: wrap;
     gap: 0.75rem;
-  }
-
-  /* What I do */
-  .focus {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
-    gap: 2rem;
-    padding-top: clamp(3.5rem, 8vw, 6rem);
-  }
-  .focus-item {
-    border-top: 4px solid var(--c);
-    padding-top: 1rem;
-  }
-  .focus-item h2 {
-    font-size: 1.35rem;
-    margin: 0 0 0.5rem;
-  }
-  .focus-item p {
-    margin: 0;
   }
 
   /* Night launch */
@@ -342,15 +334,15 @@ const focus = [
     margin: 0;
     font-size: 0.95rem;
     line-height: 1.55;
-    color: #d8d1c3;
+    color: #ebd3bb;
   }
   .night .btn {
     border-color: var(--bg);
     background: var(--bg);
   }
   .night .btn:hover {
-    background: var(--yellow);
-    border-color: var(--yellow);
+    background: var(--gold);
+    border-color: var(--gold);
   }
   .trail {
     position: absolute;
@@ -368,7 +360,7 @@ const focus = [
   .trail span:nth-child(1) { background: var(--rust); color: var(--rust); }
   .trail span:nth-child(2) { background: var(--orange); color: var(--orange); }
   .trail span:nth-child(3) { background: var(--gold); color: var(--gold); }
-  .trail span:nth-child(4) { background: var(--yellow); color: var(--yellow); }
+  .trail span:nth-child(4) { background: var(--paper); color: var(--paper); }
 
   @media (prefers-reduced-motion: no-preference) {
     @supports (animation-timeline: view()) {
@@ -423,9 +415,15 @@ const focus = [
   .work h2 {
     margin-top: clamp(3.5rem, 8vw, 6rem);
   }
+  .work-intro {
+    margin: 0;
+  }
+  .group {
+    margin: 2.5rem 0 0;
+  }
   .work-list {
     list-style: none;
-    margin: 1.5rem 0 0;
+    margin: 1rem 0 0;
     padding: 0;
     border-top: 1px solid var(--hairline);
   }
@@ -542,16 +540,30 @@ const focus = [
       color: var(--ink);
       font-weight: 500;
     }
-    .mcode {
-      width: fit-content;
-      padding: 0.15rem 0.5rem;
-      border-radius: 999px;
-      background: var(--ink);
-      color: var(--bg);
-      font-size: 0.72rem;
-      font-weight: 600;
-      letter-spacing: 0.1em;
-      box-shadow: inset 0 -2px 0 var(--c);
+  }
+
+  /* Phones: no arrow column, so the text gets the full width. */
+  @media (max-width: 40rem) {
+    .row {
+      grid-template-columns: 2.25rem 1fr;
+      gap: 0.25rem 0.75rem;
     }
+    .arrow {
+      display: none;
+    }
+  }
+
+  /* Closing call to action */
+  .closing {
+    padding-top: clamp(3.5rem, 8vw, 6rem);
+  }
+  .closing h2 {
+    margin-top: 0;
+  }
+  .closing p {
+    max-width: var(--measure);
+  }
+  .closing .ctas {
+    margin: 1.5rem 0 0;
   }
 </style>

@@ -5,6 +5,7 @@ role: Sole engineer
 stack: [Next.js, React, TypeScript, Prisma, SQL Server, Tailwind CSS, Gemini]
 year: "2026"
 order: 8
+group: independent
 link: https://mylemonkitchen.com
 linkLabel: mylemonkitchen.com
 draft: false

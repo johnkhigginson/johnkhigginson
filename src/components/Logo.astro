@@ -1,0 +1,39 @@
+---
+// A company logo with fixed width, height and alt text, so nothing shifts on load.
+// Never filter, recolor, border or shadow a logo. mws-blue goes on cream or paper only.
+// A parent can set --logo-w to resize it at a breakpoint.
+interface Props {
+  name: "smartlydone-blue" | "smartlydone-white" | "mws-blue";
+  /** Display width in CSS pixels. */
+  width: number;
+  eager?: boolean;
+}
+const { name, width, eager = false } = Astro.props;
+const mws = name === "mws-blue";
+// Real file sizes. Past the maximum display width a logo blurs on 2x screens.
+const file = mws ? { w: 442, h: 120, max: 220 } : { w: 500, h: 128, max: 250 };
+const shown = Math.min(width, file.max);
+---
+
+<img
+  class:list={["logo", { "logo--smartly-done": !mws }]}
+  src={`/logos/${name}.png`}
+  alt={mws ? "Manwaring Web Solutions" : "Smartly Done"}
+  width={shown}
+  height={Math.round((shown * file.h) / file.w)}
+  loading={eager ? "eager" : "lazy"}
+  style={`--w: ${shown}px`}
+/>
+
+<style>
+  .logo {
+    display: block;
+    width: var(--logo-w, var(--w));
+    max-width: 100%;
+    height: auto;
+  }
+  /* The PNG has 18px of empty space on its left, out of 500. Pull it back to line up with text. */
+  .logo--smartly-done {
+    margin-left: calc(var(--logo-w, var(--w)) * -0.036);
+  }
+</style>
