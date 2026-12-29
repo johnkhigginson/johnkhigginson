@@ -223,9 +223,9 @@ const color = projectColor(order);
     border: 1.5px solid var(--ink);
     background: color-mix(in srgb, var(--bg) 60%, #fff);
   }
-  /* Project color bar over the four stripe colors. */
+  /* Project color bar over the three stripe colors. */
   .cta-bars {
-    height: 1.1rem;
+    height: calc(1.1rem - 2px);
     background:
       linear-gradient(var(--c), var(--c)) top / 100% 6px no-repeat,
       linear-gradient(
@@ -234,8 +234,7 @@ const color = projectColor(order);
         var(--rust) 6px 8px,
         var(--orange) 8px 10px,
         var(--gold) 10px 12px,
-        var(--peach) 12px 14px,
-        transparent 14px
+        transparent 12px
       );
   }
   .cta-body {

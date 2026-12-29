@@ -1,10 +1,10 @@
 ---
 // 1970s supergraphic frame for inner pages. The stripe bundle runs in along the top, turns the
 // corner down the left edge, and turns again along the bottom, where the outer teal band meets the
-// teal footer. Five stroked SVG paths (one per band) share one route and concentric corner radii.
+// teal footer. Four stroked SVG paths (one per band) share one route and concentric corner radii.
 //
 // Motion (off under reduced motion, where the whole path is simply drawn):
-//  - on load the script writes each path from the CSS tokens and the frame size, then draws all five
+//  - on load the script writes each path from the CSS tokens and the frame size, then draws all four
 //    with one stroke-dashoffset animation: one duration, one easing, no hand-offs, so the stroke
 //    keeps a single front through the turn (same x on the top, same angle around the corner, same y
 //    down the rail). Only the top run, the corner and the first part of the rail (about 75vh) use
@@ -24,7 +24,6 @@
       <path class="rib r2"></path>
       <path class="rib r3"></path>
       <path class="rib r4"></path>
-      <path class="rib r5"></path>
     </svg>
     <span class="fill" aria-hidden="true"></span>
     <span class="cover" aria-hidden="true"></span>
@@ -40,15 +39,13 @@
     --k: 0.5;
     --g: calc(var(--k) * 5px);
     --t1: calc(var(--k) * 22px); /* teal, outermost */
-    --t2: calc(var(--k) * 12px); /* paper */
-    --t3: calc(var(--k) * 12px); /* gold */
-    --t4: calc(var(--k) * 12px); /* orange */
-    --t5: calc(var(--k) * 8px); /* rust, innermost */
+    --t2: calc(var(--k) * 12px); /* gold */
+    --t3: calc(var(--k) * 12px); /* orange */
+    --t4: calc(var(--k) * 8px); /* rust, innermost */
     --o2: calc(var(--t1) + var(--g));
     --o3: calc(var(--o2) + var(--t2) + var(--g));
     --o4: calc(var(--o3) + var(--t3) + var(--g));
-    --o5: calc(var(--o4) + var(--t4) + var(--g));
-    --rail: calc(var(--o5) + var(--t5));
+    --rail: calc(var(--o4) + var(--t4));
     --r: calc(var(--k) * 150px);
 
     position: relative;
@@ -92,10 +89,9 @@
     stroke-dashoffset: 0;
   }
   .r1 { stroke: var(--teal); stroke-width: var(--t1); }
-  .r2 { stroke: var(--peach); stroke-width: var(--t2); }
-  .r3 { stroke: var(--gold); stroke-width: var(--t3); }
-  .r4 { stroke: var(--orange); stroke-width: var(--t4); }
-  .r5 { stroke: var(--rust); stroke-width: var(--t5); }
+  .r2 { stroke: var(--gold); stroke-width: var(--t2); }
+  .r3 { stroke: var(--orange); stroke-width: var(--t3); }
+  .r4 { stroke: var(--rust); stroke-width: var(--t4); }
 
   /* Fills the corner outside the bottom curve, so the teal band meets the teal footer
      without a cream notch. Only the area outside the outer curve is painted. */
@@ -188,8 +184,8 @@
   // Ribbon: write path data from the CSS tokens, then run one dashoffset entrance.
   if (bands && svg) {
     const paths = Array.from(svg.querySelectorAll<SVGPathElement>(".rib"));
-    const INSET = ["0px", "var(--o2)", "var(--o3)", "var(--o4)", "var(--o5)"];
-    const THICK = ["var(--t1)", "var(--t2)", "var(--t3)", "var(--t4)", "var(--t5)"];
+    const INSET = ["0px", "var(--o2)", "var(--o3)", "var(--o4)"];
+    const THICK = ["var(--t1)", "var(--t2)", "var(--t3)", "var(--t4)"];
 
     // Hidden probe that turns a token expression into pixels.
     const probe = document.createElement("span");

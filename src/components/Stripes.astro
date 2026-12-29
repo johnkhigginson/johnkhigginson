@@ -1,8 +1,8 @@
 ---
-// The straight-stripe motif from the live site: rust, orange, gold, peach, then a teal base.
+// The straight-stripe motif from the live site: rust, orange, gold, then a teal base.
 // hero:   bands sweep in on load, then shear apart slightly as the page scrolls. Content in the
 //         default slot sits inside the teal base.
-// rule:   four thin bands used as a section divider.
+// rule:   three thin bands used as a section divider.
 // footer: the stack that runs into the teal footer.
 // All motion is CSS only and switches off under prefers-reduced-motion.
 interface Props {
@@ -13,7 +13,6 @@ const hasBase = variant !== "rule";
 ---
 
 <div class:list={["stripes", `stripes--${variant}`]}>
-  <span class="band" aria-hidden="true"></span>
   <span class="band" aria-hidden="true"></span>
   <span class="band" aria-hidden="true"></span>
   <span class="band" aria-hidden="true"></span>
@@ -36,7 +35,6 @@ const hasBase = variant !== "rule";
   .band:nth-child(1) { background: var(--rust); --i: 0; --drift: 6%; }
   .band:nth-child(2) { background: var(--orange); --i: 1; --drift: 4%; }
   .band:nth-child(3) { background: var(--gold); --i: 2; --drift: 2%; }
-  .band:nth-child(4) { background: var(--peach); --i: 3; --drift: 0%; }
   .base {
     background: var(--teal);
   }
@@ -47,8 +45,7 @@ const hasBase = variant !== "rule";
   }
   .stripes--hero .band:nth-child(1) { height: clamp(14px, 2.4vw, 34px); }
   .stripes--hero .band:nth-child(2),
-  .stripes--hero .band:nth-child(3),
-  .stripes--hero .band:nth-child(4) { height: clamp(20px, 3.5vw, 50px); }
+  .stripes--hero .band:nth-child(3) { height: clamp(20px, 3.5vw, 50px); }
   .stripes--hero .base {
     position: relative;
     isolation: isolate;

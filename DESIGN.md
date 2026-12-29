@@ -29,7 +29,7 @@ Defined in `:root` in `src/styles/global.css`.
 | `--orange` | `#ec6f2d` | Stripe 2, link underline, focus accents |
 | `--gold` | `#f39a35` | Stripe 3, primary button |
 | `--paper` | `#fbf6ec` | Product section background, footer mail underline |
-| `--peach` | `#f4b48a` | Stripe 4. Bars only, too faint for thin lines on cream |
+| `--peach` | `#f4b48a` | Accent only, not in the stripe sets. Bars only, too faint for thin lines on cream |
 | `--teal` | `#2a5a8c` | Base band, footer, focus ring on cream |
 
 Project colors cycle rust, orange, gold, peach, teal by case study order (`src/lib/work.ts`, exposed as `--c`). Thin lines and arrows use `--l`, which is `--c` with gold in place of peach. The home product tiles cycle the same five.
@@ -90,13 +90,13 @@ One family: TASA Orbiter, variable, weights 400 to 800, self-hosted at `/fonts/t
 
 ## Stripe motif
 
-Rust, orange, gold, peach, in that order, then a teal base. Always straight and flat. No gradients between stripes.
+Rust, orange, gold, in that order, then a teal base. Always straight and flat. No gradients between stripes.
 
-- `Stripes variant="hero"`: four bands over a teal base with a halftone dot field. Bands sweep in on load and shear apart as the hero scrolls away.
-- `Stripes variant="rule"`: four thin bands (5px, then 7px) as a divider. No base.
+- `Stripes variant="hero"`: three bands over a teal base with a halftone dot field. Bands sweep in on load and shear apart as the hero scrolls away.
+- `Stripes variant="rule"`: three thin bands (5px, then 7px) as a divider. No base.
 - `Stripes variant="footer"`: bands (6px, then 9px) on a 28px teal base, running into the footer. Used on pages that are not framed.
-- `Frame` (`framed` prop on `Base`): wraps inner pages. Nested rounded bands (teal, peach, gold, orange, rust) run along the top, down the left edge and along the bottom, meeting the teal footer. Scale `--k` is 0.5, 0.75 (40rem), 1 (64rem). The side rail fills as the page scrolls.
-- Small accents (case study CTA, form success bar) reuse the four stripe colors as thin bars. Keep the order.
+- `Frame` (`framed` prop on `Base`): wraps inner pages. Nested rounded bands (teal, gold, orange, rust) run along the top, down the left edge and along the bottom, meeting the teal footer. Scale `--k` is 0.5, 0.75 (40rem), 1 (64rem). The side rail fills as the page scrolls.
+- Small accents (case study CTA, form success bar) reuse the three stripe colors as thin bars. Keep the order.
 - `.halftone` sets a dot field. Pass `--dot` and `--pitch`, and add a mask.
 
 ## Components
@@ -104,7 +104,7 @@ Rust, orange, gold, peach, in that order, then a teal base. Always straight and 
 - Button (`.btn`, `src/styles/global.css`): gold pill, 2px border, ink text, weight 600. `.btn--ghost` is outlined for dark backgrounds. `.btn--arrow` adds an arrow that nudges on hover. Focus ring is two-tone (cream gap, ink outline) so it shows on cream and on teal. Pressed state scales to 0.97. `.btn--line` is outlined for light backgrounds. The contact "Send message" and 404 buttons use the gold `.btn`. Page variants stay scoped in the page (`.night .btn`).
 - Work row (home page `.row`): ink number with a project-colored underline, title, summary, side meta from 60rem. A project-colored bar grows in behind the row on hover and focus, and an arrow slides in.
 - Readouts (`.night .readouts`): three stat tiles with a 3px project-colored top border. The final value sits in a visually hidden span. A visible `aria-hidden` span counts up once.
-- Case study contact prompt (`.cta` in `work/[slug].astro`): bordered panel with a project color bar over four stripe bars, the heading "Working on something like this?", "Let's talk." and a `.btn btn--arrow` to `/contact`. Sits above "Next project".
+- Case study contact prompt (`.cta` in `work/[slug].astro`): bordered panel with a project color bar over three stripe bars, the heading "Working on something like this?", "Let's talk." and a `.btn btn--arrow` to `/contact`. Sits above "Next project".
 - Footer (`Base.astro`): teal, halftone dots toward the lower right. A large mailto line (clamped up to 3rem, wraps with `overflow-wrap: anywhere`) from `site.email`, with a smaller one for `site.personalEmail` under it. The five nav links sit in one wrapping row. Text uses solid tints, never opacity. Focus ring is cream.
 - Contact form (`contact.astro`): each field sits in a `.field` with a hidden `.field-error`. Errors set `aria-invalid` and `aria-describedby`, clear on input, and move focus to the first invalid field. Status text is a polite live region. Success shows a stripe accent bar.
 
