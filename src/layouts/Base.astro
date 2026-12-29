@@ -25,7 +25,7 @@ const pageTitle = title ? `${title} | ${site}` : `${site}, co-owner of Smartly D
 // build.format "file" makes Astro.url.pathname end in .html; the live URLs do not.
 const canonical = new URL(Astro.url.pathname.replace(/(^|\/)index\.html$/, "$1").replace(/\.html$/, "").replace(/(.)\/$/, "$1"), Astro.site);
 const ogImage = new URL("/og-smartly-done.png", Astro.site);
-const ogAlt = `${site}, co-owner and engineering lead at Smartly Done, with the Smartly Done logo and rust, orange, gold and peach stripes`;
+const ogAlt = `${site}, co-owner and engineering lead at Smartly Done, with the Smartly Done logo and rust, orange and gold stripes`;
 const year = new Date().getFullYear();
 const path = Astro.url.pathname.replace(/\.html$/, "");
 import GtmHead from "../components/GtmHead.astro";

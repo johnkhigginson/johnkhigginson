@@ -1,7 +1,7 @@
 ---
 import { getCollection, render } from "astro:content";
 import Base from "../../layouts/Base.astro";
-import { ai, projectNumber, projectColor, projectLine } from "../../lib/work";
+import { ai, projectNumber, projectColor } from "../../lib/work";
 import AgentFlow from "../../components/AgentFlow.astro";
 import StepFlow from "../../components/StepFlow.astro";
 import Logo from "../../components/Logo.astro";
@@ -22,7 +22,7 @@ const color = projectColor(order);
 ---
 
 <Base title={seoTitle ?? title} description={summary} framed>
-  <article class="wrap project" style={`--c: ${color}; --l: ${projectLine(order)}`}>
+  <article class="wrap project" style={`--c: ${color}`}>
     <header class="project-head">
       <span class="big-num" aria-hidden="true">{projectNumber(order)}</span>
       <p class="code rise"><a href="/#work">Selected work</a> <span>{projectNumber(order)} / {String(total).padStart(2, "0")}</span></p>
@@ -68,7 +68,7 @@ const color = projectColor(order);
       </div>
     </aside>
 
-    <a class="next" href={`/work/${next.id}`} style={`--n: ${projectColor(next.data.order)}; --nl: ${projectLine(next.data.order)}`}>
+    <a class="next" href={`/work/${next.id}`} style={`--n: ${projectColor(next.data.order)}`}>
       <span class="next-label">Next project &middot; {projectNumber(next.data.order)}</span>
       <span class="next-title" set:html={ai(next.data.title)} />
       <span class="arrow" aria-hidden="true">&rarr;</span>
@@ -185,14 +185,14 @@ const color = projectColor(order);
     overflow-wrap: anywhere;
   }
   .spec a {
-    text-decoration-color: var(--l);
+    text-decoration-color: var(--c);
   }
 
   .content :global(h2) {
     font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem);
     margin-top: 1.6em;
     padding-top: 0.6rem;
-    border-top: 3px solid var(--l);
+    border-top: 3px solid var(--c);
     width: fit-content;
   }
   .content :global(h2:first-child) {
@@ -211,10 +211,10 @@ const color = projectColor(order);
     }
   }
   .content :global(li::marker) {
-    color: var(--l);
+    color: var(--c);
   }
   .content :global(a) {
-    text-decoration-color: var(--l);
+    text-decoration-color: var(--c);
   }
 
   /* Contact prompt */
@@ -296,7 +296,7 @@ const color = projectColor(order);
     grid-column: 2;
     grid-row: 1 / span 2;
     align-self: center;
-    color: var(--nl);
+    color: var(--n);
     font-size: 1.75rem;
   }
   @media (hover: hover) and (pointer: fine) {

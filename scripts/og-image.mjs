@@ -20,7 +20,7 @@ html, body { width: 1200px; height: 630px; overflow: hidden; }
 body { background: #f2eadb; color: #1e2a38; font-family: "TASA Orbiter", sans-serif; position: relative; }
 .stripes { position: absolute; left: 0; right: 0; top: 0; display: flex; flex-direction: column; gap: 8px; }
 .stripes span { display: block; }
-.copy { position: absolute; left: 80px; right: 80px; top: 208px; }
+.copy { position: absolute; left: 80px; right: 80px; top: 164px; }
 img { display: block; width: 300px; height: auto; margin: 0 0 28px -11px; }
 h1 { font-weight: 600; font-size: 112px; line-height: 1.05; letter-spacing: -0.02em; }
 p { margin-top: 24px; font-weight: 400; font-size: 34px; line-height: 1.3; white-space: nowrap; }
@@ -30,7 +30,6 @@ p { margin-top: 24px; font-weight: 400; font-size: 34px; line-height: 1.3; white
   <span style="height:28px;background:#d8412e"></span>
   <span style="height:36px;background:#ec6f2d"></span>
   <span style="height:36px;background:#f39a35"></span>
-  <span style="height:36px;background:#f4b48a"></span>
 </div>
 <div class="copy">
   <img src="${logo}" alt="">

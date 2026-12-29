@@ -6,7 +6,7 @@ import SmartlyDone from "../components/SmartlyDone.astro";
 import Logo from "../components/Logo.astro";
 import { site } from "../data/site";
 
-import { ai, projectNumber, projectColor, projectLine } from "../lib/work";
+import { ai, projectNumber, projectColor } from "../lib/work";
 
 const work = (await getCollection("work", ({ data }) => !data.draft)).sort((a, b) => a.data.order - b.data.order);
 const colors = ["var(--rust)", "var(--orange)", "var(--gold)", "var(--teal)"];
@@ -66,7 +66,7 @@ const principles = [
     <p class="work-intro reveal">The parts I designed, built, and shipped.</p>
     <ol class="work-list">
       {work.map((item) => (
-        <li class="reveal" style={`--c: ${projectColor(item.data.order)}; --l: ${projectLine(item.data.order)}`}>
+        <li class="reveal" style={`--c: ${projectColor(item.data.order)}`}>
           <a class="row" href={`/work/${item.id}`}>
             <span class="num">{projectNumber(item.data.order)}</span>
             <span class="main">
@@ -475,11 +475,11 @@ const principles = [
     display: inline-block;
     /* About 44px tall hit area. */
     padding-block: 0.6rem;
-    text-decoration-color: var(--l);
+    text-decoration-color: var(--c);
   }
   .num {
     color: var(--ink);
-    text-decoration: underline 3px var(--l);
+    text-decoration: underline 3px var(--c);
     text-underline-offset: 0.25em;
     text-decoration-skip-ink: none;
     font-weight: 600;
@@ -507,7 +507,7 @@ const principles = [
   }
   .arrow {
     align-self: center;
-    color: var(--l);
+    color: var(--c);
     font-size: 1.5rem;
     translate: -0.5rem 0;
     opacity: 0;

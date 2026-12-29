@@ -27,4 +27,4 @@ Pushes to `main` deploy through Workers Builds. To deploy by hand, run `npm run 
 
 ## Design
 
-Palette, type and stripe motif match the earlier Umbraco site: cream `#f2eadb`, ink `#1e2a38`, rust, orange, gold, peach and teal stripes, and TASA Orbiter (SIL OFL 1.1, license in `public/fonts/`) for all text. The word "AI" gets a little letter-spacing so TASA's capital I doesn't read as a lowercase l.
+Palette, type and stripe motif match the earlier Umbraco site: cream `#f2eadb`, ink `#1e2a38`, rust, orange, gold and teal stripes, and TASA Orbiter (SIL OFL 1.1, license in `public/fonts/`) for all text. The word "AI" gets a little letter-spacing so TASA's capital I doesn't read as a lowercase l.

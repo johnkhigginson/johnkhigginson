@@ -29,10 +29,9 @@ Defined in `:root` in `src/styles/global.css`.
 | `--orange` | `#ec6f2d` | Stripe 2, link underline, focus accents |
 | `--gold` | `#f39a35` | Stripe 3, primary button |
 | `--paper` | `#fbf6ec` | Product section background, footer mail underline |
-| `--peach` | `#f4b48a` | Accent only, not in the stripe sets. Bars only, too faint for thin lines on cream |
 | `--teal` | `#2a5a8c` | Base band, footer, focus ring on cream |
 
-Project colors cycle rust, orange, gold, peach, teal by case study order (`src/lib/work.ts`, exposed as `--c`). Thin lines and arrows use `--l`, which is `--c` with gold in place of peach. The home product tiles cycle the same five.
+Project colors cycle rust, orange, gold, teal by case study order (`src/lib/work.ts`, exposed as `--c`). Bars, thin lines and arrows all use it. The next project block uses `--n` for the next study's color. The home product tiles cycle the same four.
 
 The night section on the home page uses its own darks: `#0f1620`, `#141e2c`, `#1d3350`, `#24466b`, with text `#c9c2b4`, `#d8d1c3`, `#b9b2a5`, `#9aa3ad`.
 
@@ -51,7 +50,6 @@ Normal text needs 4.5:1. Large text (24px, or 18.66px bold) and UI parts need 3:
 | footer text `#e2ded5` on teal | 5.32 | Pass |
 | footer tint `#f2ca99` on teal | 4.65 | Pass |
 | gold on teal | 3.23 | Fails normal text, do not use for small text |
-| peach on bg | 1.50 | Bars only |
 | orange `#ec6f2d` on bg | 2.55 | Underlines and large shapes only |
 | rust `#d8412e` on bg | 3.73 | Large text and shapes only |
 | `--rust-text` `#b23a0e` on bg | 5.01 | Pass |
@@ -65,7 +63,7 @@ Normal text needs 4.5:1. Large text (24px, or 18.66px bold) and UI parts need 3:
 | form error `#b3321f` on form panel | 5.55 | Pass |
 | form success `#256a44` on form panel | 5.84 | Pass |
 
-Rules that came out of this pass: never set text in `--rust` or `--orange`. Use `--rust-text` for rust text and `--rust-fill` under cream text. `--rust-text` is 4.41 on `--surface`, so use it on `--bg` or lighter panels only. Step and row numbers (home work row `.num`, `AgentFlow` `.step`, `StepFlow` `.num`) are `--ink` text with a 3px underline in the project color (`text-decoration: underline 3px var(--c)`, or `var(--l)` on the home work rows). The color is decoration only, so the text keeps the ink contrast (12.17 on cream). Never set these numbers in `--c`. No known contrast gaps remain.
+Rules that came out of this pass: never set text in `--rust` or `--orange`. Use `--rust-text` for rust text and `--rust-fill` under cream text. `--rust-text` is 4.41 on `--surface`, so use it on `--bg` or lighter panels only. Step and row numbers (home work row `.num`, `AgentFlow` `.step`, `StepFlow` `.num`) are `--ink` text with a 3px underline in the project color (`text-decoration: underline 3px var(--c)`). The color is decoration only, so the text keeps the ink contrast (12.17 on cream). Never set these numbers in `--c`. No known contrast gaps remain.
 
 ## Typography
 
