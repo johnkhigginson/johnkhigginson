@@ -1,6 +1,7 @@
 ---
 title: A multi-agent operations platform that never hands agents a credential
-summary: About 29 Claude agents run day-to-day product and client work, and every risky action goes through a broker that holds the secrets and waits for my approval.
+seoTitle: Agent operations platform
+summary: A team of AI agents handles day-to-day product and client work, and every risky action goes through a broker that holds the secrets and waits for my approval.
 role: Designer and sole engineer
 year: "2026"
 order: 2
@@ -13,9 +14,9 @@ I wanted agents doing real operational work at Smartly Done: deploying sites, ch
 
 ## What I built
 
-A self-hosted system on our own office server that runs about 29 Claude agents. There are product agents, client agents, and a coordinator that briefs the others and reports to me. Each agent has its own charter, its own workspace, and a status file it keeps current.
+A self-hosted system that runs a team of AI agents. There are product agents, client agents, and a coordinator that briefs the others and reports to me. Each agent has its own charter, its own workspace, and a status file it keeps current.
 
-One web console runs every agent. I get a chat per agent, and approve or deny cards whenever an agent asks to do something gated.
+One web console runs every agent. I get a chat with each agent, and a card to approve or deny whenever one asks to do something gated.
 
 ## How the safety works
 

@@ -4,7 +4,7 @@ import Logo from "./Logo.astro";
 import { smartlyDone } from "../data/smartly-done";
 import { ai } from "../lib/work";
 
-const colors = ["var(--rust)", "var(--orange)", "var(--gold)", "var(--teal)"];
+const colors = ["var(--rust)", "var(--orange)", "var(--gold)", "var(--peach)", "var(--teal)"];
 const { links, services, products } = smartlyDone;
 ---
 
@@ -32,7 +32,7 @@ const { links, services, products } = smartlyDone;
           {services.map((s) => <li>{s}</li>)}
         </ul>
       </div>
-      <div>
+      <div class="own">
         <div class="reveal">
           <h3>Our own products</h3>
           <p>Multi-tenant products with paying customers.</p>
@@ -98,7 +98,8 @@ const { links, services, products } = smartlyDone;
       align-items: start;
     }
   }
-  .clients {
+  .clients,
+  .own {
     border-top: 4px solid var(--rust);
     padding-top: 1rem;
   }
@@ -118,9 +119,17 @@ const { links, services, products } = smartlyDone;
   }
   .tiles {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
     gap: 1rem;
     margin-top: 1.25rem;
+  }
+  @media (min-width: 34rem) {
+    .tiles {
+      grid-template-columns: 1fr 1fr;
+    }
+    /* The fifth tile takes the whole row, so there is no hole. */
+    .tiles li:last-child {
+      grid-column: 1 / -1;
+    }
   }
   .tiles li {
     border-top: 4px solid var(--c);

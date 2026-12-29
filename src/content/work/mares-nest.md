@@ -1,6 +1,6 @@
 ---
 title: Mares Nest
-summary: A breeding management SaaS for horse owners that I built alone, from an empty project to production in under two months.
+summary: A breeding management SaaS for horse owners. I built it solo and had it in production in under two months.
 role: Sole engineer
 year: "2026"
 order: 7

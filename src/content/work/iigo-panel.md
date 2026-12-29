@@ -6,6 +6,7 @@ year: "2026"
 order: 5
 link: https://github.com/iigo-panel/iigo-panel
 linkLabel: github.com/iigo-panel/iigo-panel
+linkKind: Source
 ---
 
 ## The project

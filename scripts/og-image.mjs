@@ -1,4 +1,4 @@
-// Renders public/og-smartly-done.png (1200x630) with headless Chrome, the same browser resume-pdf.mjs uses.
+// Renders public/og-smartly-done.png (1200x630) with headless Chrome.
 // Usage: node scripts/og-image.mjs. Override the binary with CHROME=...
 // The font is loaded from public/fonts (SIL OFL, license file sits beside it).
 import { execFileSync } from "node:child_process";

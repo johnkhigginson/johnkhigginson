@@ -48,12 +48,13 @@
 
 html {
   -webkit-text-size-adjust: 100%;
-  /* Sticky header is about 5rem tall on one line, about 8rem when it wraps. */
+  /* Sticky header is about 5rem tall. */
   scroll-padding-top: 6rem;
 }
+/* The header is not sticky on phones. */
 @media (max-width: 40rem) {
   html {
-    scroll-padding-top: 8.5rem;
+    scroll-padding-top: 1rem;
   }
 }
 

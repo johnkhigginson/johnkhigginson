@@ -4,7 +4,7 @@ Notes for anyone changing the look of johnkhigginson.com. Everything here comes 
 
 ## Purpose and voice
 
-The site shows work by a full-stack engineer who builds production AI agent systems and multi-tenant SaaS. It reads like a printed spec sheet: cream paper, flat stripes, engineering-drawing details.
+The site shows the work of John K Higginson, co-owner and engineering lead at Smartly Done. Smartly Done and Manwaring Web Solutions are one company with two names by product and region. It reads like a printed spec sheet: cream paper, flat stripes, engineering-drawing details.
 
 - Plain language. Short sentences. Active voice.
 - No em dashes anywhere (copy, code comments, commits).
@@ -25,13 +25,14 @@ Defined in `:root` in `src/styles/global.css`.
 | `--surface` | `#e6dcc9` | Raised paper |
 | `--rust` | `#d8412e` | Stripe 1, decorative bars and underlines only. Never text, never a fill under small text |
 | `--rust-text` | `#b23a0e` | Rust as text on cream: link hover, nav hover and current, the Contact nav link |
-| `--rust-fill` | `#b8341f` | Rust as a fill under cream text: night pill, contact send hover, 404 button hover |
+| `--rust-fill` | `#b8341f` | Rust as a fill under cream text: reserved for cream text on a rust fill |
 | `--orange` | `#ec6f2d` | Stripe 2, link underline, focus accents |
-| `--gold` | `#f39a35` | Stripe 3 |
-| `--yellow` | `#f6b858` | Stripe 4, primary button |
+| `--gold` | `#f39a35` | Stripe 3, primary button |
+| `--paper` | `#fbf6ec` | Product section background, footer mail underline |
+| `--peach` | `#f4b48a` | Stripe 4. Bars only, too faint for thin lines on cream |
 | `--teal` | `#2a5a8c` | Base band, footer, focus ring on cream |
 
-Project colors cycle rust, orange, gold, teal by case study order (`src/lib/work.ts`, exposed as `--c`).
+Project colors cycle rust, orange, gold, peach, teal by case study order (`src/lib/work.ts`, exposed as `--c`). Thin lines and arrows use `--l`, which is `--c` with gold in place of peach. The home product tiles cycle the same five.
 
 The night section on the home page uses its own darks: `#0f1620`, `#141e2c`, `#1d3350`, `#24466b`, with text `#c9c2b4`, `#d8d1c3`, `#b9b2a5`, `#9aa3ad`.
 
@@ -46,10 +47,11 @@ Normal text needs 4.5:1. Large text (24px, or 18.66px bold) and UI parts need 3:
 | meta on bg | 4.96 | Pass |
 | teal on bg | 5.98 | Pass |
 | cream on teal | 5.98 | Pass |
-| ink on yellow (button) | 8.25 | Pass |
+| ink on gold (button) | 6.57 | Pass |
 | footer text `#e2ded5` on teal | 5.32 | Pass |
-| footer tint `#f4d6a7` on teal | 5.11 | Pass |
-| yellow on teal | 4.05 | Fails normal text, do not use for small text |
+| footer tint `#f2ca99` on teal | 4.65 | Pass |
+| gold on teal | 3.23 | Fails normal text, do not use for small text |
+| peach on bg | 1.50 | Bars only |
 | orange `#ec6f2d` on bg | 2.55 | Underlines and large shapes only |
 | rust `#d8412e` on bg | 3.73 | Large text and shapes only |
 | `--rust-text` `#b23a0e` on bg | 5.01 | Pass |
@@ -63,7 +65,7 @@ Normal text needs 4.5:1. Large text (24px, or 18.66px bold) and UI parts need 3:
 | form error `#b3321f` on form panel | 5.55 | Pass |
 | form success `#256a44` on form panel | 5.84 | Pass |
 
-Rules that came out of this pass: never set text in `--rust` or `--orange`. Use `--rust-text` for rust text and `--rust-fill` under cream text. `--rust-text` is 4.41 on `--surface`, so use it on `--bg` or lighter panels only. Step and row numbers (home work row `.num`, `AgentFlow` `.step`, `StepFlow` `.num`) are `--ink` text with a 3px underline in the project color (`text-decoration: underline 3px var(--c)`). The color is decoration only, so the text keeps the ink contrast (12.17 on cream). Never set these numbers in `--c`. No known contrast gaps remain.
+Rules that came out of this pass: never set text in `--rust` or `--orange`. Use `--rust-text` for rust text and `--rust-fill` under cream text. `--rust-text` is 4.41 on `--surface`, so use it on `--bg` or lighter panels only. Step and row numbers (home work row `.num`, `AgentFlow` `.step`, `StepFlow` `.num`) are `--ink` text with a 3px underline in the project color (`text-decoration: underline 3px var(--c)`, or `var(--l)` on the home work rows). The color is decoration only, so the text keeps the ink contrast (12.17 on cream). Never set these numbers in `--c`. No known contrast gaps remain.
 
 ## Typography
 
@@ -88,22 +90,22 @@ One family: TASA Orbiter, variable, weights 400 to 800, self-hosted at `/fonts/t
 
 ## Stripe motif
 
-Rust, orange, gold, yellow, in that order, then a teal base. Always straight and flat. No gradients between stripes.
+Rust, orange, gold, peach, in that order, then a teal base. Always straight and flat. No gradients between stripes.
 
 - `Stripes variant="hero"`: four bands over a teal base with a halftone dot field. Bands sweep in on load and shear apart as the hero scrolls away.
 - `Stripes variant="rule"`: four thin bands (5px, then 7px) as a divider. No base.
 - `Stripes variant="footer"`: bands (6px, then 9px) on a 28px teal base, running into the footer. Used on pages that are not framed.
-- `Frame` (`framed` prop on `Base`): wraps inner pages. Nested rounded bands (teal, yellow, gold, orange, rust) run along the top, down the left edge and along the bottom, meeting the teal footer. Scale `--k` is 0.5, 0.75 (40rem), 1 (64rem). The side rail fills as the page scrolls.
-- Small accents (case study CTA, form success bar) reuse the four colors as thin bars. Keep the order.
+- `Frame` (`framed` prop on `Base`): wraps inner pages. Nested rounded bands (teal, peach, gold, orange, rust) run along the top, down the left edge and along the bottom, meeting the teal footer. Scale `--k` is 0.5, 0.75 (40rem), 1 (64rem). The side rail fills as the page scrolls.
+- Small accents (case study CTA, form success bar) reuse the four stripe colors as thin bars. Keep the order.
 - `.halftone` sets a dot field. Pass `--dot` and `--pitch`, and add a mask.
 
 ## Components
 
-- Button (`.btn`, `src/styles/global.css`): yellow pill, 2px border, ink text, weight 600. `.btn--ghost` is outlined for dark backgrounds. `.btn--arrow` adds an arrow that nudges on hover. Focus ring is two-tone (cream gap, ink outline) so it shows on cream and on teal. Pressed state scales to 0.97. Page variants stay scoped in the page (`.night .btn`, the teal 404 button, the borderless resume button).
+- Button (`.btn`, `src/styles/global.css`): gold pill, 2px border, ink text, weight 600. `.btn--ghost` is outlined for dark backgrounds. `.btn--arrow` adds an arrow that nudges on hover. Focus ring is two-tone (cream gap, ink outline) so it shows on cream and on teal. Pressed state scales to 0.97. `.btn--line` is outlined for light backgrounds. The contact "Send message" and 404 buttons use the gold `.btn`. Page variants stay scoped in the page (`.night .btn`).
 - Work row (home page `.row`): ink number with a project-colored underline, title, summary, side meta from 60rem. A project-colored bar grows in behind the row on hover and focus, and an arrow slides in.
 - Readouts (`.night .readouts`): three stat tiles with a 3px project-colored top border. The final value sits in a visually hidden span. A visible `aria-hidden` span counts up once.
 - Case study contact prompt (`.cta` in `work/[slug].astro`): bordered panel with a project color bar over four stripe bars, the heading "Working on something like this?", "Let's talk." and a `.btn btn--arrow` to `/contact`. Sits above "Next project".
-- Footer (`Base.astro`): teal, halftone dots toward the lower right. A large "Let's talk" mailto line (clamped up to 3rem, wraps with `overflow-wrap: anywhere`) from `site.email`. Text uses solid tints, never opacity. Focus ring is cream.
+- Footer (`Base.astro`): teal, halftone dots toward the lower right. A large mailto line (clamped up to 3rem, wraps with `overflow-wrap: anywhere`) from `site.email`, with a smaller one for `site.personalEmail` under it. The five nav links sit in one wrapping row. Text uses solid tints, never opacity. Focus ring is cream.
 - Contact form (`contact.astro`): each field sits in a `.field` with a hidden `.field-error`. Errors set `aria-invalid` and `aria-describedby`, clear on input, and move focus to the first invalid field. Status text is a polite live region. Success shows a stripe accent bar.
 
 ## Motion
@@ -127,7 +129,7 @@ Rust, orange, gold, yellow, in that order, then a teal base. Always straight and
 - Forms: visible labels, `aria-invalid`, `aria-describedby` to a specific message, a live region for status, a honeypot hidden from people.
 - Keep the skip link and `lang="en"`. Use real links and buttons.
 - Nav and footer links have about 44px tall hit areas (`padding-block`).
-- `html` has `scroll-padding-top` (6rem, 8.5rem under 40rem) so anchors and focused elements clear the sticky header.
+- The header is sticky above 40rem. `html` has `scroll-padding-top` (6rem, 1rem under 40rem) so anchors and focused elements clear it.
 - Form fields show a 2px teal outline on focus. Do not rely on the orange underline.
 
 ## File map

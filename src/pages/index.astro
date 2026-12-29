@@ -6,7 +6,7 @@ import SmartlyDone from "../components/SmartlyDone.astro";
 import Logo from "../components/Logo.astro";
 import { site } from "../data/site";
 
-import { ai, projectNumber, projectColor } from "../lib/work";
+import { ai, projectNumber, projectColor, projectLine } from "../lib/work";
 
 const work = (await getCollection("work", ({ data }) => !data.draft)).sort((a, b) => a.data.order - b.data.order);
 const colors = ["var(--rust)", "var(--orange)", "var(--gold)", "var(--teal)"];
@@ -28,31 +28,33 @@ const principles = [
 
 <Base>
   <section class="hero">
-    <div class="wrap">
-      <p class="eyebrow rise">John K Higginson, co-owner and engineering lead</p>
-      <a class="hero-logo rise" href={site.smartlyDone}><Logo name="smartlydone-blue" width={220} eager /></a>
-      <h1>
-        <span class="line rise" style="--delay: 60ms">I build the</span>
-        <span class="line rise" style="--delay: 140ms">software behind</span>
-        <span class="line rise" style="--delay: 220ms">Smartly Done.</span>
-      </h1>
-    </div>
-    <Stripes>
-      <div class="wrap intro">
-        <p class="lead reveal">
+    <div class="wrap hero-top">
+      <div>
+        <p class="eyebrow rise">John K Higginson, co-owner and engineering lead</p>
+        <a class="hero-logo rise" href={site.smartlyDone}><Logo name="smartlydone-blue" width={220} eager /></a>
+        <h1>
+          <span class="line rise" style="--delay: 60ms">I build the</span>
+          <span class="line rise" style="--delay: 140ms">software behind</span>
+          <span class="line rise" style="--delay: 220ms">Smartly Done.</span>
+        </h1>
+      </div>
+      <div class="hero-lead rise" style="--delay: 260ms">
+        <p class="lead">
           I co-own Smartly Done and lead its engineering. We design and build websites, online stores, and custom
           software for clients. We also build and run products of our own.
         </p>
-        <div class="intro-side reveal">
-          <p>
-            I've scoped, designed, and shipped work on more than 100 client engagements, in healthcare, real estate,
-            financial services, ecommerce, and government.
-          </p>
-          <p class="ctas">
-            <a class="btn" href="#smartly-done">See what we build</a>
-            <a class="btn btn--ghost" href="#work">See my work</a>
-          </p>
-        </div>
+        <p class="ctas">
+          <a class="btn" href="#smartly-done">See what we build</a>
+          <a class="btn btn--line" href="#work">See my work</a>
+        </p>
+      </div>
+    </div>
+    <Stripes>
+      <div class="wrap intro">
+        <p class="reveal">
+          I've scoped, designed, and shipped client work in healthcare, real estate, financial services, ecommerce, and
+          government.
+        </p>
       </div>
     </Stripes>
   </section>
@@ -64,7 +66,7 @@ const principles = [
     <p class="work-intro reveal">The parts I designed, built, and shipped.</p>
     <ol class="work-list">
       {work.map((item) => (
-        <li class="reveal" style={`--c: ${projectColor(item.data.order)}`}>
+        <li class="reveal" style={`--c: ${projectColor(item.data.order)}; --l: ${projectLine(item.data.order)}`}>
           <a class="row" href={`/work/${item.id}`}>
             <span class="num">{projectNumber(item.data.order)}</span>
             <span class="main">
@@ -78,9 +80,12 @@ const principles = [
           </a>
           {item.data.link && (
             <p class="live">
-              <a href={item.data.link} aria-label={`Live: ${item.data.linkLabel ?? item.data.link}, ${item.data.title}`}>
-                Live: {item.data.linkLabel ?? item.data.link}
+              <a href={item.data.link} aria-label={`${item.data.linkKind}: ${item.data.linkLabel ?? item.data.link}, ${item.data.title}`}>
+                {item.data.linkKind}: {item.data.linkLabel ?? item.data.link}
               </a>
+              {item.data.moreLinks.map((m) => (
+                <a href={m.url} aria-label={`${m.label}, ${item.data.title}`}>{m.label}</a>
+              ))}
             </p>
           )}
         </li>
@@ -96,7 +101,7 @@ const principles = [
       <p class="night-code reveal">How we build with <span class="ai">AI</span></p>
       <h2 id="night-heading" class="reveal">Put <span class="ai">AI</span> to work on real systems, safely.</h2>
       <p class="night-text reveal">
-        At Smartly Done, about 29 Claude agents help with product and client work: deploying sites, checking databases,
+        At Smartly Done, a team of AI agents helps with product and client work: deploying sites, checking databases,
         managing DNS. I designed and built the system that keeps them useful and safe.
       </p>
       <ul class="principles">
@@ -127,10 +132,21 @@ const principles = [
 <style>
   /* Hero */
   .hero {
-    padding-top: clamp(3rem, 9vw, 7rem);
+    padding-top: clamp(1.5rem, 3vw, 2.5rem);
+  }
+  .hero-top {
+    display: grid;
+    gap: 1.5rem 3rem;
+    align-items: end;
+    margin-bottom: clamp(2rem, 4vw, 3rem);
+  }
+  @media (min-width: 60rem) {
+    .hero-top {
+      grid-template-columns: auto minmax(0, 1fr);
+    }
   }
   .hero h1 {
-    margin-bottom: clamp(2.5rem, 6vw, 4.5rem);
+    margin: 0;
   }
   .line {
     display: block;
@@ -145,28 +161,19 @@ const principles = [
       --logo-w: 180px;
     }
   }
-  .intro {
-    display: grid;
-    gap: 1.5rem 4rem;
-    align-items: end;
-  }
-  @media (min-width: 56rem) {
-    .intro {
-      grid-template-columns: 1.6fr 1fr;
-    }
-  }
-  .intro p {
-    margin: 0;
-  }
   .lead {
     font-size: clamp(1.15rem, 1rem + 0.6vw, 1.45rem);
     line-height: 1.5;
-    color: var(--bg);
+    color: var(--ink);
   }
-  .intro-side {
-    display: grid;
-    gap: 1.25rem;
-    color: color-mix(in srgb, var(--bg) 85%, var(--teal));
+  .hero-lead p:last-child {
+    margin: 0;
+  }
+  .intro p {
+    margin: 0;
+    max-width: var(--measure);
+    color: var(--bg);
+    font-size: clamp(1.1rem, 1rem + 0.4vw, 1.3rem);
   }
   .ctas {
     display: flex;
@@ -267,22 +274,12 @@ const principles = [
     padding-block: clamp(4rem, 9vw, 7rem) clamp(5rem, 10vw, 8rem);
   }
   .night-code {
-    display: flex;
-    gap: 0.75rem;
-    align-items: center;
     font-weight: 500;
     font-size: 0.8rem;
     letter-spacing: 0.14em;
     text-transform: uppercase;
     color: #9aa3ad;
     margin: 0 0 1.25rem;
-  }
-  .night-code span:not(.ai) {
-    padding: 0.25rem 0.6rem;
-    border-radius: 999px;
-    background: var(--rust-fill);
-    color: var(--bg);
-    font-weight: 600;
   }
   .night h2 {
     color: var(--bg);
@@ -471,16 +468,19 @@ const principles = [
     padding: 0 0.5rem 0.75rem 5.5rem;
     font-size: 0.95rem;
     overflow-wrap: anywhere;
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 1.25rem;
   }
   .live a {
     display: inline-block;
     /* About 44px tall hit area. */
     padding-block: 0.6rem;
-    text-decoration-color: var(--c);
+    text-decoration-color: var(--l);
   }
   .num {
     color: var(--ink);
-    text-decoration: underline 3px var(--c);
+    text-decoration: underline 3px var(--l);
     text-underline-offset: 0.25em;
     text-decoration-skip-ink: none;
     font-weight: 600;
@@ -508,7 +508,7 @@ const principles = [
   }
   .arrow {
     align-self: center;
-    color: var(--c);
+    color: var(--l);
     font-size: 1.5rem;
     translate: -0.5rem 0;
     opacity: 0;

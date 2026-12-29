@@ -3,7 +3,7 @@ import Base from "../layouts/Base.astro";
 import { site } from "../data/site";
 ---
 
-<Base title="Contact" description="Get in touch with John K Higginson." framed>
+<Base title="Contact" description="Email John K Higginson or send a message about a project for Smartly Done, an idea to build together, or a question about this site." framed>
   <div class="wrap contact">
     <section class="intro">
       <p class="code rise">Contact</p>
@@ -18,6 +18,10 @@ import { site } from "../data/site";
           <span class="copy-label">Copy email</span>
         </button>
       </div>
+
+      <p class="alt-email rise" style="--delay: 250ms">
+        Or <a href={`mailto:${site.personalEmail}`}>{site.personalEmail}</a>
+      </p>
 
       <ul class="links rise" style="--delay: 280ms">
         <li><a href={site.linkedin}>LinkedIn</a></li>
@@ -64,9 +68,13 @@ import { site } from "../data/site";
         </label>
 
         <div class="cf-turnstile" data-sitekey={site.turnstileSiteKey} data-theme="light"></div>
+        {/* The normal widget is 300px wide. Narrow phones get the compact one. */}
+        <script is:inline>
+          if (matchMedia("(max-width: 26rem)").matches) document.querySelector(".cf-turnstile").dataset.size = "compact";
+        </script>
 
         <div class="actions">
-          <button type="submit" class="send">Send message</button>
+          <button type="submit" class="btn send">Send message</button>
           <p class="status" role="status" aria-live="polite"></p>
         </div>
       </form>
@@ -202,13 +210,19 @@ import { site } from "../data/site";
       align-items: start;
     }
   }
-  .code {
+  /* Two classes, so this beats the .intro p rule below. */
+  .intro .code {
     font-weight: 500;
     font-size: 0.8rem;
     letter-spacing: 0.14em;
     text-transform: uppercase;
     color: var(--meta);
     margin: 0 0 1.25rem;
+  }
+  /* Let the columns shrink below the inputs' default width. */
+  .contact > *,
+  .row > * {
+    min-width: 0;
   }
   .intro h1 {
     font-size: clamp(2.5rem, 1.6rem + 3.6vw, 4.5rem);
@@ -251,6 +265,14 @@ import { site } from "../data/site";
     border-color: var(--teal);
     color: var(--bg);
   }
+  .intro .alt-email {
+    margin-top: -0.75rem;
+    font-size: 1rem;
+  }
+  .address,
+  .alt-email {
+    overflow-wrap: anywhere;
+  }
   .links {
     list-style: none;
     display: flex;
@@ -267,6 +289,7 @@ import { site } from "../data/site";
   }
   form {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 1.1rem;
   }
   .row {
@@ -306,6 +329,8 @@ import { site } from "../data/site";
   }
   input,
   textarea {
+    width: 100%;
+    min-width: 0;
     font: inherit;
     color: var(--ink);
     padding: 0.7rem 0.8rem;
@@ -343,30 +368,11 @@ import { site } from "../data/site";
     align-items: center;
     gap: 0.75rem 1.25rem;
   }
+  /* Colors and shape come from the global .btn. */
   .send {
     font: inherit;
     font-weight: 600;
-    padding: 0.8rem 1.4rem;
-    border: 0;
-    border-radius: 999px;
-    background: var(--teal);
-    color: var(--bg);
     cursor: pointer;
-    transition: background-color 200ms ease;
-  }
-  /* Cream text on --rust-fill is 4.95:1. */
-  .send:hover {
-    background: var(--rust-fill);
-  }
-  @media (hover: hover) and (pointer: fine) {
-    .send:hover {
-      translate: 0 -2px;
-    }
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .send {
-      transition: background-color 200ms ease, translate 200ms cubic-bezier(0.22, 1, 0.36, 1);
-    }
   }
   .send:disabled {
     opacity: 0.6;

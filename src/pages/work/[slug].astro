@@ -1,7 +1,7 @@
 ---
 import { getCollection, render } from "astro:content";
 import Base from "../../layouts/Base.astro";
-import { ai, projectNumber, projectColor } from "../../lib/work";
+import { ai, projectNumber, projectColor, projectLine } from "../../lib/work";
 import AgentFlow from "../../components/AgentFlow.astro";
 import StepFlow from "../../components/StepFlow.astro";
 import Logo from "../../components/Logo.astro";
@@ -17,12 +17,12 @@ export async function getStaticPaths() {
 
 const { entry, next, total } = Astro.props;
 const { Content } = await render(entry);
-const { title, summary, role, year, link, linkLabel, order, diagram, flow, logo } = entry.data;
+const { title, summary, role, year, link, linkLabel, linkKind, moreLinks, seoTitle, order, diagram, flow, logo } = entry.data;
 const color = projectColor(order);
 ---
 
-<Base title={title} description={summary} framed>
-  <article class="wrap project" style={`--c: ${color}`}>
+<Base title={seoTitle ?? title} description={summary} framed>
+  <article class="wrap project" style={`--c: ${color}; --l: ${projectLine(order)}`}>
     <header class="project-head">
       <span class="big-num" aria-hidden="true">{projectNumber(order)}</span>
       <p class="code rise"><a href="/#work">Selected work</a> <span>{projectNumber(order)} / {String(total).padStart(2, "0")}</span></p>
@@ -40,8 +40,11 @@ const color = projectColor(order);
       <div><dt>Year</dt><dd>{year}</dd></div>
       {link && (
         <div class="wide">
-          <dt>Live</dt>
-          <dd><a href={link}>{linkLabel ?? link}</a></dd>
+          <dt>{linkKind}</dt>
+          <dd class="links">
+            <a href={link}>{linkLabel ?? link}</a>
+            {moreLinks.map((m) => <a href={m.url}>{m.label}</a>)}
+          </dd>
         </div>
       )}
     </dl>
@@ -65,7 +68,7 @@ const color = projectColor(order);
       </div>
     </aside>
 
-    <a class="next" href={`/work/${next.id}`} style={`--n: ${projectColor(next.data.order)}`}>
+    <a class="next" href={`/work/${next.id}`} style={`--n: ${projectColor(next.data.order)}; --nl: ${projectLine(next.data.order)}`}>
       <span class="next-label">Next project &middot; {projectNumber(next.data.order)}</span>
       <span class="next-title" set:html={ai(next.data.title)} />
       <span class="arrow" aria-hidden="true">&rarr;</span>
@@ -79,7 +82,7 @@ const color = projectColor(order);
     isolation: isolate;
     padding-bottom: clamp(2rem, 5vw, 3rem);
   }
-  /* Huge outlined project number behind the title. */
+  /* Huge pale project number behind the title. Solid, because an outline shows the font's overlapping shapes. */
   .big-num {
     position: absolute;
     top: -0.12em;
@@ -89,15 +92,13 @@ const color = projectColor(order);
     font-size: clamp(8rem, 4rem + 18vw, 20rem);
     line-height: 1;
     letter-spacing: -0.04em;
-    color: transparent;
-    -webkit-text-stroke: 2px var(--c);
-    opacity: 0.55;
+    color: color-mix(in srgb, var(--c) 22%, var(--bg));
     pointer-events: none;
     user-select: none;
   }
   @media (max-width: 40rem) {
     .big-num {
-      opacity: 0.3;
+      display: none;
     }
   }
   .code {
@@ -177,15 +178,21 @@ const color = projectColor(order);
     font-weight: 500;
     font-variant-numeric: tabular-nums;
   }
+  .spec .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.25rem;
+    overflow-wrap: anywhere;
+  }
   .spec a {
-    text-decoration-color: var(--c);
+    text-decoration-color: var(--l);
   }
 
   .content :global(h2) {
     font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem);
     margin-top: 1.6em;
     padding-top: 0.6rem;
-    border-top: 3px solid var(--c);
+    border-top: 3px solid var(--l);
     width: fit-content;
   }
   .content :global(h2:first-child) {
@@ -204,10 +211,10 @@ const color = projectColor(order);
     }
   }
   .content :global(li::marker) {
-    color: var(--c);
+    color: var(--l);
   }
   .content :global(a) {
-    text-decoration-color: var(--c);
+    text-decoration-color: var(--l);
   }
 
   /* Contact prompt */
@@ -290,7 +297,7 @@ const color = projectColor(order);
     grid-column: 2;
     grid-row: 1 / span 2;
     align-self: center;
-    color: var(--n);
+    color: var(--nl);
     font-size: 1.75rem;
   }
   @media (hover: hover) and (pointer: fine) {

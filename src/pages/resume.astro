@@ -17,7 +17,6 @@ const ai = (s: string) => s.replace(/\bAI\b/g, '<span class="ai">AI</span>');
     <ul class="contact">
       {r.contact.map((c) => <li>{c.href ? <a href={c.href}>{c.label}</a> : c.label}</li>)}
     </ul>
-    <p class="download screen-only"><a href="/resume.pdf">Printable version</a></p>
   </header>
 
   <article class="wrap resume">
@@ -68,6 +67,7 @@ const ai = (s: string) => s.replace(/\bAI\b/g, '<span class="ai">AI</span>');
             <li>
               <strong>{p.name}</strong>. {p.text}
               {p.link && <> <a href={p.link}>{p.linkLabel}</a></>}
+              {p.moreLinks?.map((m) => <> and <a href={m.url}>{m.label}</a></>)}
             </li>
           ))
         }
@@ -136,13 +136,6 @@ const ai = (s: string) => s.replace(/\bAI\b/g, '<span class="ai">AI</span>');
     flex-wrap: wrap;
     gap: 0.35rem 1.25rem;
     font-size: 0.95rem;
-  }
-  .download {
-    margin: 0.75rem 0 0;
-  }
-  .download a {
-    display: inline-block;
-    padding-block: 0.6rem;
   }
   .resume h2 {
     font-size: 0.85rem;
@@ -234,7 +227,6 @@ const ai = (s: string) => s.replace(/\bAI\b/g, '<span class="ai">AI</span>');
     :global(.site-footer),
     :global(.stripes--footer),
     :global(.skip),
-    .download,
     .screen-only {
       display: none !important;
     }

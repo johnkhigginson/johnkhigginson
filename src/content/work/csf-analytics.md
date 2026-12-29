@@ -21,4 +21,4 @@ CSF Analytics is a financial planning platform for financial and insurance advis
 
 ## Hardening
 
-Before launch I ran a dedicated security pass: rate limits on endpoints, protection against cross-site scripting and request forgery, cryptographically secure reset codes, account lockout, bot protection that fails closed if the provider is down, and removal of an endpoint that had been accepting unauthenticated submissions.
+Before launch I ran a dedicated security pass: rate limits on endpoints, protection against cross-site scripting and request forgery, cryptographically secure reset codes, account lockout, and bot protection that fails closed if the provider is down.

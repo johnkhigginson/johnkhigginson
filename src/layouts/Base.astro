@@ -25,9 +25,9 @@ const pageTitle = title ? `${title} | ${site}` : `${site}, co-owner of Smartly D
 // build.format "file" makes Astro.url.pathname end in .html; the live URLs do not.
 const canonical = new URL(Astro.url.pathname.replace(/(^|\/)index\.html$/, "$1").replace(/\.html$/, "").replace(/(.)\/$/, "$1"), Astro.site);
 const ogImage = new URL("/og-smartly-done.png", Astro.site);
-const ogAlt = `${site}, co-owner and engineering lead at Smartly Done, with the Smartly Done logo and rust, orange and gold stripes`;
+const ogAlt = `${site}, co-owner and engineering lead at Smartly Done, with the Smartly Done logo and rust, orange, gold and peach stripes`;
 const year = new Date().getFullYear();
-const path = Astro.url.pathname;
+const path = Astro.url.pathname.replace(/\.html$/, "");
 import GtmHead from "../components/GtmHead.astro";
 import GtmBody from "../components/GtmBody.astro";
 ---
@@ -80,6 +80,7 @@ import GtmBody from "../components/GtmBody.astro";
       <div class="wrap footer-talk">
         <p class="label">Let's build something</p>
         <a class="footer-big-mail" href={`mailto:${siteData.email}`}>{siteData.email}</a>
+        <p class="footer-alt-mail"><a href={`mailto:${siteData.personalEmail}`}>{siteData.personalEmail}</a></p>
       </div>
       <div class="wrap footer-grid">
         <div class="footer-id">
@@ -94,11 +95,13 @@ import GtmBody from "../components/GtmBody.astro";
             <a href={siteData.smartlyDone}>Smartly Done</a>
             <a href={siteData.mws}>Manwaring Web Solutions</a>
           </div>
-          <a href="/#work">Work</a>
-          <a href="/contact">Contact</a>
-          <a href="/resume">Background</a>
-          <a href={siteData.github}>GitHub</a>
-          <a href={siteData.linkedin}>LinkedIn</a>
+          <div class="footer-links">
+            <a href="/#work">Work</a>
+            <a href="/contact">Contact</a>
+            <a href="/resume">Background</a>
+            <a href={siteData.github}>GitHub</a>
+            <a href={siteData.linkedin}>LinkedIn</a>
+          </div>
         </nav>
         <p class="small">&copy; {year} John K Higginson</p>
       </div>
@@ -195,6 +198,16 @@ import GtmBody from "../components/GtmBody.astro";
     color: var(--rust-text);
     font-weight: 700;
   }
+  /* Phones: the header wraps to two rows, so it scrolls away with the page. */
+  @media (max-width: 40rem) {
+    .site-header {
+      position: relative;
+    }
+    .header-inner {
+      gap: 0 2rem;
+      padding-block: 0.75rem 0.25rem;
+    }
+  }
   main {
     padding-bottom: clamp(3rem, 8vw, 6rem);
   }
@@ -273,6 +286,14 @@ import GtmBody from "../components/GtmBody.astro";
     text-decoration: none;
     border-bottom-color: var(--footer-tint);
   }
+  .footer-alt-mail {
+    margin-top: 0.75rem !important;
+    overflow-wrap: anywhere;
+  }
+  .footer-alt-mail a {
+    display: inline-block;
+    padding-block: 0.5rem;
+  }
   .footer-name {
     display: inline-block;
     margin-bottom: 0.35rem;
@@ -287,17 +308,15 @@ import GtmBody from "../components/GtmBody.astro";
   }
   .footer-nav {
     display: grid;
-    gap: 0 2.5rem;
     align-content: start;
     font-weight: 500;
   }
-  @media (min-width: 30rem) {
-    .footer-nav {
-      grid-template-columns: repeat(2, max-content);
-    }
+  .footer-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.75rem;
   }
   .footer-company {
-    grid-column: 1 / -1;
     display: flex;
     flex-wrap: wrap;
     gap: 0 2.5rem;

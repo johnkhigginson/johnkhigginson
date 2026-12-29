@@ -1,6 +1,6 @@
 # johnkhigginson.com
 
-My personal site. Astro builds it to static HTML, and Cloudflare Workers serves it as static assets, so there's no server code and no request cost.
+The personal site of John K Higginson, co-owner and engineering lead at Smartly Done. Astro builds it to static HTML, and Cloudflare Workers serves it as static assets, so there's no server code and no request cost.
 
 ## Run it
 
@@ -21,16 +21,10 @@ Drop a Markdown file in `src/content/work/`. The frontmatter is checked against 
 
 Pushes to `main` deploy through Workers Builds. To deploy by hand, run `npm run deploy` after `npx wrangler login`.
 
-## Resume
+## Background page
 
-`src/data/resume.ts` is the single source for both `/resume` and `public/resume.pdf`. After editing it:
-
-```sh
-npm run build
-npx wrangler dev --port 8787   # leave running
-npm run resume:pdf             # prints /resume to public/resume.pdf with headless Chrome
-```
+`src/data/resume.ts` holds the content for `/resume`, shown as "Background". There is no PDF. `/resume.pdf` redirects to `/resume`.
 
 ## Design
 
-Palette, type and stripe motif match the earlier Umbraco site: cream `#f2eadb`, ink `#1e2a38`, rust, orange, gold, yellow and teal stripes, and TASA Orbiter (SIL OFL 1.1, license in `public/fonts/`) for all text. The word "AI" gets a little letter-spacing so TASA's capital I doesn't read as a lowercase l.
+Palette, type and stripe motif match the earlier Umbraco site: cream `#f2eadb`, ink `#1e2a38`, rust, orange, gold, peach and teal stripes, and TASA Orbiter (SIL OFL 1.1, license in `public/fonts/`) for all text. The word "AI" gets a little letter-spacing so TASA's capital I doesn't read as a lowercase l.

@@ -1,7 +1,8 @@
 // Site-wide settings. Everything here is public.
 
 export const site = {
-  email: "johnkhigginson@gmail.com",
+  email: "john@smartlydone.com",
+  personalEmail: "johnkhigginson@gmail.com",
   linkedin: "https://linkedin.com/in/johnkhigginson",
   github: "https://github.com/johnkhigginson",
   smartlyDone: "https://smartlydone.com",
