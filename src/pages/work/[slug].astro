@@ -17,8 +17,7 @@ export async function getStaticPaths() {
 
 const { entry, next, total } = Astro.props;
 const { Content } = await render(entry);
-const { title, summary, role, stack, year, link, linkLabel, order, diagram, flow, group, logo } = entry.data;
-const ours = group === "smartly-done";
+const { title, summary, role, year, link, linkLabel, order, diagram, flow, logo } = entry.data;
 const color = projectColor(order);
 ---
 
@@ -39,13 +38,6 @@ const color = projectColor(order);
     <dl class="spec rise" style="--delay: 200ms">
       <div><dt>Role</dt><dd>{role}</dd></div>
       <div><dt>Year</dt><dd>{year}</dd></div>
-      <div class="wide"><dt>Stack</dt><dd>{stack.join(" · ")}</dd></div>
-      {ours && (
-        <div class="wide">
-          <dt>Built at</dt>
-          <dd><a href={site.smartlyDone}>Smartly Done</a></dd>
-        </div>
-      )}
       {link && (
         <div class="wide">
           <dt>Live</dt>
@@ -64,11 +56,11 @@ const color = projectColor(order);
     <aside class="cta" aria-labelledby="cta-title">
       <div class="cta-bars" aria-hidden="true"></div>
       <div class="cta-body">
-        <h2 id="cta-title">{ours ? "Need something like this?" : "Working on something like this?"}</h2>
-        <p>{ours ? "This is what we do at Smartly Done." : "Let's talk."}</p>
+        <h2 id="cta-title">Need something like this?</h2>
+        <p>This is what we do at Smartly Done.</p>
         <p class="cta-action">
           <a class="btn btn--arrow" href="/contact">Start a conversation</a>
-          {ours && <a class="cta-link" href={site.smartlyDone}>smartlydone.com</a>}
+          <a class="cta-link" href={site.smartlyDone}>smartlydone.com</a>
         </p>
       </div>
     </aside>
@@ -235,7 +227,7 @@ const color = projectColor(order);
         var(--rust) 6px 8px,
         var(--orange) 8px 10px,
         var(--gold) 10px 12px,
-        var(--teal) 12px 14px,
+        var(--peach) 12px 14px,
         transparent 14px
       );
   }

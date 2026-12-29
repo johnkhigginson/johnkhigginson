@@ -18,19 +18,19 @@ export const resume = {
   aiWork: [
     {
       lead: "Multi-agent operations platform.",
-      text: "Designed and built a self-hosted system running about 29 Claude Code agents (product, client, and coordinator agents), each with its own charter, workspace, and status file. A Python web app runs every agent through the Claude Agent SDK, with per-agent chat and approve or deny cards for gated actions.",
+      text: "Designed and built a self-hosted system running about 29 Claude agents (product, client, and coordinator agents), each with its own charter, workspace, and status file. One web app runs every agent, with per-agent chat and approve or deny cards for gated actions.",
     },
     {
       lead: "Agents never hold credentials.",
-      text: "Root-owned brokers for SFTP, SQL Server, Cloudflare, and deploys hold the secrets. Write actions need human approval keyed to a hash of the exact command and enforced inside the broker, so an agent cannot rephrase around the gate. Read-only SQL runs in a rolled-back transaction, writes take a backup first, and DNS changes can be undone. Agents treat file, web, and tool content as data and stop on embedded instructions.",
+      text: "Root-owned brokers for file transfers, databases, DNS, and deploys hold the secrets. Write actions need human approval keyed to a hash of the exact command and enforced inside the broker, so an agent cannot rephrase around the gate. Read-only database queries run in a rolled-back transaction, writes take a backup first, and DNS changes can be undone. Agents treat file, web, and tool content as data and stop on embedded instructions.",
     },
     {
-      lead: "Production MCP server.",
-      text: "Exposed internal agency tooling and client reporting data to Claude, secured with Cloudflare Access JWT validation and bearer token auth.",
+      lead: "Production AI data connector.",
+      text: "Exposed internal agency tooling and client reporting data to Claude, secured with identity verification and access tokens.",
     },
     {
       lead: "Agent skill suite.",
-      text: "Author and version about twelve production Claude agent skills covering analytics, tag management, PageSpeed, support, billing, and site audits. Split analytics reporting into a read-only skill with a read-only credential, so analysis structurally cannot change the roughly 600 client GA4 and GTM accounts it reads.",
+      text: "Author and version about twelve production Claude agent skills covering analytics, tag management, PageSpeed, support, billing, and site audits. Split analytics reporting into a read-only skill with a read-only credential, so analysis structurally cannot change the roughly 600 client analytics and tag accounts it reads.",
     },
     {
       lead: "LLM document extraction.",
@@ -39,23 +39,23 @@ export const resume = {
   ],
   experience: [
     {
-      company: "Smartly Done and Manwaring Web Solutions",
+      company: "Smartly Done (also Manwaring Web Solutions)",
       place: "Idaho Falls, ID",
-      descriptor: "A digital agency that has served 1,300+ clients across 48 states and internationally.",
+      descriptor: "One company that uses either name, depending on product and region. A digital agency that has served 1,300+ clients across 48 states and internationally.",
       roles: [
         {
           title: "Engineering Manager and Lead Developer",
           dates: "August 2022 to Present",
           bullets: [
-            "Built four multi-tenant products in the Smartly Done suite as sole or primary engineer between October and November 2026, now used by paying customers: a form API serving client sites, self-serve multi-store commerce on a shared Medusa backend, a .NET and Razor task tracker with an OpenAPI 3.1 REST API, and the suite's sign-in and organization service.",
-            "Built suite identity on Keycloak OIDC with PKCE, state and nonce checks, back-channel logout, organizations, members, and invites (TypeScript, Drizzle, Postgres).",
-            "Co-built Pandora, an AI-native site builder (TypeScript monorepo, Postgres): schema-checked content, design tokens, one operations API shared by the visual editor and an MCP server, and AI edits staged as change sets a person reviews before publishing.",
-            "Moved suite deployment to containers: wrote Docker and Compose deployments and built a deploy broker that builds images, pushes them to GitHub Container Registry, deploys, and health-checks each release.",
+            "Built four multi-tenant products in the Smartly Done suite as sole or primary engineer between October and November 2026, now used by paying customers: a form service for client sites, self-serve online stores on one shared system, a task tracker with a documented API, and the suite's sign-in and organization service.",
+            "Built suite sign-in with protection against intercepted, forged, and replayed logins, sign-out across connected apps, and organizations, members, and invites.",
+            "Worked on Sites, an AI-native site builder: structure-checked content, consistent design settings, the same controls for the visual editor and AI agents, and AI edits staged as change sets a person reviews before publishing.",
+            "Built the suite's deployment setup, including a deploy broker that builds, deploys, and health-checks each release.",
             "Own the technical relationship on 100+ client engagements: scoping, architecture, implementation, launch, and support, usually as the only engineer on the project.",
-            "Built and shipped CSF Analytics, a Blazor Server SaaS for financial and insurance advisors, solo from scaffold to production in 6.5 months: Stripe subscription billing, ASP.NET Core Identity with JWT auth, EF Core on SQL Server, GitHub Actions CI/CD. Ran its security hardening pass: rate limiting, CSRF and XSS sanitization, account lockout, fail-closed reCAPTCHA, and removal of an unauthenticated endpoint.",
-            "Sole developer of the field operations app a bread company's drivers use at every store stop: photo-verified visits, stock and freshness counts, push and email alerts, and a nightly report job. Ship changes safely with admin-only test stores isolated by EF Core query filters, staged feature flags, and additive migrations (.NET 10, SQL Server).",
-            "Resolved a production scaling failure on a national equipment dealer platform where a nightly catalog sync was stampeding SQL Server and triggering CMS republish storms. Moved the sync into a standalone CLI job with a capped run time, removed sync-over-async from the product path, and served inventory from a single cached read.",
-            "Integrated Stripe, Copper CRM, Hostaway, Airtable, and three MLS providers, including a full MLS platform migration and a later unification of two feeds into one property store with Gemini-backed natural-language search.",
+            "Built and shipped CSF Analytics, a SaaS platform for financial and insurance advisors, solo from scaffold to production in 6.5 months: subscription billing, secure sign-in, and automated deployment. Ran its security hardening pass: rate limiting, cross-site scripting and request forgery protection, account lockout, fail-closed bot protection, and removal of an unauthenticated endpoint.",
+            "Sole developer of the field operations app a bread company's drivers use at every store stop: photo-verified visits, stock and freshness counts, push and email alerts, and a nightly report job. Ship changes safely with admin-only test stores isolated at the database level, staged feature releases, and additive database changes.",
+            "Resolved a production scaling failure on a national equipment dealer platform where a nightly catalog sync was overloading the database and triggering content republish storms. Moved the sync into a standalone job with a capped run time, removed blocking calls from the product path, and served inventory from a single cached read.",
+            "Integrated payment, CRM, vacation rental, and data services, plus three MLS providers, including a full MLS platform migration and a later unification of two feeds into one property store with AI natural-language search.",
             "Manage a cross-functional team of 12 across development, design, digital marketing, and content, while staying the hands-on lead on the hardest technical work.",
           ],
         },
@@ -63,8 +63,8 @@ export const resume = {
           title: "Full stack developer",
           dates: "April 2020 to August 2022",
           bullets: [
-            "Built concurrent client projects on ASP.NET Core with a small team, and reviewed implementation.",
-            "Built .NET worker services for MLS data synchronization and internal SEO and Google Business Profile tooling.",
+            "Built concurrent client web projects with a small team, and reviewed implementation.",
+            "Built background services for MLS data synchronization and internal SEO and Google Business Profile tooling.",
           ],
         },
       ],
@@ -78,7 +78,7 @@ export const resume = {
           dates: "2019 to 2020",
           bullets: [
             "Performed data analysis supporting production decisions.",
-            "Wrote and debugged C firmware for embedded devices assembled in house.",
+            "Wrote and debugged firmware for embedded devices assembled in house.",
           ],
         },
       ],
@@ -87,18 +87,25 @@ export const resume = {
   projects: [
     {
       name: "IIGO Panel",
-      stack: "open source, C# / Blazor",
-      text: "Contributed a full UI redesign (app shell, grouped navigation, light and dark themes, shared components), a live dashboard, and application pool management to a self-hosted IIS control panel. Merged upstream.",
+      link: "https://github.com/iigo-panel/iigo-panel",
+      linkLabel: "github.com/iigo-panel/iigo-panel",
+      text: "Open source contribution. Delivered a full UI redesign (app shell, grouped navigation, light and dark themes, shared components), a live dashboard, and application pool management to a self-hosted IIS control panel. Merged upstream.",
     },
     {
       name: "Mares Nest",
-      stack: "Next.js, TypeScript, Prisma, Gemini",
-      text: "Solo-built breeding management SaaS, scaffold to production in under two months, with Gemini-backed cycle prediction and anomaly detection.",
+      text: "Solo-built breeding management SaaS, scaffold to production in under two months, with AI cycle prediction and anomaly detection.",
     },
     {
       name: "Fortify Optimal Health",
-      stack: "React Native, Expo, RevenueCat",
+      link: "https://apps.apple.com/us/app/fortify-optimal-health/id6759353708",
+      linkLabel: "App Store",
       text: "Built and launched on the App Store and Google Play with a subscription paywall and free trial.",
+    },
+    {
+      name: "My Lemon Kitchen",
+      link: "https://mylemonkitchen.com",
+      linkLabel: "mylemonkitchen.com",
+      text: "Meal planning and cookbook app with a public recipe blog and a Blogger importer.",
     },
   ],
   skills: [

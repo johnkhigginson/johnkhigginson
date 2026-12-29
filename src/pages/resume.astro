@@ -7,7 +7,7 @@ const ai = (s: string) => s.replace(/\bAI\b/g, '<span class="ai">AI</span>');
 
 <Base title="Background" description={r.headline} framed noindex>
   <div class="wrap print-only">
-    <div class="print-stripes" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+    <div class="print-stripes" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
   </div>
 
   <header class="wrap resume-top">
@@ -66,7 +66,8 @@ const ai = (s: string) => s.replace(/\bAI\b/g, '<span class="ai">AI</span>');
         {
           r.projects.map((p) => (
             <li>
-              <strong>{p.name}</strong> <span class="muted">({p.stack})</span>. {p.text}
+              <strong>{p.name}</strong>. {p.text}
+              {p.link && <> <a href={p.link}>{p.linkLabel}</a></>}
             </li>
           ))
         }
@@ -161,11 +162,8 @@ const ai = (s: string) => s.replace(/\bAI\b/g, '<span class="ai">AI</span>');
     color: var(--meta);
     font-weight: 400;
   }
-  .descriptor,
-  .muted {
-    color: var(--meta);
-  }
   .descriptor {
+    color: var(--meta);
     font-size: 0.95rem;
     margin-bottom: 0.75rem;
   }
@@ -263,7 +261,8 @@ const ai = (s: string) => s.replace(/\bAI\b/g, '<span class="ai">AI</span>');
     .print-stripes span:nth-child(1) { height: 3px; background: var(--rust); }
     .print-stripes span:nth-child(2) { height: 4px; background: var(--orange); }
     .print-stripes span:nth-child(3) { height: 4px; background: var(--gold); }
-    .print-stripes span:nth-child(4) { height: 8px; background: var(--teal); }
+    .print-stripes span:nth-child(4) { height: 4px; background: var(--peach); }
+    .print-stripes span:nth-child(5) { height: 8px; background: var(--teal); }
 
     .resume-top h1 {
       font-size: 26pt;

@@ -2,17 +2,15 @@
 title: IIGO Panel redesign
 summary: An open source contribution. I redesigned the whole interface of a self-hosted IIS control panel and added a live dashboard and app pool management.
 role: Open source contributor
-stack: [C#, Blazor, CSS]
 year: "2026"
 order: 5
-group: independent
 link: https://github.com/iigo-panel/iigo-panel
 linkLabel: github.com/iigo-panel/iigo-panel
 ---
 
 ## The project
 
-IIGO Panel is an open source control panel for managing IIS on Windows Server, built with ASP.NET and Blazor.
+IIGO Panel is an open source control panel for managing IIS websites on Windows Server.
 
 ## What I contributed
 

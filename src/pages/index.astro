@@ -24,10 +24,6 @@ const principles = [
     text: "Logs for everything, a backup before every write, and an undo for DNS. The model is the easy part.",
   },
 ];
-const groups = [
-  { title: "Built at Smartly Done", items: work.filter((w) => w.data.group === "smartly-done") },
-  { title: "On my own and in the open", items: work.filter((w) => w.data.group === "independent") },
-];
 ---
 
 <Base>
@@ -66,31 +62,30 @@ const groups = [
   <section id="work" class="wrap work" aria-labelledby="work-heading">
     <h2 id="work-heading" class="reveal">Selected work</h2>
     <p class="work-intro reveal">The parts I designed, built, and shipped.</p>
-    {
-      groups.map((group, g) => (
-        <>
-          <h3 class="group reveal">{group.title}</h3>
-          <ol class="work-list" start={g === 0 ? 1 : groups[0].items.length + 1}>
-            {group.items.map((item) => (
-              <li class="reveal" style={`--c: ${projectColor(item.data.order)}`}>
-                <a class="row" href={`/work/${item.id}`}>
-                  <span class="num">{projectNumber(item.data.order)}</span>
-                  <span class="main">
-                    <span class="title" style={`view-transition-name: work-${item.id}`} set:html={ai(item.data.title)} />
-                    <span class="summary" set:html={ai(item.data.summary)} />
-                  </span>
-                  <span class="side">
-                    <span class="role">{item.data.role}</span>
-                    <span class="stack">{item.data.stack.join(" · ")}</span>
-                  </span>
-                  <span class="arrow" aria-hidden="true">&rarr;</span>
-                </a>
-              </li>
-            ))}
-          </ol>
-        </>
-      ))
-    }
+    <ol class="work-list">
+      {work.map((item) => (
+        <li class="reveal" style={`--c: ${projectColor(item.data.order)}`}>
+          <a class="row" href={`/work/${item.id}`}>
+            <span class="num">{projectNumber(item.data.order)}</span>
+            <span class="main">
+              <span class="title" style={`view-transition-name: work-${item.id}`} set:html={ai(item.data.title)} />
+              <span class="summary" set:html={ai(item.data.summary)} />
+            </span>
+            <span class="side">
+              <span class="role">{item.data.role}</span>
+            </span>
+            <span class="arrow" aria-hidden="true">&rarr;</span>
+          </a>
+          {item.data.link && (
+            <p class="live">
+              <a href={item.data.link} aria-label={`Live: ${item.data.linkLabel ?? item.data.link}, ${item.data.title}`}>
+                Live: {item.data.linkLabel ?? item.data.link}
+              </a>
+            </p>
+          )}
+        </li>
+      ))}
+    </ol>
   </section>
 
   <section class="night" aria-labelledby="night-heading">
@@ -360,7 +355,7 @@ const groups = [
   .trail span:nth-child(1) { background: var(--rust); color: var(--rust); }
   .trail span:nth-child(2) { background: var(--orange); color: var(--orange); }
   .trail span:nth-child(3) { background: var(--gold); color: var(--gold); }
-  .trail span:nth-child(4) { background: var(--paper); color: var(--paper); }
+  .trail span:nth-child(4) { background: var(--peach); color: var(--peach); }
 
   @media (prefers-reduced-motion: no-preference) {
     @supports (animation-timeline: view()) {
@@ -418,12 +413,9 @@ const groups = [
   .work-intro {
     margin: 0;
   }
-  .group {
-    margin: 2.5rem 0 0;
-  }
   .work-list {
     list-style: none;
-    margin: 1rem 0 0;
+    margin: 1.75rem 0 0;
     padding: 0;
     border-top: 1px solid var(--hairline);
   }
@@ -472,6 +464,19 @@ const groups = [
     .row::before {
       transition: scale 250ms cubic-bezier(0.22, 1, 0.36, 1);
     }
+  }
+  /* A sibling of the row link, lined up under its text column. */
+  .live {
+    margin: -1.35rem 0 0;
+    padding: 0 0.5rem 0.75rem 5.5rem;
+    font-size: 0.95rem;
+    overflow-wrap: anywhere;
+  }
+  .live a {
+    display: inline-block;
+    /* About 44px tall hit area. */
+    padding-block: 0.6rem;
+    text-decoration-color: var(--c);
   }
   .num {
     color: var(--ink);
@@ -525,13 +530,14 @@ const groups = [
   }
   @media (min-width: 60rem) {
     .row {
-      grid-template-columns: 3.5rem 1fr 16rem 2rem;
+      grid-template-columns: 3.5rem 1fr 13rem 2rem;
       gap: 0.25rem 2.5rem;
     }
+    .live {
+      padding-left: 7rem;
+    }
     .side {
-      display: grid;
-      gap: 0.35rem;
-      align-content: start;
+      display: block;
       padding-top: 0.35rem;
       font-size: 0.9rem;
       color: var(--meta);
@@ -550,6 +556,9 @@ const groups = [
     }
     .arrow {
       display: none;
+    }
+    .live {
+      padding-left: 4rem;
     }
   }
 

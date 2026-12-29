@@ -89,8 +89,11 @@ import GtmBody from "../components/GtmBody.astro";
           <a class="footer-logo" href={siteData.smartlyDone}><Logo name="smartlydone-white" width={180} /></a>
         </div>
         <nav class="footer-nav" aria-label="Footer">
-          <a href={siteData.smartlyDone}>Smartly Done</a>
-          <a href={siteData.mws}>Manwaring Web Solutions</a>
+          <div class="footer-company">
+            <p class="label">One company, two names by product and region</p>
+            <a href={siteData.smartlyDone}>Smartly Done</a>
+            <a href={siteData.mws}>Manwaring Web Solutions</a>
+          </div>
           <a href="/#work">Work</a>
           <a href="/contact">Contact</a>
           <a href="/resume">Background</a>
@@ -292,6 +295,17 @@ import GtmBody from "../components/GtmBody.astro";
     .footer-nav {
       grid-template-columns: repeat(2, max-content);
     }
+  }
+  .footer-company {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 2.5rem;
+    margin-bottom: 0.75rem;
+  }
+  .footer-company .label {
+    flex-basis: 100%;
+    margin-bottom: 0 !important;
   }
   /* 27px line plus 2 x 0.53rem is about 44px. The gap moved into the padding. */
   .footer-nav a {
