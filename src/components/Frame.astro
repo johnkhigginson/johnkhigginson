@@ -15,15 +15,32 @@
 //    lvh so the mobile toolbar sliding in and out doesn't nudge it. Browsers without scroll
 //    timelines get the same effect from a tiny script at the bottom.
 //  - a ResizeObserver rewrites the paths when the frame changes size. It never restarts the entrance.
+
+// Outermost first: [pattern id, color token, grain tile].
+const paints = [
+  ["grain-teal", "--teal", "speckle-teal"],
+  ["grain-gold", "--gold", "speckle"],
+  ["grain-orange", "--orange", "speckle"],
+  ["grain-rust", "--rust", "speckle"],
+];
 ---
 
 <div class="frame">
   <div class="bands" aria-hidden="true">
     <svg class="ribbon" focusable="false">
-      <path class="rib r1"></path>
-      <path class="rib r2"></path>
-      <path class="rib r3"></path>
-      <path class="rib r4"></path>
+      {/* Grain as a stroke paint: the flat color plus a cached speckle tile. Dash animation is unaffected.
+          The stroke is set inline so the url() resolves against this page, not the CSS file. */}
+      <defs>
+        {paints.map(([id, color, tile]) => (
+          <pattern id={id} patternUnits="userSpaceOnUse" width="128" height="128">
+            <rect width="128" height="128" style={`fill: var(${color})`} />
+            <image href={`/textures/${tile}.png`} width="128" height="128" />
+          </pattern>
+        ))}
+      </defs>
+      {paints.map(([id, color], i) => (
+        <path class={`rib r${i + 1}`} style={`stroke: url(#${id}) var(${color})`} />
+      ))}
     </svg>
     <span class="fill" aria-hidden="true"></span>
     <span class="cover" aria-hidden="true"></span>
@@ -88,10 +105,10 @@
     stroke-dasharray: none;
     stroke-dashoffset: 0;
   }
-  .r1 { stroke: var(--teal); stroke-width: var(--t1); }
-  .r2 { stroke: var(--gold); stroke-width: var(--t2); }
-  .r3 { stroke: var(--orange); stroke-width: var(--t3); }
-  .r4 { stroke: var(--rust); stroke-width: var(--t4); }
+  .r1 { stroke-width: var(--t1); }
+  .r2 { stroke-width: var(--t2); }
+  .r3 { stroke-width: var(--t3); }
+  .r4 { stroke-width: var(--t4); }
 
   /* Fills the corner outside the bottom curve, so the teal band meets the teal footer
      without a cream notch. Only the area outside the outer curve is painted. */
@@ -101,7 +118,9 @@
     bottom: 0;
     width: var(--r);
     height: var(--r);
-    background: radial-gradient(circle at 100% 0%, transparent calc(var(--r) - 3px), var(--teal) calc(var(--r) - 2px));
+    background: url("/textures/speckle-teal.png") 0 0 / 128px 128px, var(--teal);
+    -webkit-mask: radial-gradient(circle at 100% 0%, transparent calc(var(--r) - 3px), #000 calc(var(--r) - 2px));
+    mask: radial-gradient(circle at 100% 0%, transparent calc(var(--r) - 3px), #000 calc(var(--r) - 2px));
   }
 
   /* Hides the rail below its drawing tip. Off by default (reduced motion, print). */

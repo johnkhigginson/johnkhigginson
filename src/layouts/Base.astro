@@ -114,7 +114,7 @@ import GtmBody from "../components/GtmBody.astro";
     position: sticky;
     top: 0;
     z-index: 20;
-    background: var(--bg);
+    background: url("/textures/paper.png") 0 0 / 128px 128px, var(--bg);
     border-bottom: 1px solid transparent;
     view-transition-name: site-header;
   }
@@ -221,7 +221,7 @@ import GtmBody from "../components/GtmBody.astro";
     z-index: 1;
     isolation: isolate;
     overflow: hidden;
-    background: var(--teal);
+    background: url("/textures/speckle-teal.png") 0 0 / 128px 128px, var(--teal);
     /* Solid tints on teal. Contrast on #2a5a8c: cream 5.98, body text 5.32, tint 4.65. */
     --footer-text: color-mix(in srgb, var(--bg) 92%, var(--teal));
     --footer-tint: color-mix(in srgb, var(--gold) 40%, var(--bg));

@@ -29,15 +29,45 @@ const hasBase = variant !== "rule";
     flex-direction: column;
     overflow: clip;
   }
+  /* Print texture: the flat brand color stays underneath; brush marks and specks sit on top.
+     The edge masks break the top and bottom of each band into fibres. --e is the fibre depth,
+     --x shifts the tiles so no two bands repeat in step. Everything here is static. */
   .band {
     display: block;
+    --e: 6px;
+    background-image: url("/textures/speckle.png"), url("/textures/brush.png");
+    background-size: 128px 128px, 512px 48px;
+    background-position: var(--x) 0, var(--x) 0;
+    -webkit-mask: url("/textures/edge-top.png") var(--x) 0 / 256px var(--e) repeat-x,
+      linear-gradient(#000, #000) 0 50% / 100% calc(100% - 2 * var(--e) + 1px) no-repeat,
+      url("/textures/edge-bottom.png") var(--x) 100% / 256px var(--e) repeat-x;
+    mask: url("/textures/edge-top.png") var(--x) 0 / 256px var(--e) repeat-x,
+      linear-gradient(#000, #000) 0 50% / 100% calc(100% - 2 * var(--e) + 1px) no-repeat,
+      url("/textures/edge-bottom.png") var(--x) 100% / 256px var(--e) repeat-x;
   }
-  .band:nth-child(1) { background: var(--rust); --i: 0; --drift: 6%; }
-  .band:nth-child(2) { background: var(--orange); --i: 1; --drift: 4%; }
-  .band:nth-child(3) { background: var(--gold); --i: 2; --drift: 2%; }
+  .band:nth-child(1) { background-color: var(--rust); --i: 0; --drift: 6%; --x: 0px; }
+  .band:nth-child(2) { background-color: var(--orange); --i: 1; --drift: 4%; --x: 171px; }
+  .band:nth-child(3) { background-color: var(--gold); --i: 2; --drift: 2%; --x: 337px; }
   .base {
-    background: var(--teal);
+    background: url("/textures/speckle-teal.png") 0 0 / 128px 128px, var(--teal);
+    -webkit-mask: url("/textures/edge-top.png") 89px 0 / 256px 6px repeat-x,
+      linear-gradient(#000, #000) 0 100% / 100% calc(100% - 5px) no-repeat;
+    mask: url("/textures/edge-top.png") 89px 0 / 256px 6px repeat-x,
+      linear-gradient(#000, #000) 0 100% / 100% calc(100% - 5px) no-repeat;
   }
+
+  /* Faint light streaks, hero only. */
+  .stripes--hero .band {
+    /* Shallower fibres on phones, where the bands are thin. */
+    --e: clamp(3.5px, 0.6vw, 6px);
+    --streak: linear-gradient(90deg, transparent, rgba(255, 244, 222, 0.6) 50%, transparent);
+    background-image: var(--streak), var(--streak), url("/textures/speckle.png"), url("/textures/brush.png");
+    background-size: 34% 1px, 22% 1.5px, 128px 128px, 512px 48px;
+    background-repeat: no-repeat, no-repeat, repeat, repeat;
+  }
+  .stripes--hero .band:nth-child(1) { background-position: 72% 68%, 18% 30%, var(--x) 0, var(--x) 0; }
+  .stripes--hero .band:nth-child(2) { background-position: 12% 34%, 86% 72%, var(--x) 0, var(--x) 0; }
+  .stripes--hero .band:nth-child(3) { background-position: 58% 76%, 34% 24%, var(--x) 0, var(--x) 0; }
 
   /* Hero */
   .stripes--hero {
@@ -62,6 +92,12 @@ const hasBase = variant !== "rule";
     background-size: 11px 11px;
     -webkit-mask-image: linear-gradient(to top left, #000 0%, rgba(0, 0, 0, 0.55) 30%, transparent 65%);
     mask-image: linear-gradient(to top left, #000 0%, rgba(0, 0, 0, 0.55) 30%, transparent 65%);
+  }
+
+  /* Thin bands take shallower fibres. */
+  .stripes--rule .band,
+  .stripes--footer .band {
+    --e: 2.5px;
   }
 
   /* Rule */

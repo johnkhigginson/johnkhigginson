@@ -59,7 +59,8 @@ html {
 
 body {
   margin: 0;
-  background: var(--bg);
+  /* Cream paper flecks, behind all content. */
+  background: url("/textures/paper.png") 0 0 / 128px 128px, var(--bg);
   color: var(--muted);
   font: 400 1.0625rem/1.6 var(--font);
   font-synthesis: none;
