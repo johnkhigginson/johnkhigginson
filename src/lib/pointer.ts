@@ -117,7 +117,15 @@ window.addEventListener(
 );
 
 // Anything that can move an element under a still pointer.
-window.addEventListener("scroll", invalidate, { passive: true, capture: true });
+window.addEventListener(
+  "scroll",
+  () => {
+    // A still mouse has no speed, so scrolling a band past it can't pluck with an old one.
+    pointer.vy = 0;
+    invalidate();
+  },
+  { passive: true, capture: true }
+);
 window.addEventListener("resize", invalidate, { passive: true });
 window.addEventListener("animationend", invalidate, true);
 new ResizeObserver(invalidate).observe(document.body);

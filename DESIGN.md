@@ -183,9 +183,9 @@ Boxed content uses `.card` (`src/styles/global.css`): a plain cream box.
 ### Mouse paint
 
 - `src/lib/paint-fx.ts` and `paint-layer.ts`. Mouse only, off under reduced motion, loaded on the first mouse move. Runs on the shared loop.
-- Trail: a short rust, orange and gold ribbon with a thin paper rim, above about 130px/s. At most 220px long and 450ms old.
-- Splash: a click on open page throws rust, orange, gold and blue flecks (paper instead of blue on dark surfaces). Never on controls, drags, text selection or keyboard clicks.
-- Paint does not fade by opacity, because half-clear gold on cream reads as peach. It thins, dries out and shrinks.
+- Trail: a brushed rust, orange and gold ribbon with a thin paper rim, above about 130px/s. At most 260px long and 700ms old. The tail splits into bristles. Solid paint only. It follows real mouse movement, never scrolling.
+- Splash: a click on open page bursts 26 flecks of 10 to 18px in rust, orange, gold and blue (paper instead of blue on dark surfaces). Never on controls, drags, text selection or keyboard clicks.
+- Paint does not fade by opacity, because half-clear gold on cream reads as peach. It thins, splits into bristles and shrinks.
 
 ### Hidden tee
 

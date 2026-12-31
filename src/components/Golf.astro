@@ -55,14 +55,24 @@
     background: var(--gold);
     clip-path: polygon(0 0, 100% 0, 65% 28%, 58% 100%, 42% 100%, 35% 28%);
   }
+  /* A solid golf ball: paper lit from the top left, cream and a little blue in the shade, a thin blue
+     edge and a few dimples. */
+  .rest,
+  .ball {
+    border-radius: 50%;
+    border: 1px solid var(--teal);
+    background:
+      radial-gradient(circle at 56% 38%, color-mix(in srgb, var(--teal) 45%, var(--bg)) 0 7%, transparent 10%),
+      radial-gradient(circle at 72% 56%, color-mix(in srgb, var(--teal) 45%, var(--bg)) 0 7%, transparent 10%),
+      radial-gradient(circle at 48% 68%, color-mix(in srgb, var(--teal) 45%, var(--bg)) 0 7%, transparent 10%),
+      radial-gradient(circle at 35% 30%, var(--paper) 0 45%, var(--bg) 62%, color-mix(in srgb, var(--teal) 30%, var(--bg)) 100%);
+  }
   .rest {
     position: absolute;
-    left: 17.5px;
+    left: 16px;
     bottom: 24px;
-    width: 9px;
-    height: 9px;
-    border-radius: 50%;
-    background: var(--paper);
+    width: 12px;
+    height: 12px;
   }
   .golf :is(.cup, .flag, .shot) {
     position: absolute;
@@ -71,13 +81,13 @@
     pointer-events: none;
   }
   .cup {
-    left: calc(12% - 13px);
-    top: -10px;
-    width: 26px;
-    height: 8px;
+    left: calc(12% - 18px);
+    top: -12px;
+    width: 36px;
+    height: 12px;
     border-radius: 50%;
     background: #050509;
-    box-shadow: 0 0 0 1.5px var(--paper);
+    box-shadow: 0 0 0 2px var(--paper);
   }
   /* Ink pole standing in the cup, with a three-stripe pennant. */
   .flag {
@@ -98,29 +108,25 @@
     clip-path: polygon(0 0, 100% 50%, 0 100%);
     transform-origin: left;
   }
-  /* The flying ball has an ink edge, so it shows against cream. */
   .shot {
-    left: -9px;
-    top: -9px;
+    left: -11px;
+    top: -11px;
   }
   .rise-y,
   .ball {
     display: block;
   }
   .ball {
-    width: 18px;
-    height: 18px;
-    border: 2px solid var(--ink);
-    border-radius: 50%;
-    background: radial-gradient(circle at 70% 35%, var(--ink) 0 1.3px, transparent 1.8px), var(--paper);
+    width: 22px;
+    height: 22px;
   }
   /* Paint dabs left along the ball's path. Built by the script. */
   .golf :global(.dab) {
     position: absolute;
-    left: -5px;
-    top: -5px;
-    width: 10px;
-    height: 10px;
+    left: -4px;
+    top: -4px;
+    width: 8px;
+    height: 8px;
     border-radius: 50%;
     pointer-events: none;
   }
@@ -231,7 +237,7 @@
         { transform: "rotate(-720deg) scale(1)" },
       ], fly);
 
-      // Dabs of paint along the arc.
+      // A dotted arc of paint, left standing until the ball is in.
       const colors = ["var(--rust)", "var(--orange)", "var(--gold)"];
       for (let i = 1; i <= 21; i++) {
         const t = i / 22;
@@ -245,10 +251,10 @@
         const at = `translate(${x.toFixed(1)}px, ${y}px)`;
         run(dab, [
           { transform: `${at} scale(0)` },
-          { transform: `${at} scale(1)`, offset: 0.12 },
-          { transform: `${at} scale(0.8)`, offset: 0.65 },
+          { transform: `${at} scale(1)`, offset: 0.08 },
+          { transform: `${at} scale(1)`, offset: 0.85 },
           { transform: `${at} scale(0)` },
-        ], { duration: 1100, delay: fly.delay + fly.duration * t });
+        ], { duration: 2400 - fly.duration * t, delay: fly.delay + fly.duration * t });
       }
 
       // Two small bounces, then the drop. Later animations take over when their delay ends.
@@ -284,7 +290,7 @@
 
       timer = window.setTimeout(() => {
         status.textContent = "In the hole.";
-        timer = window.setTimeout(reset, 750);
+        timer = window.setTimeout(reset, 900);
       }, 2150);
     };
 
