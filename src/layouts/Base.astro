@@ -123,8 +123,8 @@ const skyInline = skyScript.replace(/^\s*\/\/.*\n/gm, "").replace(/^[ \t]+/gm, "
       import { onFirstMouse } from "../lib/pointer";
 
       hoverFx();
-      // Cursor trail and click splash. Fetched on the first real mouse move, so touch and reduced
-      // motion never load them.
+      // Click splash. Fetched on the first real mouse move, so touch and reduced
+      // motion never load it.
       onFirstMouse(() => import("../lib/paint-fx").then((m) => m.paintFx()));
     </script>
   </body>

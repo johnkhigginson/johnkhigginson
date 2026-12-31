@@ -141,8 +141,8 @@ Boxed content uses `.card` (`src/styles/global.css`): a plain cream box.
 - A `view()` timeline measures against the nearest scroll container. Use `overflow: clip`, not `hidden`, around anything with one.
 - Every animation sits inside `@media (prefers-reduced-motion: no-preference)`. Scroll effects also sit inside `@supports (animation-timeline: view())`. Without support, or with reduced motion, the page is static and complete.
 - Animate `translate`, `scale`, `transform` and `opacity`. No layout properties. The one exception is `clip-path`, for the paint front on stripe bands. `translate` and `scale` belong to entrance and scroll animations, so hover uses `transform` on any element that has them.
-- No scroll-jacking. No full-page shaders or canvas backgrounds. The one canvas is the mouse paint layer, which is empty and hidden unless paint is moving.
-- JS stays minimal and optional: the email copy button, the contact form, the hover effects, the mouse paint, the golf tee, day and night. Each one works, or degrades to final content, without animation.
+- No scroll-jacking. No full-page shaders or canvas backgrounds. The only canvases are for the click splash. They are built on the first click and hidden unless paint is moving.
+- JS stays minimal and optional: the email copy button, the contact form, the hover effects, the click splash, the golf tee, day and night. Each one works, or degrades to final content, without animation.
 - Page transitions use `@view-transition` and turn off under reduced motion.
 - Color changes on hover and focus stay under reduced motion. Only movement and timed transitions are gated.
 - Hover-driven movement (lift, sweep, underline draw, arrow nudge) sits inside `@media (hover: hover) and (pointer: fine)`. Colour-only hover changes and every `:focus-visible` rule stay outside it. Movement transitions sit inside the no-preference query and use `cubic-bezier(0.22, 1, 0.36, 1)`.
@@ -180,12 +180,11 @@ Boxed content uses `.card` (`src/styles/global.css`): a plain cream box.
 - Nothing lights or bends a band until its paint is finished (`src/lib/painted.ts`).
 - Reduced motion and print: fully drawn.
 
-### Mouse paint
+### Click splash
 
 - `src/lib/paint-fx.ts` and `paint-layer.ts`. Mouse only, off under reduced motion, loaded on the first mouse move. Runs on the shared loop.
-- Trail: a brushed rust, orange and gold ribbon with a thin paper rim, above about 130px/s. At most 260px long and 700ms old. The tail splits into bristles. Solid paint only. It follows real mouse movement, never scrolling.
 - Splash: a click on open page bursts 26 flecks of 10 to 18px in rust, orange, gold and blue (paper instead of blue on dark surfaces). Never on controls, drags, text selection or keyboard clicks.
-- Paint does not fade by opacity, because half-clear gold on cream reads as peach. It thins, splits into bristles and shrinks.
+- Paint does not fade by opacity, because half-clear gold on cream reads as peach. It shrinks.
 
 ### Hidden tee
 
@@ -218,7 +217,7 @@ Boxed content uses `.card` (`src/styles/global.css`): a plain cream box.
 - `src/components/Stripes.astro`: hero, rule and footer stripe bands.
 - `src/components/Golf.astro`: the hidden tee.
 - `src/lib/stripe-paint.ts`, `painted.ts`: paint fallback and the "is it painted" check.
-- `src/lib/paint-fx.ts`, `paint-layer.ts`: cursor trail and click splash.
+- `src/lib/paint-fx.ts`, `paint-layer.ts`: click splash.
 - `src/lib/sky-head.js`: day and night.
 - `src/lib/hover.ts`: the check for hover motion. `src/lib/pointer.ts`: the shared tracker and loop.
 - `src/lib/stripe-bend.ts`: the stripe bend. `src/lib/flecks.ts`: its flecks of light. `src/lib/hover-fx.ts`: light, tilt and magnet.

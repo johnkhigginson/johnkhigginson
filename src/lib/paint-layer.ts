@@ -1,7 +1,7 @@
 // Small fixed canvases for brushed paint, each just big enough for what it shows and moved to it by
 // transform. A full-screen canvas would upload the whole viewport on every frame.
-// Paint is solid color: half-clear or speckled gold on cream reads as peach. It thins, splits into
-// bristles and shrinks instead. No patterns, filters or readbacks.
+// Paint is solid color: half-clear or speckled gold on cream reads as peach. It shrinks
+// instead. No patterns, filters or readbacks.
 
 export const PAINT = ["#D8412E", "#EC6F2D", "#F39A35", "#2A5A8C", "#FBF6EC"] as const;
 

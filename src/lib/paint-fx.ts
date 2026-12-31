@@ -1,24 +1,8 @@
-// Two bits of brushed paint that follow the mouse, on the shared pointer loop (pointer.ts):
-// a short three-color ribbon behind a moving cursor, and a splash of flecks on a click.
+// A splash of brushed paint flecks on a click, on the shared pointer loop (pointer.ts).
 // Loaded on the first real mouse move, so touch and reduced motion never fetch it.
 import { hoverMotion } from "./hover";
 import { paintTile, PAINT } from "./paint-layer";
-import { add, wake, pointer, type Effect } from "./pointer";
-
-/** Cursor speed (px/s) that starts laying paint. Ordinary movement clears it. */
-const SPEED = 130;
-/** The trail is at most this old and this long. */
-const LIFE = 700;
-const LENGTH = 260;
-/** Cursor samples kept, one per frame. */
-const POINTS = 64;
-/** Curve steps between two samples. */
-const SUB = 2;
-/** Width of each of the three lanes at the head. */
-const LANE = 8;
-
-/** The trail's canvas. Holds the longest ribbon in any direction. */
-const TILE = 360;
+import { add, wake, type Effect } from "./pointer";
 
 const BURST = 26;
 /** Clicks that can be in the air at once. */
@@ -79,192 +63,8 @@ function sprites() {
 }
 
 export function paintFx() {
-  const ribbon = paintTile(TILE, TILE);
-  const { ctx } = ribbon;
   let scrollX = window.scrollX;
   let scrollY = window.scrollY;
-
-  // ---------- Trail ----------
-  // Samples are in viewport px, so only the mouse can add paint. Scrolling moves nothing here.
-  const px = new Float32Array(POINTS);
-  const py = new Float32Array(POINTS);
-  const pt = new Float64Array(POINTS);
-  const starts = new Uint8Array(POINTS);
-  const ages = new Float32Array(POINTS);
-  let count = 0;
-  let lastX = NaN;
-  let lastY = NaN;
-  let lastT = 0;
-  let broken = true;
-  let muted = false;
-
-  document.addEventListener("pointerover", (event) => {
-    muted = !!(event.target as Element).closest?.("input, textarea, select, iframe, .card--still");
-  });
-
-  /** Drops the oldest samples. */
-  function drop(n: number) {
-    px.copyWithin(0, n, count);
-    py.copyWithin(0, n, count);
-    pt.copyWithin(0, n, count);
-    starts.copyWithin(0, n, count);
-    count -= n;
-  }
-
-  function push(x: number, y: number, t: number, start: boolean) {
-    if (count === POINTS) drop(1);
-    px[count] = x;
-    py[count] = y;
-    pt[count] = t;
-    starts[count] = start ? 1 : 0;
-    count++;
-  }
-
-  function sample(now: number) {
-    if (!pointer.on) {
-      lastT = 0;
-      broken = true;
-      return;
-    }
-    const { x, y } = pointer;
-    const span = now - lastT;
-    const fresh = !lastT || span > 120;
-    const dist = fresh ? 0 : Math.hypot(x - lastX, y - lastY);
-    if (!fresh && !dist) return;
-    if (fresh || dist > 300 || muted) broken = true;
-    else if ((dist / Math.max(8, span)) * 1000 > SPEED) {
-      if (broken || !count) push(lastX, lastY, now, true);
-      push(x, y, now, false);
-      broken = false;
-    } else broken = true;
-    lastX = x;
-    lastY = y;
-    lastT = now;
-  }
-
-  // The smoothed stroke being drawn: position, normal and age (0 fresh to 1 gone) for each step.
-  const STEPS = POINTS * SUB + 1;
-  const sx = new Float32Array(STEPS);
-  const sy = new Float32Array(STEPS);
-  const nx = new Float32Array(STEPS);
-  const ny = new Float32Array(STEPS);
-  const su = new Float32Array(STEPS);
-  let steps = 0;
-
-  const curve = (p0: number, p1: number, p2: number, p3: number, t: number) =>
-    0.5 * (2 * p1 + (p2 - p0) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t + (3 * p1 - p0 - 3 * p2 + p3) * t * t * t);
-
-  /** Smooths samples from..to into the step buffers, newest last. */
-  function smooth(from: number, to: number) {
-    steps = 0;
-    for (let i = from; i < to; i++) {
-      const a = i > from ? i - 1 : from;
-      const d = i + 2 <= to ? i + 2 : to;
-      for (let s = i === from ? 0 : 1; s <= SUB; s++) {
-        const t = s / SUB;
-        sx[steps] = curve(px[a], px[i], px[i + 1], px[d], t);
-        sy[steps] = curve(py[a], py[i], py[i + 1], py[d], t);
-        su[steps] = ages[i] + (ages[i + 1] - ages[i]) * t;
-        steps++;
-      }
-    }
-    for (let i = 0; i < steps; i++) {
-      const a = i ? i - 1 : 0;
-      const b = i < steps - 1 ? i + 1 : i;
-      const run = Math.hypot(sx[b] - sx[a], sy[b] - sy[a]) || 1;
-      nx[i] = -(sy[b] - sy[a]) / run;
-      ny[i] = (sx[b] - sx[a]) / run;
-    }
-  }
-
-  /**
-   * One strand of the brush: a solid shape that narrows to nothing where its age reaches `end`.
-   * Strands end at different ages, so the tail splits into bristles.
-   */
-  function strand(color: string, side: number, width: number, end: number) {
-    let first = steps - 1;
-    while (first > 0 && su[first - 1] < end) first--;
-    if (steps - first < 2) return;
-    ctx.beginPath();
-    for (let pass = 1; pass >= -1; pass -= 2) {
-      for (let k = first; k < steps; k++) {
-        // Out along one edge, back along the other.
-        const i = pass > 0 ? k : steps - 1 - (k - first);
-        const u = Math.min(1, su[i] / end);
-        const off = side * (1 - 0.45 * su[i]) + pass * (width / 2) * (1 - u * u * u);
-        ctx.lineTo(sx[i] + nx[i] * off, sy[i] + ny[i] * off);
-      }
-    }
-    ctx.fillStyle = color;
-    ctx.fill();
-  }
-
-  /** Rounds off the leading end of the newest stroke, where the brush still touches. */
-  function head() {
-    const i = steps - 1;
-    const u = su[i];
-    const ahead = Math.atan2(-nx[i], ny[i]);
-    for (let c = 0; c < 3; c++) {
-      const off = (c - 1) * LANE * (1 - 0.45 * u);
-      ctx.beginPath();
-      ctx.arc(sx[i] + nx[i] * off, sy[i] + ny[i] * off, (LANE / 2) * Math.max(0, 1 - u), ahead - Math.PI / 2, ahead + Math.PI / 2);
-      ctx.fillStyle = PAINT[c];
-      ctx.fill();
-    }
-  }
-
-  function trail(now: number) {
-    let old = 0;
-    while (old < count && now - pt[old] > LIFE) old++;
-    if (old) drop(old);
-    if (count < 2) return;
-    // Age by time or by distance back from the head, whichever is further along. The box around
-    // what still shows places the canvas.
-    let back = 0;
-    let left = px[count - 1];
-    let right = left;
-    let top = py[count - 1];
-    let bottom = top;
-    for (let i = count - 1; i >= 0; i--) {
-      if (i < count - 1) {
-        const run = Math.hypot(px[i + 1] - px[i], py[i + 1] - py[i]);
-        if (back < LENGTH) {
-          // Up to where the length runs out, part way along this piece if need be.
-          const t = run ? Math.min(1, (LENGTH - back) / run) : 0;
-          const x = px[i + 1] + (px[i] - px[i + 1]) * t;
-          const y = py[i + 1] + (py[i] - py[i + 1]) * t;
-          left = Math.min(left, x);
-          right = Math.max(right, x);
-          top = Math.min(top, y);
-          bottom = Math.max(bottom, y);
-        }
-        back += run;
-      }
-      ages[i] = Math.min(1, Math.max((now - pt[i]) / LIFE, back / LENGTH));
-    }
-    ribbon.place((left + right - TILE) / 2, (top + bottom - TILE) / 2);
-    let from = 0;
-    for (let i = 1; i <= count; i++) {
-      if (i < count && !starts[i]) continue;
-      if (i - from > 1) {
-        smooth(from, i - 1);
-        // A thin paper rim underneath, so the ribbon still reads over the stripes themselves.
-        strand(PAINT[4], 0, LANE * 3 + 4, 0.6);
-        strand(PAINT[0], -LANE, LANE + 0.5, 0.86);
-        strand(PAINT[1], 0, LANE + 0.5, 0.95);
-        strand(PAINT[2], LANE, LANE + 0.5, 0.8);
-        // Bristle marks in the body, then the loose hairs that outlast it.
-        strand(PAINT[2], -2, 1.4, 0.7);
-        strand(PAINT[0], 3, 1.4, 0.6);
-        strand(PAINT[0], -LANE * 1.75, 1.8, 1);
-        strand(PAINT[1], -LANE * 0.55, 2, 1);
-        strand(PAINT[2], LANE * 0.6, 1.8, 0.98);
-        strand(PAINT[1], LANE * 1.75, 1.5, 0.9);
-        if (i === count) head();
-      }
-      from = i;
-    }
-  }
 
   // ---------- Splash ----------
   const art = sprites();
@@ -363,25 +163,16 @@ export function paintFx() {
       scrollY = window.scrollY;
     },
     step(dt) {
-      const now = performance.now();
-      sample(now);
-      if (!count && !flying) return false;
-      trail(now);
       if (flying) flecks(dt);
-      // A lone leftover sample draws nothing.
-      ribbon.show(count > 1);
-      return flying > 0 || count > 0;
+      return flying > 0;
     },
     reset() {
-      count = flying = 0;
+      flying = 0;
       for (const b of bursts) {
         b.flying = 0;
         b.flecks.forEach((f) => (f.live = false));
         b.tile.show(false);
       }
-      ribbon.show(false);
-      lastT = 0;
-      broken = true;
     },
   };
   add(effect);

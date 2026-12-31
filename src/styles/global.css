@@ -325,7 +325,7 @@ body::after {
   transform-origin: 0 0;
   will-change: transform, opacity;
 }
-/* Brushed paint behind the mouse and from clicks (src/lib/paint-fx.ts). Under the sticky header. */
+/* Brushed paint from clicks (src/lib/paint-fx.ts). Under the sticky header. */
 .paint-layer {
   position: fixed;
   left: 0;
