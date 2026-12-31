@@ -2,6 +2,7 @@ import { defineConfig } from "astro/config";
 import { unified } from "@astrojs/markdown-remark";
 import sitemap from "@astrojs/sitemap";
 import rehypeAi from "./src/lib/rehype-ai.mjs";
+import externalLinks from "./src/lib/external-links.mjs";
 
 // Pages that set `noindex` in Base.astro must stay out of the sitemap.
 const noindexPaths = ["/resume"];
@@ -20,6 +21,7 @@ export default defineConfig({
   build: { format: "file" },
   markdown: { processor: unified({ rehypePlugins: [rehypeAi] }) },
   integrations: [
+    externalLinks(),
     sitemap({
       filter: (page) => {
         const { pathname } = clean(page);
