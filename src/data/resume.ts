@@ -14,7 +14,7 @@ export const resume = {
     { label: "linkedin.com/in/johnkhigginson", href: "https://linkedin.com/in/johnkhigginson" },
   ],
   summary:
-    "I co-own Smartly Done and lead its engineering. I scope the work with the client, design the system, and ship it. I have 7 years of building production software, with client work in healthcare, real estate, financial services, ecommerce, and government. In 2026 I designed a self-hosted system where a team of AI agents works behind credential brokers and a human approval gate, and built most of the Smartly Done product suite.",
+    "I co-own Smartly Done and lead its engineering. I scope the work with the client, design the system, and ship it. I have 7 years of building production software, with client work in healthcare, real estate, financial services, ecommerce, and government. In 2026 I designed a self-hosted system where a team of AI agents works behind credential brokers and a human approval gate, and helped build the Smartly Done product suite.",
   aiWork: [
     {
       lead: "Multi-agent operations platform.",

@@ -25,6 +25,6 @@ export const smartlyDone = {
     { name: "Growth", text: "Local search ranking maps and Google AI Overview checks.", href: "https://growth.smartlydone.com" },
     { name: "Domains", text: "Manage your domains and view, change, and check their DNS records.", href: "https://domains.smartlydone.com" },
     { name: "Tasks", text: "Our task tracker, with a documented API so other tools can work with it." },
-    { name: "Account", text: "One sign-in for the whole suite, with organizations, members, and invites." },
+    { name: "Account", text: "One sign-in for the whole suite, with organizations, members, and invites.", href: "https://account.smartlydone.com" },
   ],
 };
