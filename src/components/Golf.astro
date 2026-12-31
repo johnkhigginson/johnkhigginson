@@ -1,7 +1,34 @@
 ---
 // A tee hidden on the footer stripes. Press it and the ball arcs across the page into a cup, then a
-// flag goes up. A zero-height strip between the stripes and the footer, so nothing moves.
-// Transform and opacity only, by the Web Animations API. Under reduced motion it shows the result.
+// flag goes up and stays up for the rest of the tab. A zero-height strip between the stripes and the
+// footer, so nothing moves. Transform and opacity only, by the Web Animations API. Under reduced
+// motion it shows the result.
+
+// The pennant is the three stripes, brushed: a shared wave, a slight taper, ragged fibre edges and
+// a dry-brush fly end. Drawn once at build time, 1 unit per CSS pixel so the grain tiles match.
+let seed = 11;
+const rnd = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
+const at = (x: number, y: number, len: number) => {
+  const mid = 21;
+  const taper = 1 - 0.36 * (x / len);
+  const wave = 3.4 * Math.sin((x / 58) * Math.PI * 2) * Math.min(1, x / 16);
+  return `${x.toFixed(1)} ${(mid + (y - mid) * taper + wave + (x ? (rnd() - 0.5) * 0.9 : 0)).toFixed(1)}`;
+};
+const band = (y: number, len: number) => {
+  const h = 10;
+  const run = Array.from({ length: 19 }, (_, i) => ((len - 5) * i) / 18);
+  const tip = [[-1, 0.4], [-5, 2.4], [0, 3.6], [-3, 5.4], [1, 6.8], [-6, 7.8], [-1, 9.4]];
+  return `M${[
+    ...run.map((x) => at(x, y, len)),
+    ...tip.map(([dx, dy]) => at(len + dx, y + dy, len)),
+    ...run.reverse().map((x) => at(x, y + h, len)),
+  ].join("L")}Z`;
+};
+const pennant = [
+  { fill: "var(--rust)", d: band(4.5, 56) },
+  { fill: "var(--orange)", d: band(16, 63) },
+  { fill: "var(--gold)", d: band(27.5, 52) },
+];
 ---
 
 <div class="golf">
@@ -9,9 +36,39 @@
     <span class="peg" aria-hidden="true"></span>
     <span class="rest" aria-hidden="true"></span>
   </button>
-  <span class="cup" aria-hidden="true"></span>
+  <!-- A cut in the band: the stripes show in the far wall of the hole. -->
+  <svg class="cup" viewBox="0 0 44 16" aria-hidden="true">
+    <clipPath id="golf-hole"><ellipse cx="22" cy="8" rx="19.5" ry="6" /></clipPath>
+    <ellipse cx="22" cy="8" rx="21.5" ry="7.5" fill="var(--paper)" />
+    <g clip-path="url(#golf-hole)">
+      <rect width="44" height="16" fill="var(--rust)" />
+      <ellipse cx="22" cy="9.8" rx="19.5" ry="6" fill="var(--orange)" />
+      <ellipse cx="22" cy="11.4" rx="19.5" ry="6" fill="var(--gold)" />
+      <ellipse cx="22" cy="13" rx="19.5" ry="6" fill="#0e2242" />
+    </g>
+  </svg>
   <span class="flag" aria-hidden="true">
-    <span class="pennant"></span>
+    <svg class="pennant" viewBox="0 0 66 42">
+      <pattern id="golf-speck" patternUnits="userSpaceOnUse" width="128" height="128">
+        <image href="/textures/speckle.png" width="128" height="128" />
+      </pattern>
+      <pattern id="golf-brush" patternUnits="userSpaceOnUse" width="512" height="48">
+        <image href="/textures/brush.png" width="512" height="48" />
+      </pattern>
+      {pennant.map((b) => (
+        <g>
+          <path d={b.d} fill={b.fill} />
+          <path d={b.d} fill="url(#golf-brush)" />
+          <path d={b.d} fill="url(#golf-speck)" />
+        </g>
+      ))}
+      <!-- Light on the crest of the wave, shade in the trough. -->
+      <clipPath id="golf-cloth">{pennant.map((b) => <path d={b.d} />)}</clipPath>
+      <g clip-path="url(#golf-cloth)">
+        <path d="M9 0h9c-4 14 2 28-3 42h-9c5-14-1-28 3-42z" fill="#fbf6ec" opacity="0.13" />
+        <path d="M37 0h11c-4 14 2 28-3 42h-11c5-14-1-28 3-42z" fill="#1e2a38" opacity="0.11" />
+      </g>
+    </svg>
   </span>
   <span class="shot" aria-hidden="true"><span class="rise-y"><span class="ball"></span></span></span>
   <span class="status" role="status"></span>
@@ -40,39 +97,43 @@
   .tee[hidden] {
     display: none;
   }
+  /* Cream ring with an ink edge, so it shows on the gold band and on the blue base. */
   .tee:focus-visible {
     outline: 2px solid var(--bg);
     outline-offset: -2px;
+    box-shadow: 0 0 0 2px var(--ink);
     border-radius: 8px;
   }
-  /* A gold tee (3.23:1 on the blue base) with a small ball on it. Its foot is 6px above the footer. */
+  /* A brushed gold tee (3.23:1 on the blue base) with a small ball on it. Its foot is 6px above the
+     footer. */
   .peg {
     position: absolute;
-    left: 17px;
+    left: 16px;
     bottom: 12px;
-    width: 10px;
-    height: 13px;
-    background: var(--gold);
-    clip-path: polygon(0 0, 100% 0, 65% 28%, 58% 100%, 42% 100%, 35% 28%);
+    width: 12px;
+    height: 14px;
+    background: url("/textures/speckle.png") 0 0 / 128px 128px, var(--gold);
+    clip-path: polygon(0 0, 100% 0, 96% 12%, 67% 36%, 59% 100%, 41% 100%, 33% 36%, 4% 12%);
   }
-  /* A solid golf ball: paper lit from the top left, cream and a little blue in the shade, a thin blue
-     edge and a few dimples. */
+  /* A solid golf ball: paper lit from the top left, blue in the shade, a blue edge and a few
+     dimples. The edge and the small shadow keep it clear on cream. */
   .rest,
   .ball {
     border-radius: 50%;
-    border: 1px solid var(--teal);
+    border: 1.5px solid var(--teal);
     background:
-      radial-gradient(circle at 56% 38%, color-mix(in srgb, var(--teal) 45%, var(--bg)) 0 7%, transparent 10%),
-      radial-gradient(circle at 72% 56%, color-mix(in srgb, var(--teal) 45%, var(--bg)) 0 7%, transparent 10%),
-      radial-gradient(circle at 48% 68%, color-mix(in srgb, var(--teal) 45%, var(--bg)) 0 7%, transparent 10%),
-      radial-gradient(circle at 35% 30%, var(--paper) 0 45%, var(--bg) 62%, color-mix(in srgb, var(--teal) 30%, var(--bg)) 100%);
+      radial-gradient(circle at 56% 36%, color-mix(in srgb, var(--teal) 60%, var(--bg)) 0 7%, transparent 11%),
+      radial-gradient(circle at 73% 56%, color-mix(in srgb, var(--teal) 60%, var(--bg)) 0 7%, transparent 11%),
+      radial-gradient(circle at 46% 69%, color-mix(in srgb, var(--teal) 60%, var(--bg)) 0 7%, transparent 11%),
+      radial-gradient(circle at 34% 30%, #fff 0 22%, var(--paper) 42%, color-mix(in srgb, var(--teal) 18%, var(--bg)) 66%, color-mix(in srgb, var(--teal) 55%, var(--bg)) 100%);
+    box-shadow: 0 1px 3px rgba(30, 42, 56, 0.45);
   }
   .rest {
     position: absolute;
-    left: 16px;
-    bottom: 24px;
-    width: 12px;
-    height: 12px;
+    left: 15.5px;
+    bottom: 25px;
+    width: 13px;
+    height: 13px;
   }
   .golf :is(.cup, .flag, .shot) {
     position: absolute;
@@ -81,32 +142,46 @@
     pointer-events: none;
   }
   .cup {
-    left: calc(12% - 18px);
-    top: -12px;
-    width: 36px;
-    height: 12px;
-    border-radius: 50%;
-    background: #050509;
-    box-shadow: 0 0 0 2px var(--paper);
+    left: calc(12% - 22px);
+    top: -14px;
+    width: 44px;
+    height: 16px;
   }
-  /* Ink pole standing in the cup, with a three-stripe pennant. */
+  /* A slim blue pin with a cream edge, so it holds on the blue base, with a gold cap. */
   .flag {
     left: calc(12% - 1.5px);
-    top: -108px;
+    /* Short enough to stand under the closing buttons on phones. */
+    top: -96px;
     width: 3px;
-    height: 102px;
-    background: var(--ink);
+    height: 90px;
+    border-radius: 2px;
+    background: var(--teal);
+    box-shadow: 0 0 0 1px var(--paper);
     transform-origin: bottom;
+  }
+  .flag::before {
+    content: "";
+    position: absolute;
+    left: -2.5px;
+    top: -6px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--gold);
+    border: 1.5px solid var(--teal);
   }
   .pennant {
     position: absolute;
     left: 3px;
-    top: 0;
-    width: 48px;
-    height: 32px;
-    background: linear-gradient(var(--rust) 0 33.3%, var(--orange) 0 66.6%, var(--gold) 0);
-    clip-path: polygon(0 0, 100% 50%, 0 100%);
+    top: -1px;
+    width: 66px;
+    height: 42px;
+    overflow: visible;
     transform-origin: left;
+  }
+  /* The ball is in: the cup and flag stay. */
+  .golf.is-holed :is(.cup, .flag) {
+    opacity: 1;
   }
   .shot {
     left: -11px;
@@ -156,59 +231,73 @@
 <script>
   const golf = document.querySelector<HTMLElement>(".golf");
   if (golf && "animate" in golf) {
-    const q = (s: string) => golf.querySelector<HTMLElement>(s)!;
+    const q = <T extends Element = HTMLElement>(s: string) => golf.querySelector<T>(s)!;
     const tee = q(".tee");
     const rest = q(".rest");
-    const cup = q(".cup");
+    const cup = q<SVGElement>(".cup");
     const flag = q(".flag");
-    const pennant = q(".pennant");
+    const pennant = q<SVGElement>(".pennant");
     const shot = q(".shot");
     const lift = q(".rise-y");
     const ball = q(".ball");
     const status = q(".status");
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const KEY = "golf-holed";
     let running: Animation[] = [];
     let dabs: HTMLElement[] = [];
     let timer = 0;
     let busy = false;
+    let width = window.innerWidth;
 
+    // Remembered for this tab. Storage can be blocked, and then it lasts for this page view.
+    const hole = () => {
+      golf.classList.add("is-holed");
+      try {
+        sessionStorage.setItem(KEY, "1");
+      } catch {}
+    };
+    try {
+      if (sessionStorage.getItem(KEY)) golf.classList.add("is-holed");
+    } catch {}
+
+    // Clears the shot and puts a ball back on the tee. A holed cup and flag are left alone.
     const reset = () => {
       clearTimeout(timer);
       running.forEach((a) => a.cancel());
       running = [];
       dabs.forEach((d) => d.remove());
       dabs = [];
-      for (const el of [rest, cup, flag, shot]) el.style.cssText = "";
+      rest.style.cssText = "";
       busy = false;
     };
 
-    const run = (el: HTMLElement, frames: Keyframe[], options: KeyframeAnimationOptions) => {
+    const run = (el: Element, frames: Keyframe[], options: KeyframeAnimationOptions) => {
       running.push(el.animate(frames, { fill: "both", ...options }));
     };
 
     const play = () => {
       if (busy) return;
       reset();
-      busy = true;
       status.textContent = "";
+      if (reduce.matches) {
+        hole();
+        // A beat later, so a repeat press is announced again.
+        timer = window.setTimeout(() => (status.textContent = "In the hole."), 100);
+        return;
+      }
+      busy = true;
+      const replay = golf.classList.contains("is-holed");
       const origin = golf.getBoundingClientRect();
       const from = rest.getBoundingClientRect();
-      const hole = cup.getBoundingClientRect();
+      const target = cup.getBoundingClientRect();
       // Ball centre at the tee and in the cup, from the strip's left edge and top.
       const x0 = from.left + from.width / 2 - origin.left;
       const y0 = from.top + from.height / 2 - origin.top;
-      const x1 = hole.left + hole.width / 2 - origin.left;
+      const x1 = target.left + target.width / 2 - origin.left;
       const y1 = -12;
-
-      if (reduce.matches) {
-        rest.style.opacity = "0";
-        cup.style.opacity = flag.style.opacity = shot.style.opacity = "1";
-        shot.style.transform = `translate(${x1}px, ${y1}px)`;
-        status.textContent = "In the hole.";
-        timer = window.setTimeout(reset, 2500);
-        return;
-      }
-
+      // Saved now, so a resize or reload mid-shot still ends with the flag up. The animations below
+      // cover this state until their turn.
+      hole();
       // As high as the screen allows, up to 320px.
       const peak = Math.max(40, Math.min(window.innerHeight * 0.45, 320, from.top - 16));
       const apex = Math.min(y0, y1) - peak;
@@ -218,10 +307,10 @@
       const up = "cubic-bezier(0.33, 0.67, 0.67, 1)";
       const fall = "cubic-bezier(0.33, 0, 0.67, 0.33)";
 
-      // Tee dips, cup opens.
+      // Tee dips, cup opens (first time only).
       run(tee, [{ transform: "none" }, { transform: "translateY(3px)" }, { transform: "none" }], { duration: 180, fill: "none" });
       rest.style.opacity = "0";
-      run(cup, [{ opacity: 0, transform: "scaleX(0)" }, { opacity: 1, transform: "scaleX(1)" }], { duration: 180 });
+      if (!replay) run(cup, [{ opacity: 0, transform: "scaleX(0)" }, { opacity: 1, transform: "scaleX(1)" }], { duration: 180 });
       run(shot, [{ opacity: 1 }, { opacity: 1 }], { duration: 2150 });
 
       // Across: steady. Up and down: a parabola. One spin, a little bigger at the top.
@@ -274,19 +363,22 @@
         fill: "forwards",
       });
 
-      // The flag goes up while the ball is still in the air, then flutters twice.
-      run(flag, [
-        { opacity: 0, transform: "scaleY(0)" },
-        { opacity: 1, transform: "scaleY(1.08)", offset: 0.75 },
-        { opacity: 1, transform: "none" },
-      ], { duration: 350, delay: 900 });
+      // The flag goes up while the ball is still in the air, then flutters as it drops. On a replay
+      // it is already up.
+      if (!replay) {
+        run(flag, [
+          { opacity: 0, transform: "scaleY(0)" },
+          { opacity: 1, transform: "scaleY(1.08)", offset: 0.75 },
+          { opacity: 1, transform: "none" },
+        ], { duration: 350, delay: 900 });
+      }
       run(pennant, [
         { transform: "none" },
-        { transform: "scaleX(0.7) skewY(9deg)" },
+        { transform: "scaleX(0.8) skewY(8deg)" },
         { transform: "none" },
-        { transform: "scaleX(0.75) skewY(-8deg)" },
+        { transform: "scaleX(0.85) skewY(-7deg)" },
         { transform: "none" },
-      ], { duration: 650, delay: 2150 });
+      ], { duration: 750, delay: 2150, fill: "none" });
 
       timer = window.setTimeout(() => {
         status.textContent = "In the hole.";
@@ -295,7 +387,15 @@
     };
 
     tee.addEventListener("click", play);
-    window.addEventListener("resize", () => busy && reset());
+    // A new width moves the tee and cup, so end the shot. Height alone changes when a phone's
+    // address bar slides.
+    window.addEventListener("resize", () => {
+      if (window.innerWidth === width) return;
+      width = window.innerWidth;
+      if (!busy) return;
+      reset();
+      status.textContent = "In the hole.";
+    });
     tee.hidden = false;
   }
 </script>

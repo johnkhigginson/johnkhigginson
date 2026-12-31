@@ -188,8 +188,13 @@ Boxed content uses `.card` (`src/styles/global.css`): a plain cream box.
 
 ### Hidden tee
 
-- `Golf.astro`, on the home page footer stripes. A real button, 44px, with its own cream focus ring. Hidden without script.
-- About 2.9s by the Web Animations API. A polite status says "In the hole." Reduced motion shows the result with no flight.
+- `Golf.astro`, on the home page footer stripes. A real button, 44px, with a cream focus ring edged in ink. Hidden without script.
+- About 3s by the Web Animations API. A polite status says "In the hole."
+- The cup, pin and flag then stay. `sessionStorage` (`golf-holed`) brings them back after a reload or a return to the home page in the same tab. A ball returns to the tee, and a replay leaves the flag standing.
+- Flag: the rust, orange and gold bands as a brushed pennant with a slight wave, ragged fly ends and the speckle and brush tiles. Pin: slim blue with a cream edge and a gold cap. Cup: a cut in the blue band that shows the three stripes in its far wall.
+- The flag now stays, so the pin is short enough to stand clear of the closing buttons at every width.
+- Ball: paper with a blue edge and a small shadow, so it reads on cream.
+- Reduced motion shows the cup and flag at once, with no flight or flutter. A change of width mid-shot ends it the same way.
 
 ### Day and night
 
