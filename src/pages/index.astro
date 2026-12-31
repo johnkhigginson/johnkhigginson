@@ -28,6 +28,9 @@ const principles = [
 
 <Base sky golf>
   <section class="hero">
+    <div class="sky-haze" aria-hidden="true" hidden><i></i></div>
+    <div class="sky-flash" aria-hidden="true" hidden></div>
+    <div class="sky-sheen" aria-hidden="true" hidden><i></i></div>
     <div class="wrap hero-top">
       <div>
         <p class="eyebrow rise">John K Higginson, co-owner and engineering lead</p>
@@ -58,6 +61,11 @@ const principles = [
           I've scoped, designed, and shipped client work in healthcare, real estate, financial services, ecommerce, and
           government.
         </p>
+      </div>
+      <div class="wrap sky-note" hidden>
+        <span class="sky-says"></span>
+        <button class="sky-pause" type="button" hidden>Pause</button>
+        <a href="https://open-meteo.com/"><span class="sky-by">Weather data by </span>Open-Meteo.com</a>
       </div>
     </Stripes>
   </section>
@@ -136,6 +144,7 @@ const principles = [
 </Base>
 
 <script>
+  import "../lib/weather";
   import { painted } from "../lib/painted";
   import { bend } from "../lib/stripe-bend";
   import "../lib/stripe-paint";
@@ -310,6 +319,170 @@ const principles = [
     display: flex;
     flex-wrap: wrap;
     gap: 0.75rem;
+  }
+
+  /* ---------- Weather ----------
+     weather.ts shows these. Snow, rain and sun are drawn on a canvas it adds behind everything else. */
+  .hero :global(.sky-canvas) {
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: -1;
+    pointer-events: none;
+  }
+  .sky-haze,
+  .sky-flash,
+  .sky-sheen {
+    position: absolute;
+    left: 0;
+    right: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+  .sky-haze[hidden],
+  .sky-flash[hidden],
+  .sky-sheen[hidden],
+  .sky-note[hidden],
+  .sky-pause[hidden] {
+    display: none;
+  }
+  /* Soft cloud shapes broken up by the paper grain. The grain lets about a ninth of the color
+     through, so the average behind small text stays under 0.05. Height is set by weather-fx.ts. */
+  .sky-haze {
+    top: 0;
+    z-index: -1;
+    opacity: calc(0.4 * var(--haze, 0));
+    --cloud: var(--teal);
+  }
+  .sky-haze i {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: -180px;
+    right: -180px;
+    background:
+      radial-gradient(ellipse 22% 34% at 74% 18%, var(--cloud) 30%, transparent),
+      radial-gradient(ellipse 18% 26% at 90% 34%, var(--cloud) 30%, transparent),
+      radial-gradient(ellipse 26% 22% at 48% 6%, var(--cloud) 20%, transparent),
+      radial-gradient(ellipse 20% 24% at 12% 12%, var(--cloud) 10%, transparent);
+    -webkit-mask: var(--grain) 0 0 / 180px 180px;
+    mask: var(--grain) 0 0 / 180px 180px;
+  }
+  /* Fog is one even bank, denser toward the stripes. */
+  .sky-haze.is-fog i {
+    background: linear-gradient(transparent, color-mix(in srgb, var(--cloud) 55%, transparent) 45%, var(--cloud));
+  }
+  :global(html:is([data-sky="dusk"], [data-sky="night"])) .sky-haze {
+    opacity: calc(0.3 * var(--haze, 0));
+    --cloud: #ebd3bb;
+  }
+  /* One soft glow in the empty top right corner. weather-fx.ts plays it. */
+  .sky-flash {
+    top: 0;
+    height: 60%;
+    z-index: -1;
+    opacity: 0;
+    background: radial-gradient(ellipse 45% 80% at 85% 0%, #ebd3bb, transparent 70%);
+  }
+  /* A cream sheen that crosses the bands. Place and height are set by weather-fx.ts. */
+  .sky-sheen {
+    z-index: 1;
+  }
+  .sky-sheen i {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    background: linear-gradient(100deg, transparent 42%, rgba(251, 246, 236, 0.3) 50%, transparent 58%);
+    transform: translateX(-100%);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sky-haze i {
+      animation: sky-drift 40s ease-in-out infinite alternate;
+    }
+    .sky-sheen i {
+      animation: sky-sheen 14s linear infinite;
+    }
+    .hero:global(.sky-paused) :is(.sky-haze, .sky-sheen) i {
+      animation-play-state: paused;
+    }
+  }
+  @keyframes sky-drift {
+    from { transform: translateX(-180px); }
+    to { transform: translateX(180px); }
+  }
+  @keyframes sky-sheen {
+    from { transform: translateX(-100%); }
+    40%, to { transform: translateX(100%); }
+  }
+  /* In the bottom padding of the blue base, so it moves nothing. Cream on blue is 5.98:1. */
+  .sky-note {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0.4rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    color: var(--bg);
+    font-size: 0.78rem;
+    line-height: 1.3;
+    white-space: nowrap;
+  }
+  .sky-says {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .sky-pause,
+  .sky-note a {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    white-space: pre;
+    min-height: 24px;
+  }
+  .sky-pause {
+    justify-content: center;
+    min-width: 3.5rem;
+    padding: 0 0.6rem;
+    border: 1px solid color-mix(in srgb, var(--bg) 55%, var(--teal));
+    border-radius: 999px;
+    background: transparent;
+    color: var(--bg);
+    font: inherit;
+    cursor: pointer;
+  }
+  .sky-pause:hover {
+    border-color: var(--bg);
+  }
+  .sky-note a {
+    color: var(--bg);
+    text-decoration-color: currentColor;
+    text-decoration-thickness: 1px;
+  }
+  .sky-note a:hover {
+    color: var(--paper);
+    text-decoration-thickness: 2px;
+  }
+  .hero .sky-note :focus-visible {
+    outline: 2px solid var(--bg);
+    outline-offset: 2px;
+  }
+  @media (max-width: 40rem) {
+    .sky-by {
+      display: none;
+    }
+  }
+  @media print {
+    .sky-haze,
+    .sky-flash,
+    .sky-sheen,
+    .sky-note,
+    .hero :global(.sky-canvas) {
+      display: none !important;
+    }
   }
 
   /* Night launch */

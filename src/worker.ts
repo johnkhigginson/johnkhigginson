@@ -9,9 +9,12 @@
 //   3. Sends the message to CONTACT_TO through Cloudflare Email Routing (the EMAIL binding),
 //      with Reply-To set to the sender so a reply goes straight back to them.
 //
+// GET /api/sky: sun times and weather near the visitor, see src/sky.ts.
+//
 // /api/tesla/* and /redirect: Tesla Fleet API token broker, see src/tesla.ts.
 
 import { EmailMessage } from "cloudflare:email";
+import { handleSky } from "./sky";
 import { handleTesla, type TeslaEnv } from "./tesla";
 
 interface SendEmail {
@@ -24,15 +27,18 @@ interface Env extends TeslaEnv {
   EMAIL?: SendEmail;
   CONTACT_FROM?: string;
   CONTACT_TO?: string;
+  /** Local testing only, see src/sky.ts. */
+  SKY_API?: string;
 }
 
 const LIMITS = { name: 100, email: 200, company: 120, message: 5000 };
 const EMAIL_PATTERN = /^[^\s@<>()"',;:]+@[^\s@<>()"',;:]+\.[^\s@<>()"',;:]{2,}$/;
 
 export default {
-  async fetch(request: Request, env: Env): Promise<Response> {
+  async fetch(request: Request, env: Env, ctx: { waitUntil(promise: Promise<unknown>): void }): Promise<Response> {
     const url = new URL(request.url);
     if (url.pathname === "/api/contact") return handleContact(request, env);
+    if (url.pathname === "/api/sky") return handleSky(request, env, ctx);
     const tesla = await handleTesla(request, env, url);
     if (tesla) return tesla;
     if (url.pathname.startsWith("/api/")) return json({ ok: false, error: "not_found" }, 404);

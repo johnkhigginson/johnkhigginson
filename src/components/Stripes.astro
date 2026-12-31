@@ -206,6 +206,8 @@ const hasBase = variant !== "rule";
       // Not until every band is fully painted. The hero's scroll drift does not count.
       ready: () => bands.every(painted),
       flecks: set,
+      // Only the hero sways in the wind. The others are painted by the scroll, and one hides the tee.
+      breeze: hero,
     });
   });
 </script>

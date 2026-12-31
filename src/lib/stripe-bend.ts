@@ -4,6 +4,7 @@
 // read as one smooth curve and nothing is laid out again. At rest the slices are hidden and the
 // band paints itself as usual.
 import { flecks, type Streak } from "./flecks";
+import { hoverMotion } from "./hover";
 import { pointer, watch, type Effect } from "./pointer";
 
 export interface BendOptions {
@@ -27,7 +28,16 @@ export interface BendOptions {
   onLive?(live: boolean): void;
   /** Where to put the flecks of light. They lie over the band stack. */
   flecks?: HTMLElement;
+  /** Also sway in the wind (see breeze). */
+  breeze?: boolean;
 }
+
+/** The wind, set by weather-fx.ts. side is 1 toward the right, gust eases 0 to 1 and back. */
+export const breeze = { power: 0, side: 1, gust: 0 };
+
+let windy: (x: number) => number = () => 0;
+/** How far the top band of the windy set is bent at a viewport x, in px. */
+export const heroLift = (x: number) => windy(x);
 
 /** How far above and below the stripes they start to reach for the pointer. */
 const REACH = 140;
@@ -55,6 +65,8 @@ interface Strand {
   scale: number;
   mid: number;
   prevY: number;
+  /** Where each point is pulled to. Reused every frame. */
+  targets: Float32Array;
   /** Light streaks lifted off the band's paint, so they can move on their own. */
   streaks: Streak[];
 }
@@ -150,6 +162,7 @@ function build(host: HTMLElement, amp: number, narrowest: number, lift: boolean)
     n,
     y: new Float32Array(n + 1),
     v: new Float32Array(n + 1),
+    targets: new Float32Array(n + 1),
     slices,
     drawn: [],
     left: 0,
@@ -173,6 +186,8 @@ export function bend(options: BendOptions) {
   let dust: ReturnType<typeof flecks> | null = null;
   let holderLeft = 0;
   let holderTop = 0;
+  // Built without flecks and lifted streaks, for wind where no mouse can play the stripes.
+  let bare = false;
 
   const setLive = (on: boolean) => {
     if (live === on) return;
@@ -197,6 +212,19 @@ export function bend(options: BendOptions) {
     const dx = Math.max(box.left - pointer.x, pointer.x - box.right, 0);
     return smooth(1 - Math.hypot(dx, dy) / REACH);
   };
+
+  const curve = (s: Strand, x: number) => {
+    const at = Math.max(0, Math.min(s.width, x));
+    const i = Math.min(s.n - 1, Math.floor(at / s.slice));
+    const t = Math.min(1, at / s.slice - i);
+    return (s.y[i] + (s.y[i + 1] - s.y[i]) * t) * (envelope ? envelope(at) : 1);
+  };
+  if (options.breeze) {
+    windy = (x) => {
+      const s = strands[0];
+      return live && s ? curve(s, (x - s.left) / (s.scale || 1)) : 0;
+    };
+  }
 
   const effect: Effect = {
     measure() {
@@ -236,20 +264,25 @@ export function bend(options: BendOptions) {
         unpainted = false;
         effect.reset();
       }
+      // A mouse has arrived on a set that was built for wind alone.
+      if (bare && strands.length && hoverMotion()) stale = true;
       if (stale) {
         teardown();
         effect.measure();
       }
       const pull = near();
-      if (!live && !pull) return false;
-      // Wait until the stripes are painted.
-      if (!live && options.ready && !options.ready()) return true;
+      const blow = options.breeze ? breeze.power * breeze.gust : 0;
+      if (!live && !pull && !blow) return false;
+      // Wait until the stripes are painted. Wind alone tries again with its next gust.
+      if (!live && options.ready && !options.ready()) return !!pull;
 
       if (!strands.length) {
         const hosts = options.hosts();
-        strands = hosts.map((host, i) => build(host, amps[i], options.slice ?? 32, !!options.flecks));
+        bare = !hoverMotion();
+        const lit = !!options.flecks && !bare;
+        strands = hosts.map((host, i) => build(host, amps[i], options.slice ?? 32, lit));
         builtKey = options.key?.() ?? "";
-        if (options.flecks) {
+        if (options.flecks && !bare) {
           const holder = options.flecks.getBoundingClientRect();
           const rects = hosts.map((h) => h.getBoundingClientRect());
           // Room above and below for the bend.
@@ -264,6 +297,7 @@ export function bend(options: BendOptions) {
 
       let speed = 0;
       let force = 0;
+      const time = performance.now() / 1000;
       for (const s of strands) {
         const { y, v, n } = s;
         // Narrow windows get a smaller bend.
@@ -279,10 +313,13 @@ export function bend(options: BendOptions) {
         }
         s.prevY = pointer.on && offset !== 0 ? offset : NaN;
 
-        const targets = new Float32Array(n + 1);
+        const { targets } = s;
+        // All bands share a phase and upper bands move more, so they fan apart and never cross.
+        const sway = dir * s.amp * 0.35 * blow * Math.min(1, Math.max(0.6, s.width / 900));
         for (let i = 0; i <= n; i++) {
           const d = (Math.min(i * s.slice, s.width) - local) / SPREAD;
           targets[i] = peak * Math.exp((-d * d) / 2);
+          if (sway) targets[i] += sway * (0.55 + 0.45 * Math.sin((i * s.slice) / 100 - breeze.side * time * 1.5));
         }
         const limit = s.amp * 1.4;
         // Keeps the wave's speed in px the same for any slice width.
@@ -313,28 +350,30 @@ export function bend(options: BendOptions) {
         }
       }
 
-      const lanes = strands.map((s) => ({
-        left: s.left,
-        scale: s.scale,
-        mid: s.mid,
-        width: s.width,
-        height: s.height,
-        curve(x: number) {
-          const at = Math.max(0, Math.min(s.width, x));
-          const i = Math.min(s.n - 1, Math.floor(at / s.slice));
-          const t = Math.min(1, at / s.slice - i);
-          return (s.y[i] + (s.y[i + 1] - s.y[i]) * t) * (envelope ? envelope(at) : 1);
-        },
-      }));
-      const lit = dust?.step(dt, lanes, pull, holderLeft, holderTop) ?? false;
+      const lit = dust
+        ? dust.step(
+            dt,
+            strands.map((s) => ({
+              left: s.left,
+              scale: s.scale,
+              mid: s.mid,
+              width: s.width,
+              height: s.height,
+              curve: (x: number) => curve(s, x),
+            })),
+            pull,
+            holderLeft,
+            holderTop
+          )
+        : false;
 
       const still = speed < 3 && force < 60;
-      if (still && !pull && !lit) {
+      if (still && !pull && !lit && !blow) {
         effect.reset();
         return false;
       }
       // With the pointer close, the flecks keep drifting and twinkling.
-      return !still || lit;
+      return !still || lit || !!blow;
     },
 
     reset() {

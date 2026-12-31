@@ -141,8 +141,8 @@ Boxed content uses `.card` (`src/styles/global.css`): a plain cream box.
 - A `view()` timeline measures against the nearest scroll container. Use `overflow: clip`, not `hidden`, around anything with one.
 - Every animation sits inside `@media (prefers-reduced-motion: no-preference)`. Scroll effects also sit inside `@supports (animation-timeline: view())`. Without support, or with reduced motion, the page is static and complete.
 - Animate `translate`, `scale`, `transform` and `opacity`. No layout properties. The one exception is `clip-path`, for the paint front on stripe bands. `translate` and `scale` belong to entrance and scroll animations, so hover uses `transform` on any element that has them.
-- No scroll-jacking. No full-page shaders or canvas backgrounds. The only canvases are for the click splash. They are built on the first click and hidden unless paint is moving.
-- JS stays minimal and optional: the email copy button, the contact form, the hover effects, the click splash, the golf tee, day and night. Each one works, or degrades to final content, without animation.
+- No scroll-jacking. No full-page shaders or canvas backgrounds. There are two kinds of canvas: the click splash, built on the first click and hidden unless paint is moving, and the weather canvas in the home hero.
+- JS stays minimal and optional: the email copy button, the contact form, the hover effects, the click splash, the golf tee, day and night, weather. Each one works, or degrades to final content, without animation.
 - Page transitions use `@view-transition` and turn off under reduced motion.
 - Color changes on hover and focus stay under reduced motion. Only movement and timed transitions are gated.
 - Hover-driven movement (lift, sweep, underline draw, arrow nudge) sits inside `@media (hover: hover) and (pointer: fine)`. Colour-only hover changes and every `:focus-visible` rule stay outside it. Movement transitions sit inside the no-preference query and use `cubic-bezier(0.22, 1, 0.36, 1)`.
@@ -193,10 +193,18 @@ Boxed content uses `.card` (`src/styles/global.css`): a plain cream box.
 
 ### Day and night
 
-- `src/lib/sky-head.js`, inlined in the head of the home page only. Sun times come from the time zone, so they can be off by up to about an hour, and more for unlisted zones.
+- `src/lib/sky-head.js`, inlined in the head of the home page only. The first paint uses sun times from the time zone, which can be off by up to about an hour, and more for unlisted zones. The real times from `/api/sky` then replace them and are kept in `sessionStorage` for the tab.
 - `<html>` gets `data-sky` (`day`, `dusk`, `night`) and `--night` (0 to 1). Colors change in the header and hero only. Stripe colors stay the same.
 - Dusk is 40 minutes after sunset and before sunrise. Text flips once, at sunset. Only the dark skies blend after that.
 - Test with `?night=1`, `?night=dusk` and `?night=0`.
+
+### Weather
+
+- `GET /api/sky` (`src/sky.ts`): city, rounded coordinates, sun times and current weather from Open-Meteo, cached 15 minutes per 0.25 degree cell. It logs no location. The free Open-Meteo API is for non-commercial use only.
+- `src/lib/weather.ts` fetches once, writes the note in the hero base and maps the weather code. `src/lib/weather-fx.ts` draws snow, rain and the sun on one canvas behind the hero text, on the shared loop. Haze and sheen are CSS layers. Wind sways the hero stripes in gusts.
+- Particles fade out around small text and stay faint behind the headline. Keep haze under 0.05 average behind small text.
+- The note carries the Open-Meteo credit and a Pause button. Reduced motion draws one still picture.
+- Test with `?weather=snow|rain|clouds|sun|wind|storm`, alone or with `?night=`.
 
 ## Accessibility
 
@@ -219,6 +227,7 @@ Boxed content uses `.card` (`src/styles/global.css`): a plain cream box.
 - `src/lib/stripe-paint.ts`, `painted.ts`: paint fallback and the "is it painted" check.
 - `src/lib/paint-fx.ts`, `paint-layer.ts`: click splash.
 - `src/lib/sky-head.js`: day and night.
+- `src/sky.ts`, `src/lib/weather.ts`, `weather-fx.ts`: live weather.
 - `src/lib/hover.ts`: the check for hover motion. `src/lib/pointer.ts`: the shared tracker and loop.
 - `src/lib/stripe-bend.ts`: the stripe bend. `src/lib/flecks.ts`: its flecks of light. `src/lib/hover-fx.ts`: light, tilt and magnet.
 - `src/components/Frame.astro`: the corner-turn frame for inner pages.

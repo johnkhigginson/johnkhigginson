@@ -44,6 +44,12 @@ function invalidate() {
   if (pointer.on) wake();
 }
 
+/** Reads layout again on the next frame. For changes that no pointer or scroll event reports. */
+export function remeasure() {
+  dirty = true;
+  wake();
+}
+
 export function add(effect: Effect) {
   effects.add(effect);
   dirty = true;

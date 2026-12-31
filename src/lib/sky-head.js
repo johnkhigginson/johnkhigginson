@@ -1,7 +1,8 @@
 // Day and night for the home hero and header. Inlined in the head (Base.astro), so it runs before
-// first paint. Plain self-contained JS: no imports, nothing stored.
+// first paint. Plain self-contained JS: no imports. It only reads what weather.ts saved for this tab.
 // Sets data-sky="day|dusk|night" and --night (0 to 1) on <html>. Colors live in the page CSS.
-// The sun times come from the visitor's time zone only, so they can be off by up to about an hour.
+// The first sun times come from the visitor's time zone, so they can be off by up to about an hour.
+// weather.ts then sends the real ones from /api/sky in a "sky" event.
 // ?night=1 forces night, ?night=0 forces day, ?night=dusk forces dusk.
 (function () {
   var root = document.documentElement;
@@ -9,6 +10,12 @@
   var DUSK = 40 * 60000;
   var RAD = Math.PI / 180;
   var timer = 0;
+  var live = null; // { at: [lat, lon] | null, sun: [[rise, set], ...] | null }, seconds
+
+  try {
+    var saved = JSON.parse(sessionStorage.getItem("sky"));
+    if (saved && Date.now() - saved.saved < 12 * 36e5) live = saved;
+  } catch (e) {}
 
   // Rounded latitude and longitude of common zones.
   var ZONES = {
@@ -30,6 +37,7 @@
   };
 
   function place() {
+    if (live && live.at) return live.at;
     var zone = "";
     try {
       zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
@@ -58,18 +66,34 @@
     return [midnight + (noon - half) * 60000, midnight + (noon + half) * 60000];
   }
 
+  // The fetched times (ms) while they cover this moment, else null.
+  function real(at) {
+    var list = live && live.sun;
+    if (!list || !list.length || at < list[0][0] * 1000 || at >= list[list.length - 1][0] * 1000) return null;
+    return list.map(function (s) {
+      return [s[0] * 1000, s[1] * 1000];
+    });
+  }
+
   // [state, night amount, ms until it should be checked again]
   function now() {
     var at = Date.now();
     var where = place();
     var rise = Infinity; // next sunrise
     var set = -Infinity; // last sunset
-    for (var d = -1; d <= 2; d++) {
-      var s = sun(at + d * 864e5, where[0], where[1]);
-      if (s === "up" || s === "down") {
-        if (d === 0) return s === "up" ? ["day", 0, 36e5] : ["night", 1, 36e5];
-        continue;
+    var days = real(at);
+    // Fetched times and the formula differ by a minute or so, so they are never mixed.
+    if (!days) {
+      days = [];
+      for (var d = -1; d <= 2; d++) {
+        var guess = sun(at + d * 864e5, where[0], where[1]);
+        if (d === 0 && guess === "up") return ["day", 0, 36e5];
+        if (d === 0 && guess === "down") return ["night", 1, 36e5];
+        if (guess !== "up" && guess !== "down") days.push(guess);
       }
+    }
+    for (var i = 0; i < days.length; i++) {
+      var s = days[i];
       if (at >= s[0] && at < s[1]) return ["day", 0, s[1] - at];
       if (s[0] > at) rise = Math.min(rise, s[0]);
       if (s[1] <= at) set = Math.max(set, s[1]);
@@ -97,6 +121,10 @@
 
   apply();
   if (!forced) {
+    document.addEventListener("sky", function (e) {
+      live = e.detail;
+      update();
+    });
     document.addEventListener("visibilitychange", function () {
       if (!document.hidden) update();
     });

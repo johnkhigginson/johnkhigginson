@@ -5,12 +5,14 @@
 
 export const PAINT = ["#D8412E", "#EC6F2D", "#F39A35", "#2A5A8C", "#FBF6EC"] as const;
 
-export function paintTile(width: number, height: number) {
+/** With a host, the tile lies inside that element instead of over the page. */
+export function paintTile(width: number, height: number, inside?: { host: HTMLElement; ratio: number }) {
   const canvas = document.createElement("canvas");
-  canvas.className = "paint-layer";
+  canvas.className = inside ? "sky-canvas" : "paint-layer";
   canvas.setAttribute("aria-hidden", "true");
   canvas.style.cssText = `width:${width}px;height:${height}px;visibility:hidden`;
-  document.body.appendChild(canvas);
+  if (inside) inside.host.prepend(canvas);
+  else document.body.appendChild(canvas);
   const ctx = canvas.getContext("2d")!;
 
   let ratio = 0;
@@ -19,9 +21,18 @@ export function paintTile(width: number, height: number) {
   const tile = {
     ctx,
     ratio: 1,
+    /** A new size. The next place() reallocates the canvas. */
+    size(w: number, h: number) {
+      if (w === width && h === height) return;
+      width = w;
+      height = h;
+      ratio = 0;
+      canvas.style.width = `${w}px`;
+      canvas.style.height = `${h}px`;
+    },
     /** Moves the tile to a viewport position, wipes it, and lets drawing go on in viewport px. */
     place(x: number, y: number) {
-      tile.ratio = Math.min(1.5, window.devicePixelRatio || 1);
+      tile.ratio = inside?.ratio ?? Math.min(1.5, window.devicePixelRatio || 1);
       if (tile.ratio !== ratio) {
         ratio = tile.ratio;
         canvas.width = Math.round(width * ratio);
