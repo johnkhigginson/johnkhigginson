@@ -126,8 +126,8 @@ const { links, services, products } = smartlyDone;
     .tiles {
       grid-template-columns: 1fr 1fr;
     }
-    /* The fifth tile takes the whole row, so there is no hole. */
-    .tiles li:last-child {
+    /* With an odd number of tiles, the last takes the whole row, so there is no hole. */
+    .tiles li:last-child:nth-child(odd) {
       grid-column: 1 / -1;
     }
   }

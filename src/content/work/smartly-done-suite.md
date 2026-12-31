@@ -17,12 +17,21 @@ Smartly Done is the company I co-own, and I lead its engineering. Besides the ag
 
 I built these four:
 
-- **Forms.** A multi-tenant form service for our clients' websites.
-- **Shop.** Self-serve online stores. Many stores run on one shared system.
+- **[Forms](https://forms.smartlydone.com).** A multi-tenant form service for our clients' websites.
+- **[Shop](https://shop.smartlydone.com).** Self-serve online stores. Many stores run on one shared system.
 - **Tasks.** Our task tracker, rebuilt, with a documented API so other tools can work with it.
 - **Account.** The sign-in and organization service the whole suite depends on. It guards against intercepted, forged, and replayed logins, and signing out reaches every connected app. It also handles organizations, members, and invites.
 
-I also worked on **Sites**, our AI-native site builder. It checks content against a defined structure and keeps design consistent through shared style settings. People using the visual editor and AI agents make changes through the same controls. When AI makes an edit, the edit lands in a change set that a person reviews before it's published.
+I also worked on **[Sites](https://sites.smartlydone.com)**, our AI-native site builder. It checks content against a defined structure and keeps design consistent through shared style settings. People using the visual editor and AI agents make changes through the same controls. When AI makes an edit, the edit lands in a change set that a person reviews before it's published.
+
+## The rest of the suite
+
+- **[Widgets](https://widgets.smartlydone.com).** Website widgets for businesses, including Google and Facebook reviews and social feeds.
+- **[Consent](https://consent.smartlydone.com).** A cookie consent banner for any website, added with one small snippet.
+- **[Social](https://social.smartlydone.com).** Plan, schedule, and publish social posts for your brands.
+- **[Uptime](https://uptime.smartlydone.com).** Website, server, SSL, and domain monitoring, with alerts by email and Google Chat.
+- **[Growth](https://growth.smartlydone.com).** Local search ranking maps and Google AI Overview checks.
+- **[Domains](https://domains.smartlydone.com).** Manage your domains and view, change, and check their DNS records.
 
 ## Shipping it
 
