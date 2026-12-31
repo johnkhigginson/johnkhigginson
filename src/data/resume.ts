@@ -34,7 +34,7 @@ export const resume = {
     },
     {
       lead: "LLM document extraction.",
-      text: "I turned insurance carrier illustration PDFs into structured data, detecting which of five carriers produced each one and filtering pages to cut token spend.",
+      text: "I turned PDF documents into structured data and filtered pages to cut token spend.",
     },
   ],
   experience: [
@@ -49,10 +49,10 @@ export const resume = {
           bullets: [
             "I built four multi-tenant products in the Smartly Done suite in October and November 2026: forms, online stores, a task tracker, and the sign-in service behind them. Paying customers use them now.",
             "I also worked on Sites, our AI-native site builder, and built the deploy broker that builds, deploys, and health-checks each release.",
-            "I own the technical side of client projects, from scoping through launch and support, usually as the only engineer on the project.",
-            "I built CSF Analytics, a SaaS platform for financial and insurance advisors, solo from start to launch in 6.5 months.",
-            "I'm the sole developer of the field app a bread company's drivers use at every store stop.",
-            "I fixed a scaling failure on a national equipment dealer's platform, where a nightly catalog sync was overloading the database.",
+            "I own the technical side of client projects, from scoping through launch and support.",
+            "I built an analytics platform for financial advisors.",
+            "I developed a merchandising app for a food manufacturer.",
+            "I fixed a scaling failure on a client's platform.",
             "I manage a cross-functional team of 12 and stay hands-on for the hardest technical work.",
           ],
         },
@@ -79,21 +79,16 @@ export const resume = {
   ],
   projects: [
     {
-      name: "IIGO Panel",
-      link: "https://github.com/iigo-panel/iigo-panel",
-      linkLabel: "github.com/iigo-panel/iigo-panel",
-      text: "Open source contribution. I redesigned the interface of a self-hosted IIS control panel and added a live dashboard and application pool management. Merged upstream.",
+      name: "Open source server control panel",
+      text: "Open source contribution. I redesigned the interface and added a live dashboard. Merged upstream.",
     },
     {
-      name: "Mares Nest",
-      text: "A breeding management SaaS I built solo, start to launch in under two months, with AI cycle prediction and anomaly detection.",
+      name: "Breeding management app for horse owners",
+      text: "A web app for tracking breeding cycles, with AI cycle prediction.",
     },
     {
-      name: "Fortify Optimal Health",
-      link: "https://apps.apple.com/us/app/fortify-optimal-health/id6759353708",
-      linkLabel: "App Store",
-      moreLinks: [{ url: "https://play.google.com/store/apps/details?id=com.fortifyoptimalhealth.app", label: "Google Play" }],
-      text: "Built and launched on the App Store and Google Play with a subscription paywall and free trial.",
+      name: "Health tracking mobile app",
+      text: "A subscription app, available on both major app stores.",
     },
     {
       name: "My Lemon Kitchen",

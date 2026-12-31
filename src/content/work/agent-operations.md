@@ -2,7 +2,7 @@
 title: A multi-agent operations platform that never hands agents a credential
 seoTitle: Agent operations platform
 summary: A team of AI agents handles day-to-day product and client work, and every risky action goes through a broker that holds the secrets and waits for my approval.
-role: Designer and sole engineer
+role: Designer and engineer
 year: "2026"
 order: 2
 diagram: agent-flow

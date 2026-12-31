@@ -68,7 +68,7 @@ Normal text needs 4.5:1. Large text (24px, or 18.66px bold) and UI parts need 3:
 | form success `#256a44` on form panel | 5.84 | Pass |
 | ink / muted / meta on card `#f8f2e5` | 13.04 / 8.73 / 5.31 | Pass |
 
-Rules that came out of this pass: never set text in `--rust` or `--orange`. Use `--rust-text` for rust text and `--rust-fill` under cream text. `--rust-text` is 4.41 on `--surface`, so use it on `--bg` or lighter panels only. Home work row numbers (`.num`) are `--ink` text with a 3px underline in the project color (`text-decoration: underline 3px var(--c)`). The color is decoration only, so the text keeps the ink contrast (12.17 on cream). Never set these numbers in `--c`. Diagram step numbers (`AgentFlow` `.step`, `StepFlow` `.num`) are `--teal` (7.03 on the `#fffdf8` tile). No known contrast gaps remain.
+Rules that came out of this pass: never set text in `--rust` or `--orange`. Use `--rust-text` for rust text and `--rust-fill` under cream text. `--rust-text` is 4.41 on `--surface`, so use it on `--bg` or lighter panels only. Home work row numbers (`.num`) are `--ink` text with a 3px underline in the project color (`text-decoration: underline 3px var(--c)`). The color is decoration only, so the text keeps the ink contrast (12.17 on cream). Never set these numbers in `--c`. Diagram step numbers (`AgentFlow` `.step`) are `--teal` (7.03 on the `#fffdf8` tile). No known contrast gaps remain.
 
 ## Typography
 
@@ -121,9 +121,9 @@ Boxed content uses `.card` (`src/styles/global.css`): a plain cream box.
 - Fill `#f8f2e5` (`--card-bg`), 1px blue border (`--teal`, `#2a5a8c`), 6px radius. No shadow, texture or stripes.
 - `--line` (22% blue on cream) is the light blue-gray for dividers and inner borders.
 - Spec sheet: a 1px `--line` divider between rows.
-- Diagram tiles (nodes and steps) are flat, with a 1px `--line` border and 4px radius. Step numbers, list markers and arrows are blue.
+- Diagram tiles (nodes) are flat, with a 1px `--line` border and 4px radius. Step numbers, list markers and arrows are blue.
 - Diagram zones have the same border. The trusted zone also has a 7% blue fill.
-- Used by: case study spec sheet (`.spec`), contact prompt (`.cta`), contact form (`.form-wrap`), `AgentFlow` (`.flow`) and `StepFlow` (`.steps`).
+- Used by: case study spec sheet (`.spec`), contact prompt (`.cta`), contact form (`.form-wrap`), `AgentFlow` (`.flow`).
 
 ## Components
 
@@ -239,7 +239,7 @@ Boxed content uses `.card` (`src/styles/global.css`): a plain cream box.
 - `src/lib/hover.ts`: the check for hover motion. `src/lib/pointer.ts`: the shared tracker and loop.
 - `src/lib/stripe-bend.ts`: the stripe bend. `src/lib/flecks.ts`: its flecks of light. `src/lib/hover-fx.ts`: light, tilt and magnet.
 - `src/components/Frame.astro`: the corner-turn frame for inner pages.
-- `src/components/AgentFlow.astro`, `StepFlow.astro`: diagrams for case studies.
+- `src/components/AgentFlow.astro`: the diagram for the agent operations case study.
 - `src/pages/index.astro`: hero, focus areas, night section, work list.
 - `src/pages/work/[slug].astro`: case study layout, contact prompt, next project link.
 - `src/pages/contact.astro`, `resume.astro`, `404.astro`: other pages.

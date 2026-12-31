@@ -1,7 +1,7 @@
 ---
 title: My Lemon Kitchen
 summary: A meal planning and cookbook app that I built, with a public recipe blog and a Blogger importer.
-role: Sole engineer
+role: Engineer
 year: "2026"
 order: 8
 link: https://mylemonkitchen.com

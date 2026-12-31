@@ -3,7 +3,6 @@ import { getCollection, render } from "astro:content";
 import Base from "../../layouts/Base.astro";
 import { ai, projectNumber, projectColor } from "../../lib/work";
 import AgentFlow from "../../components/AgentFlow.astro";
-import StepFlow from "../../components/StepFlow.astro";
 import Logo from "../../components/Logo.astro";
 import { site } from "../../data/site";
 
@@ -17,7 +16,7 @@ export async function getStaticPaths() {
 
 const { entry, next, total } = Astro.props;
 const { Content } = await render(entry);
-const { title, summary, role, year, link, linkLabel, linkKind, moreLinks, seoTitle, order, diagram, flow, logo } = entry.data;
+const { title, summary, role, year, link, linkLabel, linkKind, moreLinks, seoTitle, order, diagram, logo } = entry.data;
 const color = projectColor(order);
 ---
 
@@ -52,7 +51,6 @@ const color = projectColor(order);
     </div>
 
     {diagram === "agent-flow" && <AgentFlow />}
-    {flow && <StepFlow steps={flow} caption="A store stop, start to finish." />}
 
     <div class="prose content">
       <Content />
