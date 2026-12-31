@@ -49,6 +49,7 @@ Normal text needs 4.5:1. Large text (24px, or 18.66px bold) and UI parts need 3:
 | ink on gold (button) | 6.57 | Pass |
 | footer text `#e2ded5` on teal | 5.32 | Pass |
 | footer tint `#f2ca99` on teal | 4.65 | Pass |
+| weather credit `#d2d3ce` on teal | 4.74 | Pass |
 | gold on teal | 3.23 | Fails normal text, do not use for small text |
 | orange `#ec6f2d` on bg | 2.55 | Underlines and large shapes only |
 | rust `#d8412e` on bg | 3.73 | Large text and shapes only |
@@ -209,7 +210,8 @@ Boxed content uses `.card` (`src/styles/global.css`): a plain cream box.
 - Local testing: `--var NWS_API:http://127.0.0.1:PORT` and `--var MET_API:...` point at stand-ins. Only loopback addresses are accepted.
 - `src/lib/weather.ts` fetches once, writes the note in the hero base and maps the weather code. `src/lib/weather-fx.ts` draws snow, rain and the sun on one canvas behind the hero text, on the shared loop. A second narrow canvas over the rust band draws settled snow and splashes. Haze and sheen are CSS layers. Wind sways the hero stripes in gusts.
 - Particles fade out around small text and stay faint behind the headline. Keep haze under 0.05 average behind small text.
-- The note carries a Pause button and the credit for whichever source was used: "Weather from the National Weather Service" or "Weather from MET Norway" (the license asks for it, do not remove). Phones show the name alone. Previews show no credit. Reduced motion draws one still picture.
+- The note carries a Pause button and no credit. NWS data is public domain, so it needs none. Reduced motion draws one still picture.
+- When MET Norway data is shown, the footer carries "Weather data: MET Norway", linked to https://www.met.no (the license asks for it, do not remove). This includes MET standing in for a failed NWS. It is 11px in `#d2d3ce`, in the footer's bottom padding so nothing moves. NWS, previews and no weather show nothing.
 - Test with `?weather=snow|rain|clouds|sun|wind|storm`, alone or with `?night=`.
 
 ## Accessibility

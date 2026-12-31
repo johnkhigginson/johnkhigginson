@@ -117,6 +117,9 @@ const skyInline = skyScript.replace(/^\s*\/\/.*\n/gm, "").replace(/^[ \t]+/gm, "
         </nav>
         <p class="small">&copy; {year} John K Higginson</p>
       </div>
+      {sky && (
+        <p class="wrap weather-credit" hidden>Weather data: <a href="https://www.met.no">MET Norway</a></p>
+      )}
     </footer>
     <script>
       import { hoverFx } from "../lib/hover-fx";
@@ -459,5 +462,27 @@ const skyInline = skyScript.replace(/^\s*\/\/.*\n/gm, "").replace(/^[ \t]+/gm, "
     padding-top: 1.25rem;
     border-top: 1px solid color-mix(in srgb, var(--bg) 22%, transparent);
     font-size: 0.85rem;
+  }
+  /* In the footer's bottom padding, so showing it moves nothing. */
+  .weather-credit {
+    --credit-text: color-mix(in srgb, var(--bg) 84%, var(--teal));
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0.5rem;
+    color: var(--credit-text);
+    font-size: 0.6875rem;
+    line-height: 1rem;
+  }
+  .site-footer .weather-credit a {
+    color: inherit;
+    /* Taller hit area. Inline padding moves nothing. */
+    padding-block: 0.3rem;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+  .site-footer .weather-credit a:hover {
+    color: var(--footer-tint);
   }
 </style>

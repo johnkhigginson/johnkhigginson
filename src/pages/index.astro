@@ -65,8 +65,6 @@ const principles = [
       <div class="wrap sky-note" hidden>
         <span class="sky-says"></span>
         <button class="sky-pause" type="button" hidden>Pause</button>
-        <a href="https://www.weather.gov/" data-source="nws" hidden><span class="sky-by">Weather from the </span>National Weather Service</a>
-        <a href="https://api.met.no/doc/License" data-source="met" hidden><span class="sky-by">Weather from </span>MET Norway</a>
       </div>
     </Stripes>
   </section>
@@ -347,8 +345,7 @@ const principles = [
   .sky-flash[hidden],
   .sky-sheen[hidden],
   .sky-note[hidden],
-  .sky-pause[hidden],
-  .sky-note a[hidden] {
+  .sky-pause[hidden] {
     display: none;
   }
   /* Soft clouds, roughened by the paper grain. The opacity is the most any pixel gets: 0.28 by day
@@ -466,15 +463,12 @@ const principles = [
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  .sky-pause,
-  .sky-note a {
+  .sky-pause {
     flex: none;
     display: inline-flex;
     align-items: center;
     white-space: pre;
     min-height: 24px;
-  }
-  .sky-pause {
     justify-content: center;
     min-width: 3.5rem;
     padding: 0 0.6rem;
@@ -488,29 +482,13 @@ const principles = [
   .sky-pause:hover {
     border-color: var(--bg);
   }
-  .sky-note a {
-    color: var(--bg);
-    text-decoration-color: currentColor;
-    text-decoration-thickness: 1px;
-  }
-  .sky-note a:hover {
-    color: var(--paper);
-    text-decoration-thickness: 2px;
-  }
   .hero .sky-note :focus-visible {
     outline: 2px solid var(--bg);
     outline-offset: 2px;
   }
-  /* Phones: the source's name alone, a little smaller, so the status keeps its room. */
   @media (max-width: 40rem) {
     .sky-note {
       gap: 0.5rem;
-    }
-    .sky-note a {
-      font-size: 0.72rem;
-    }
-    .sky-by {
-      display: none;
     }
   }
   @media print {

@@ -2,7 +2,7 @@
 // writes the small note and loads the drawing (weather-fx.ts) only when there is something to draw.
 // ?weather=snow|rain|clouds|sun|wind|storm shows fixed weather without any fetch.
 // On any failure the page stays as it is, with the estimated sunset.
-import type { Sky, Source, Weather } from "../sky";
+import type { Sky, Weather } from "../sky";
 import type { Scene } from "./weather-fx";
 
 const root = document.documentElement;
@@ -59,7 +59,7 @@ function read({ code, wind, dir }: Pick<Weather, "code" | "wind" | "dir">) {
   return { scene, word };
 }
 
-async function live(): Promise<{ wx: Weather; city: string | null; source: Source | null } | null> {
+async function live(): Promise<{ wx: Weather; city: string | null; source: Sky["source"] } | null> {
   const abort = new AbortController();
   // The Worker gives the weather services up to 4.5 seconds in all.
   const timer = setTimeout(() => abort.abort(), 5500);
@@ -91,7 +91,7 @@ async function start(hero: HTMLElement) {
   const preview = new URLSearchParams(location.search).get("weather") ?? "";
   let city: string | null = null;
   // Set only for fetched weather, so a preview credits no one.
-  let source: Source | null = null;
+  let met = false;
   let found: ReturnType<typeof read>;
   if (Object.prototype.hasOwnProperty.call(PREVIEWS, preview)) {
     const [code, wind, dir] = PREVIEWS[preview];
@@ -100,7 +100,7 @@ async function start(hero: HTMLElement) {
     const now = await live();
     if (!now) return;
     city = now.city;
-    source = now.source;
+    met = now.source === "met";
     found = read(now.wx);
   }
   if (!found) return;
@@ -112,9 +112,10 @@ async function start(hero: HTMLElement) {
     says.textContent = city ? `${sky} in ${city}` : sky;
   };
   write();
-  const credit = source && note.querySelector<HTMLElement>(`[data-source="${source}"]`);
-  if (credit) credit.hidden = false;
   note.hidden = false;
+  // MET Norway's license asks for a credit. It sits in the footer (Base.astro).
+  const credit = document.querySelector<HTMLElement>(".weather-credit");
+  if (met && credit) credit.hidden = false;
 
   const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
   const fx = connection?.saveData ? null : (await import("./weather-fx").catch(() => null))?.weatherFx(hero, scene);
