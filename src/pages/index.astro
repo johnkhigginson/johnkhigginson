@@ -330,6 +330,9 @@ const principles = [
     z-index: -1;
     pointer-events: none;
   }
+  .hero :global(.sky-canvas.sky-ledge) {
+    z-index: 1;
+  }
   .sky-haze,
   .sky-flash,
   .sky-sheen {
@@ -346,13 +349,16 @@ const principles = [
   .sky-pause[hidden] {
     display: none;
   }
-  /* Soft cloud shapes broken up by the paper grain. The grain lets about a ninth of the color
-     through, so the average behind small text stays under 0.05. Height is set by weather-fx.ts. */
+  /* Soft clouds, roughened by the paper grain. The opacity is the most any pixel gets: 0.28 by day
+     and 0.13 at night, which keeps the text over it above 4.5:1. Height is set by weather-fx.ts. */
   .sky-haze {
     top: 0;
     z-index: -1;
-    opacity: calc(0.4 * var(--haze, 0));
+    opacity: calc(0.1 + 0.18 * var(--haze, 0));
     --cloud: var(--teal);
+    /* No hard edge under the header. */
+    -webkit-mask-image: linear-gradient(transparent, #000 14%);
+    mask-image: linear-gradient(transparent, #000 14%);
   }
   .sky-haze i {
     position: absolute;
@@ -360,28 +366,50 @@ const principles = [
     bottom: 0;
     left: -180px;
     right: -180px;
+    /* Three clouds of overlapping puffs, and a low bank over the stripes. */
     background:
-      radial-gradient(ellipse 22% 34% at 74% 18%, var(--cloud) 30%, transparent),
-      radial-gradient(ellipse 18% 26% at 90% 34%, var(--cloud) 30%, transparent),
-      radial-gradient(ellipse 26% 22% at 48% 6%, var(--cloud) 20%, transparent),
-      radial-gradient(ellipse 20% 24% at 12% 12%, var(--cloud) 10%, transparent);
-    -webkit-mask: var(--grain) 0 0 / 180px 180px;
-    mask: var(--grain) 0 0 / 180px 180px;
+      radial-gradient(ellipse 9% 10% at 70% 22%, var(--cloud) 45%, transparent),
+      radial-gradient(ellipse 8% 14% at 76% 17%, var(--cloud) 50%, transparent),
+      radial-gradient(ellipse 10% 9% at 83% 23%, var(--cloud) 40%, transparent),
+      radial-gradient(ellipse 8% 8% at 38% 13%, var(--cloud) 35%, transparent),
+      radial-gradient(ellipse 7% 11% at 44% 10%, var(--cloud) 40%, transparent),
+      radial-gradient(ellipse 9% 7% at 50% 14%, var(--cloud) 30%, transparent),
+      radial-gradient(ellipse 10% 9% at 12% 62%, var(--cloud) 35%, transparent),
+      radial-gradient(ellipse 8% 13% at 18% 57%, var(--cloud) 40%, transparent),
+      radial-gradient(ellipse 11% 8% at 25% 63%, var(--cloud) 30%, transparent),
+      radial-gradient(ellipse 34% 16% at 62% 92%, var(--cloud) 20%, transparent),
+      radial-gradient(ellipse 26% 12% at 92% 72%, var(--cloud) 20%, transparent);
+    -webkit-mask: var(--grain) 0 0 / 180px 180px, linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.6));
+    mask: var(--grain) 0 0 / 180px 180px, linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.6));
   }
   /* Fog is one even bank, denser toward the stripes. */
   .sky-haze.is-fog i {
     background: linear-gradient(transparent, color-mix(in srgb, var(--cloud) 55%, transparent) 45%, var(--cloud));
   }
   :global(html:is([data-sky="dusk"], [data-sky="night"])) .sky-haze {
-    opacity: calc(0.3 * var(--haze, 0));
+    opacity: calc(0.06 + 0.07 * var(--haze, 0));
     --cloud: #ebd3bb;
   }
-  /* One soft glow in the empty top right corner. weather-fx.ts plays it. */
+  /* The small eyebrow needs a darker ink when clouds or lightning pass behind it. :where keeps the
+     night color in charge after dark. */
+  :where(.hero:has(.sky-haze:not([hidden]), .sky-flash:not([hidden]))) .eyebrow {
+    color: var(--muted);
+  }
+  /* One soft glow in the empty top right corner. weather-fx.ts plays it. By day a paper core inside a
+     blue ring, because light alone does not show on cream. */
   .sky-flash {
     top: 0;
     height: 60%;
     z-index: -1;
     opacity: 0;
+    background: radial-gradient(
+      ellipse 45% 80% at 85% 0%,
+      var(--paper) 18%,
+      color-mix(in srgb, var(--teal) 55%, transparent) 45%,
+      transparent 72%
+    );
+  }
+  :global(html:is([data-sky="dusk"], [data-sky="night"])) .sky-flash {
     background: radial-gradient(ellipse 45% 80% at 85% 0%, #ebd3bb, transparent 70%);
   }
   /* A cream sheen that crosses the bands. Place and height are set by weather-fx.ts. */
@@ -416,12 +444,13 @@ const principles = [
     from { transform: translateX(-100%); }
     40%, to { transform: translateX(100%); }
   }
-  /* In the bottom padding of the blue base, so it moves nothing. Cream on blue is 5.98:1. */
+  /* In the top padding of the blue base, so it shows in the first screen and moves nothing.
+     Cream on blue is 5.98:1. */
   .sky-note {
     position: absolute;
     left: 0;
     right: 0;
-    bottom: 0.4rem;
+    top: clamp(0.55rem, 2vw, 1.5rem);
     display: flex;
     align-items: center;
     gap: 0.75rem;

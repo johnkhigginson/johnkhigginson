@@ -29,6 +29,11 @@ const SPRITE = 12;
 const GUST = 5;
 /** Particles fade out over this distance around text. */
 const SOFT = 24;
+/** The front strip over the top of the rust band: how far it reaches above the edge, and its height. */
+const ABOVE = 28;
+const LEDGE = 44;
+/** A ripple on the stripe lasts this long, in seconds. */
+const RIPPLE = 0.35;
 
 interface Flake {
   x: number;
@@ -99,6 +104,9 @@ export function weatherFx(hero: HTMLElement, scene: Scene) {
   const phone = window.matchMedia("(max-width: 40rem)").matches;
   const tile = paintTile(1, 1, { host: hero, ratio: 1 });
   const { ctx } = tile;
+  // In front of the stripes, for what lands on them: settled snow and rain splashes.
+  const ledge = scene.snow || scene.rain ? paintTile(1, 1, { host: hero, ratio: 1 }) : null;
+  ledge?.ctx.canvas.classList.add("sky-ledge");
 
   const night = () => !!root.dataset.sky && root.dataset.sky !== "day";
   const rand = (from: number, to: number) => from + Math.random() * (to - from);
@@ -113,13 +121,15 @@ export function weatherFx(hero: HTMLElement, scene: Scene) {
   const flakes: Flake[] = Array.from({ length: count(90, 36, scene.snow) }, (_, i) => ({
     x: 0, y: 0, size: rand(4, 10), speed: rand(24, 58), phase: rand(0, 6.3), kind: i % 2,
   }));
-  const streaks: Flake[] = Array.from({ length: count(70, 28, scene.rain) }, (_, i) => ({
-    x: 0, y: 0, size: rand(11, 19), speed: rand(480, 680), phase: rand(0.5, 0.9), kind: i % 2,
+  const streaks: Flake[] = Array.from({ length: count(110, 40, scene.rain) }, (_, i) => ({
+    x: 0, y: 0, size: rand(18, 34), speed: rand(620, 860), phase: rand(0.55, 1), kind: i % 2,
   }));
   const settled: (Rest | null)[] = new Array(scene.snow ? (phone ? 40 : 100) : 0).fill(null);
   const bits: Bit[] = Array.from({ length: scene.snow || scene.rain ? 40 : 0 }, () => ({ x: 0, y: 0, vx: 0, vy: 0, life: 0 }));
+  const ripples = Array.from({ length: scene.rain ? 24 : 0 }, () => ({ x: 0, life: 0 }));
   let head = 0;
   let nextBit = 0;
+  let nextRipple = 0;
 
   let width = 0;
   let height = 0;
@@ -161,12 +171,13 @@ export function weatherFx(hero: HTMLElement, scene: Scene) {
     }
     settled.fill(null);
     head = 0;
-    // A still picture also shows what has settled.
-    if (still()) for (let i = 0; i < settled.length / 2; i++) land(rand(0, width), i % 2);
+    // Some snow has already settled, so it shows from the first frame.
+    for (let i = 0; i < settled.length / 2; i++) land(rand(0, width), i % 2);
   }
 
   function land(x: number, kind: number) {
-    settled[head] = { x, dy: rand(-3, 0.5), size: rand(4, 8), kind, lift: NaN };
+    // Just inside the ragged edge, where paper stands out against the rust.
+    settled[head] = { x, dy: rand(1, 5), size: rand(6, 9.5), kind, lift: NaN };
     head = (head + 1) % settled.length;
   }
 
@@ -177,7 +188,7 @@ export function weatherFx(hero: HTMLElement, scene: Scene) {
     b.y = y;
     b.vx = vx;
     b.vy = vy;
-    b.life = 0.25;
+    b.life = 0.3;
   }
 
   function move(dt: number) {
@@ -202,11 +213,16 @@ export function weatherFx(hero: HTMLElement, scene: Scene) {
       p.x += (p.speed * scene.lean + push) * dt;
       wrap(p);
       if (p.y >= edge) {
-        for (let i = Math.random() < 0.5 ? 2 : 3; i; i--) throwBit(p.x, edge - 1, rand(-60, 60), rand(-110, -50));
+        for (let i = Math.random() < 0.5 ? 2 : 3; i; i--) throwBit(p.x, edge + 3, rand(-70, 70), rand(-140, -70));
+        const ring = ripples[nextRipple];
+        nextRipple = (nextRipple + 1) % ripples.length;
+        ring.x = p.x;
+        ring.life = RIPPLE;
         p.y = -p.size - rand(0, 60);
         p.x = rand(0, width);
       }
     }
+    for (const r of ripples) r.life -= dt;
     for (const b of bits) {
       if (b.life <= 0) continue;
       b.life -= dt;
@@ -243,20 +259,55 @@ export function weatherFx(hero: HTMLElement, scene: Scene) {
       }
     }
 
-    const flake = (x: number, y: number, size: number, kind: number) => {
+    const flake = (to: CanvasRenderingContext2D, x: number, y: number, size: number, sprite: HTMLCanvasElement, flat = 1) => {
       const alpha = open(x, y);
       if (alpha < 0.05) return;
-      ctx.globalAlpha = alpha;
-      ctx.drawImage(art[kind], x - size / 2, y - size / 2, size, size);
+      to.globalAlpha = alpha;
+      to.drawImage(sprite, x - size / 2, y - (size * flat) / 2, size, size * flat);
     };
-    for (const p of flakes) flake(p.x, p.y, p.size, p.kind);
+    for (const p of flakes) flake(ctx, p.x, p.y, p.size, art[p.kind]);
+
+    if (streaks.length) {
+      ctx.strokeStyle = dim ? DUSK : BLUE;
+      ctx.lineWidth = 1.8;
+      ctx.lineCap = "round";
+      // One path and one stroke for each of three strengths.
+      for (let level = 1; level <= 3; level++) {
+        ctx.beginPath();
+        for (const p of streaks) {
+          const tail = p.x - p.size * scene.lean;
+          // A long streak can reach into text from outside it, so look along its whole length.
+          const clear = Math.min(open(p.x, p.y), open((p.x + tail) / 2, p.y - p.size / 2), open(tail, p.y - p.size));
+          if (Math.ceil(p.phase * clear * 3 - 0.15) !== level) continue;
+          ctx.moveTo(p.x, p.y);
+          ctx.lineTo(tail, p.y - p.size);
+        }
+        ctx.globalAlpha = [0.3, 0.55, 0.75][level - 1];
+        ctx.stroke();
+      }
+    }
+    ctx.globalAlpha = 1;
+    tile.show(true);
+    if (ledge) drawLedge(dim, flake);
+  }
+
+  /** What has landed, drawn over the stripes. */
+  function drawLedge(
+    dim: boolean,
+    flake: (to: CanvasRenderingContext2D, x: number, y: number, size: number, sprite: HTMLCanvasElement, flat?: number) => void
+  ) {
+    const front = ledge!.ctx;
+    ledge!.place(0, edge - ABOVE);
+    // A still picture rests on the flat band.
+    const liftAt = (x: number) => (still() ? 0 : heroLift(left + x));
+    // Paper on rust, day and night. By day its blue rim lifts it further.
+    const snow = dim ? dark[0] : day[1];
     for (let i = 0; i < settled.length; i++) {
       const s = settled[i];
       if (!s) continue;
       // The oldest ten shrink away as new ones arrive.
       const age = (i - head + settled.length) % settled.length;
-      // A still picture rests on the flat band.
-      const lift = still() ? 0 : heroLift(left + s.x);
+      const lift = liftAt(s.x);
       // A hard pluck throws it off. Wind moves the band too slowly to.
       if (!still() && Math.abs(lift - s.lift) > 3) {
         throwBit(s.x, edge + s.lift, rand(-30, 30), -90);
@@ -264,33 +315,31 @@ export function weatherFx(hero: HTMLElement, scene: Scene) {
         continue;
       }
       s.lift = lift;
-      flake(s.x, edge + s.dy + lift, s.size * Math.min(1, (age + 1) / 10), s.kind);
+      // A little flattened, so it lies on the edge.
+      flake(front, s.x, edge + s.dy + lift, s.size * Math.min(1, (age + 1) / 10), snow, 0.75);
     }
 
-    if (streaks.length) {
-      ctx.strokeStyle = dim ? DUSK : BLUE;
-      ctx.lineWidth = 1.3;
-      // One path and one stroke for each of three strengths.
-      for (let level = 1; level <= 3; level++) {
-        ctx.beginPath();
-        for (const p of streaks) {
-          if (Math.ceil(p.phase * open(p.x, p.y) * 3 - 0.15) !== level) continue;
-          ctx.moveTo(p.x, p.y);
-          ctx.lineTo(p.x - p.size * scene.lean, p.y - p.size);
-        }
-        ctx.globalAlpha = level * 0.3;
-        ctx.stroke();
-      }
+    // Rings spreading on the wet stripe.
+    front.strokeStyle = dim ? DUSK : PAPER;
+    front.lineWidth = 1.2;
+    for (const r of ripples) {
+      if (r.life <= 0) continue;
+      const grown = 1 - r.life / RIPPLE;
+      front.globalAlpha = 1 - grown * grown;
+      front.beginPath();
+      front.ellipse(r.x, edge + 5 + liftAt(r.x), 3 + 8 * grown, 1 + 1.5 * grown, 0, 0, Math.PI * 2);
+      front.stroke();
     }
 
-    ctx.fillStyle = scene.snow ? (dim ? PAPER : BLUE) : dim ? DUSK : BLUE;
     for (const b of bits) {
       if (b.life <= 0) continue;
-      ctx.globalAlpha = open(b.x, b.y);
-      ctx.fillRect(b.x - 1, b.y - 1, 2.2, 2.2);
+      // Paper over the stripe. Once in the air, blue by day.
+      front.fillStyle = dim ? (scene.snow ? PAPER : DUSK) : b.y >= edge ? PAPER : BLUE;
+      front.globalAlpha = open(b.x, b.y);
+      front.fillRect(b.x - 1.4, b.y - 1.4, 2.8, 2.8);
     }
-    ctx.globalAlpha = 1;
-    tile.show(true);
+    front.globalAlpha = 1;
+    ledge!.show(true);
   }
 
   // ---------- Gusts and thunder ----------
@@ -314,7 +363,7 @@ export function weatherFx(hero: HTMLElement, scene: Scene) {
         if (window.requestIdleCallback) window.requestIdleCallback(go, { timeout: 1000 });
         else go();
       },
-      gusted ? rand(7000, 14000) : 2000
+      gusted ? rand(5000, 10000) : 2000
     );
   }
 
@@ -323,7 +372,9 @@ export function weatherFx(hero: HTMLElement, scene: Scene) {
     flashTimer = window.setTimeout(() => {
       // One soft rise and fall, never a double flash, at least 20 s apart.
       if (visible && !still() && !document.hidden) {
-        flash?.animate?.([{ opacity: 0 }, { opacity: 0.12, offset: 0.3 }, { opacity: 0 }], { duration: 500 });
+        // Cream needs much more than the night sky to show a change.
+        const peak = night() ? 0.12 : 0.55;
+        flash?.animate?.([{ opacity: 0 }, { opacity: peak, offset: 0.3 }, { opacity: 0 }], { duration: 500 });
       }
       scheduleFlash(rand(20000, 40000));
     }, delay);
@@ -375,6 +426,7 @@ export function weatherFx(hero: HTMLElement, scene: Scene) {
         height = h;
         edge = top;
         tile.size(w, h);
+        ledge?.size(w, LEDGE);
         if (haze) haze.style.height = `${h}px`;
         if (sheen) {
           sheen.style.top = `${top}px`;

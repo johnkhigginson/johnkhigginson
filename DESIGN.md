@@ -201,7 +201,7 @@ Boxed content uses `.card` (`src/styles/global.css`): a plain cream box.
 ### Weather
 
 - `GET /api/sky` (`src/sky.ts`): city, rounded coordinates, sun times and current weather from Open-Meteo, cached 15 minutes per 0.25 degree cell. It logs no location. The free Open-Meteo API is for non-commercial use only.
-- `src/lib/weather.ts` fetches once, writes the note in the hero base and maps the weather code. `src/lib/weather-fx.ts` draws snow, rain and the sun on one canvas behind the hero text, on the shared loop. Haze and sheen are CSS layers. Wind sways the hero stripes in gusts.
+- `src/lib/weather.ts` fetches once, writes the note in the hero base and maps the weather code. `src/lib/weather-fx.ts` draws snow, rain and the sun on one canvas behind the hero text, on the shared loop. A second narrow canvas over the rust band draws settled snow and splashes. Haze and sheen are CSS layers. Wind sways the hero stripes in gusts.
 - Particles fade out around small text and stay faint behind the headline. Keep haze under 0.05 average behind small text.
 - The note carries the Open-Meteo credit and a Pause button. Reduced motion draws one still picture.
 - Test with `?weather=snow|rain|clouds|sun|wind|storm`, alone or with `?night=`.

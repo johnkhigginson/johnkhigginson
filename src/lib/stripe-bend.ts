@@ -315,11 +315,11 @@ export function bend(options: BendOptions) {
 
         const { targets } = s;
         // All bands share a phase and upper bands move more, so they fan apart and never cross.
-        const sway = dir * s.amp * 0.35 * blow * Math.min(1, Math.max(0.6, s.width / 900));
+        const sway = dir * s.amp * 0.55 * blow * Math.min(1, Math.max(0.6, s.width / 900));
         for (let i = 0; i <= n; i++) {
           const d = (Math.min(i * s.slice, s.width) - local) / SPREAD;
           targets[i] = peak * Math.exp((-d * d) / 2);
-          if (sway) targets[i] += sway * (0.55 + 0.45 * Math.sin((i * s.slice) / 100 - breeze.side * time * 1.5));
+          if (sway) targets[i] += sway * (0.5 + 0.5 * Math.sin((i * s.slice) / 110 - breeze.side * time * 1.8));
         }
         const limit = s.amp * 1.4;
         // Keeps the wave's speed in px the same for any slice width.
