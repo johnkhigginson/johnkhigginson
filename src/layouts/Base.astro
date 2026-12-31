@@ -464,15 +464,17 @@ const skyInline = skyScript.replace(/^\s*\/\/.*\n/gm, "").replace(/^[ \t]+/gm, "
     font-size: 0.85rem;
   }
   /* In the footer's bottom padding, so showing it moves nothing. */
-  .weather-credit {
-    --credit-text: color-mix(in srgb, var(--bg) 84%, var(--teal));
+  .site-footer .weather-credit {
+    /* .site-footer p clears margins, which would undo the centering from .wrap. */
+    margin-inline: auto;
     position: absolute;
     left: 0;
     right: 0;
     bottom: 0.5rem;
-    color: var(--credit-text);
     font-size: 0.6875rem;
     line-height: 1rem;
+    /* A soft teal halo keeps the light specks of the texture off the letter edges. */
+    text-shadow: 0 0 2px var(--teal), 0 0 2px var(--teal);
   }
   .site-footer .weather-credit a {
     color: inherit;
