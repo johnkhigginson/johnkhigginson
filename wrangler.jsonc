@@ -26,7 +26,14 @@
   // Contact form delivery: Cloudflare Email Routing is on for johnkhigginson.com and
   // johnkhigginson@gmail.com is a verified destination, so the EMAIL binding can send to it.
   "send_email": [{ "name": "EMAIL", "destination_address": "johnkhigginson@gmail.com" }],
-  "observability": { "enabled": true },
+  // Error and console logs stay on. Invocation logs are off because they record request.cf, which holds
+  // the visitor's city and coordinates. Traces stay off because they record outgoing addresses, and the
+  // weather requests carry the rounded coordinates.
+  "observability": {
+    "enabled": true,
+    "logs": { "enabled": true, "invocation_logs": false },
+    "traces": { "enabled": false }
+  },
 
   // Required by `wrangler preview`, which Workers Builds runs for non-production branches.
   "previews": {}

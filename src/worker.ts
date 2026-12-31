@@ -28,7 +28,8 @@ interface Env extends TeslaEnv {
   CONTACT_FROM?: string;
   CONTACT_TO?: string;
   /** Local testing only, see src/sky.ts. */
-  SKY_API?: string;
+  NWS_API?: string;
+  MET_API?: string;
 }
 
 const LIMITS = { name: 100, email: 200, company: 120, message: 5000 };

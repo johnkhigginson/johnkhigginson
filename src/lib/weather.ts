@@ -2,7 +2,7 @@
 // writes the small note and loads the drawing (weather-fx.ts) only when there is something to draw.
 // ?weather=snow|rain|clouds|sun|wind|storm shows fixed weather without any fetch.
 // On any failure the page stays as it is, with the estimated sunset.
-import type { Sky, Weather } from "../sky";
+import type { Sky, Source, Weather } from "../sky";
 import type { Scene } from "./weather-fx";
 
 const root = document.documentElement;
@@ -59,9 +59,10 @@ function read({ code, wind, dir }: Pick<Weather, "code" | "wind" | "dir">) {
   return { scene, word };
 }
 
-async function live(): Promise<{ wx: Weather; city: string | null } | null> {
+async function live(): Promise<{ wx: Weather; city: string | null; source: Source | null } | null> {
   const abort = new AbortController();
-  const timer = setTimeout(() => abort.abort(), 4000);
+  // The Worker gives the weather services up to 4.5 seconds in all.
+  const timer = setTimeout(() => abort.abort(), 5500);
   try {
     const res = await fetch("/api/sky", { signal: abort.signal });
     const sky = (await res.json()) as Sky;
@@ -73,7 +74,7 @@ async function live(): Promise<{ wx: Weather; city: string | null } | null> {
       } catch {}
       document.dispatchEvent(new CustomEvent("sky", { detail }));
     }
-    return sky.wx ? { wx: sky.wx, city: sky.city } : null;
+    return sky.wx ? { wx: sky.wx, city: sky.city, source: sky.source } : null;
   } catch {
     return null;
   } finally {
@@ -89,6 +90,8 @@ async function start(hero: HTMLElement) {
 
   const preview = new URLSearchParams(location.search).get("weather") ?? "";
   let city: string | null = null;
+  // Set only for fetched weather, so a preview credits no one.
+  let source: Source | null = null;
   let found: ReturnType<typeof read>;
   if (Object.prototype.hasOwnProperty.call(PREVIEWS, preview)) {
     const [code, wind, dir] = PREVIEWS[preview];
@@ -97,6 +100,7 @@ async function start(hero: HTMLElement) {
     const now = await live();
     if (!now) return;
     city = now.city;
+    source = now.source;
     found = read(now.wx);
   }
   if (!found) return;
@@ -108,6 +112,8 @@ async function start(hero: HTMLElement) {
     says.textContent = city ? `${sky} in ${city}` : sky;
   };
   write();
+  const credit = source && note.querySelector<HTMLElement>(`[data-source="${source}"]`);
+  if (credit) credit.hidden = false;
   note.hidden = false;
 
   const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;

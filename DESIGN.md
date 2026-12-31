@@ -193,17 +193,23 @@ Boxed content uses `.card` (`src/styles/global.css`): a plain cream box.
 
 ### Day and night
 
-- `src/lib/sky-head.js`, inlined in the head of the home page only. The first paint uses sun times from the time zone, which can be off by up to about an hour, and more for unlisted zones. The real times from `/api/sky` then replace them and are kept in `sessionStorage` for the tab.
+- `src/lib/sky-head.js`, inlined in the head of the home page only. The first paint uses sun times from the time zone, which can be off by up to about an hour, and more for unlisted zones. The times computed by `/api/sky` then replace them and are kept in `sessionStorage` for the tab.
 - `<html>` gets `data-sky` (`day`, `dusk`, `night`) and `--night` (0 to 1). Colors change in the header and hero only. Stripe colors stay the same.
 - Dusk is 40 minutes after sunset and before sunrise. Text flips once, at sunset. Only the dark skies blend after that.
 - Test with `?night=1`, `?night=dusk` and `?night=0`.
 
 ### Weather
 
-- `GET /api/sky` (`src/sky.ts`): city, rounded coordinates, sun times and current weather from Open-Meteo, cached 15 minutes per 0.25 degree cell. It logs no location. The free Open-Meteo API is for non-commercial use only.
+- `GET /api/sky` (`src/sky.ts`): city, rounded coordinates, sun times, current weather and its source.
+- Sun times are computed in the Worker with the NOAA solar equations (`src/sky-sun.ts`), so they hold when no weather service answers. Polar day or night gives `sun: null`, and the page works it out from the coordinates.
+- Weather (`src/sky-weather.ts`): US places use the National Weather Service (latest station report, gaps filled from the hourly forecast). Everywhere else, and when the NWS fails, MET Norway Locationforecast. Both become WMO codes. Neither needs a key. Both need the identifying User-Agent.
+- Cache, per 0.25 degree cell: conditions 15 minutes (5 when MET stands in for the NWS, 1 for a failure), NWS station lookup 1 day, MET series until its `Expires`, then revalidated with `If-Modified-Since`.
+- Timeouts: 3 s for the NWS as a whole, 1.5 s for MET. The page waits 5.5 s.
+- Privacy: nothing about the location is logged. `wrangler.jsonc` turns invocation logs and traces off, because they record the request location and the outgoing addresses.
+- Local testing: `--var NWS_API:http://127.0.0.1:PORT` and `--var MET_API:...` point at stand-ins. Only loopback addresses are accepted.
 - `src/lib/weather.ts` fetches once, writes the note in the hero base and maps the weather code. `src/lib/weather-fx.ts` draws snow, rain and the sun on one canvas behind the hero text, on the shared loop. A second narrow canvas over the rust band draws settled snow and splashes. Haze and sheen are CSS layers. Wind sways the hero stripes in gusts.
 - Particles fade out around small text and stay faint behind the headline. Keep haze under 0.05 average behind small text.
-- The note carries the Open-Meteo credit and a Pause button. Reduced motion draws one still picture.
+- The note carries a Pause button and the credit for whichever source was used: "Weather from the National Weather Service" or "Weather from MET Norway" (the license asks for it, do not remove). Phones show the name alone. Previews show no credit. Reduced motion draws one still picture.
 - Test with `?weather=snow|rain|clouds|sun|wind|storm`, alone or with `?night=`.
 
 ## Accessibility
@@ -227,7 +233,8 @@ Boxed content uses `.card` (`src/styles/global.css`): a plain cream box.
 - `src/lib/stripe-paint.ts`, `painted.ts`: paint fallback and the "is it painted" check.
 - `src/lib/paint-fx.ts`, `paint-layer.ts`: click splash.
 - `src/lib/sky-head.js`: day and night.
-- `src/sky.ts`, `src/lib/weather.ts`, `weather-fx.ts`: live weather.
+- `src/sky.ts`, `sky-sun.ts`, `sky-weather.ts`: the endpoint, sun times and weather services.
+- `src/lib/weather.ts`, `weather-fx.ts`: live weather on the page.
 - `src/lib/hover.ts`: the check for hover motion. `src/lib/pointer.ts`: the shared tracker and loop.
 - `src/lib/stripe-bend.ts`: the stripe bend. `src/lib/flecks.ts`: its flecks of light. `src/lib/hover-fx.ts`: light, tilt and magnet.
 - `src/components/Frame.astro`: the corner-turn frame for inner pages.

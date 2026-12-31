@@ -1,23 +1,22 @@
 // GET /api/sky: the sun times and current weather near the visitor, for the home hero.
 //
 // The place comes from request.cf and is rounded to 0.25 degrees (about 28 km) before it is used.
-// Only the rounded coordinates go to the weather service, with none of the visitor's headers.
+// Sun times are worked out here (src/sky-sun.ts). Weather comes from the National Weather Service for
+// US places, and from MET Norway for everywhere else or when the NWS fails (src/sky-weather.ts).
+// Only the rounded coordinates go to them, with none of the visitor's headers.
 // Answers are cached per rounded place with the Workers Cache API. Nothing else is stored.
-// Nothing about the location is logged. The answer is always 200 with the same shape, so a weather
+// Nothing about the location is logged. A GET is always answered 200 with the same shape, so a weather
 // outage never shows as an error in the visitor's console.
 
-export interface Weather {
-  /** WMO weather code. */
-  code: number;
-  /** Celsius. */
-  temp: number;
-  /** Wind speed in m/s, and the direction it comes from in degrees. */
-  wind: number;
-  dir: number;
-  /** Cloud cover, 0 to 100. */
-  cloud: number;
+import { isUp, sunTimes } from "./sky-sun";
+import { Fail, MET, NWS, readMet, readNws, usesNws, type Conditions, type Providers, type Store } from "./sky-weather";
+
+export interface Weather extends Conditions {
+  /** 1 while the sun is up. */
   day: number;
 }
+
+export type Source = "nws" | "met";
 
 export interface Sky {
   ok: boolean;
@@ -26,23 +25,25 @@ export interface Sky {
   /** [sunrise, sunset] in epoch seconds for yesterday, today and tomorrow. */
   sun: [number, number][] | null;
   wx: Weather | null;
+  /** Who the weather came from, for the credit on the page. */
+  source: Source | null;
 }
 
 interface SkyEnv {
-  /** Local testing only: replaces the weather service address. */
-  SKY_API?: string;
+  /** Local testing only: stand-ins for the weather services. Only loopback addresses are accepted. */
+  NWS_API?: string;
+  MET_API?: string;
 }
 
 interface Ctx {
   waitUntil(promise: Promise<unknown>): void;
 }
 
-type Report = Pick<Sky, "sun" | "wx">;
+type Report = { wx: Conditions; source: Source } | { wx: null; source: null };
 
-const UPSTREAM = "https://api.open-meteo.com/v1/forecast";
-const TIMEOUT = 1500;
-/** Seconds a good answer and a failure stay in the cache. */
+/** Seconds in the cache: a good answer, MET standing in for a failed NWS, and a failure. */
 const KEEP = 900;
+const KEEP_STAND_IN = 300;
 const KEEP_FAILED = 60;
 
 export async function handleSky(request: Request, env: SkyEnv, ctx: Ctx): Promise<Response> {
@@ -52,10 +53,23 @@ export async function handleSky(request: Request, env: SkyEnv, ctx: Ctx): Promis
   const cf = (request as unknown as { cf?: Record<string, unknown> }).cf;
   const city = typeof cf?.city === "string" && cf.city ? cf.city.slice(0, 60) : null;
   const at = place(cf?.latitude, cf?.longitude);
-  const report = at ? await cached(new URL(request.url).origin, at, env, ctx) : null;
-  const sky: Sky = { ok: !!report, city, at, sun: report?.sun ?? null, wx: report?.wx ?? null };
+  const now = Math.floor(Date.now() / 1000);
+
+  let sun: Sky["sun"] = null;
+  let report: Report = { wx: null, source: null };
+  let wx: Weather | null = null;
+  if (at) {
+    sun = sunTimes(now, at[0], at[1]);
+    try {
+      report = await weather(new URL(request.url).origin, at, cf?.country, env, ctx, now);
+    } catch (err) {
+      note("sky failed", err);
+    }
+    if (report.wx) wx = { ...report.wx, day: isUp(now, at[0], at[1], sun) ? 1 : 0 };
+  }
+  const sky: Sky = { ok: !!wx, city, at, sun, wx, source: report.source };
   // Private: the body depends on where the visitor is.
-  return reply(sky, 200, `private, max-age=${report ? 600 : 60}`);
+  return reply(sky, 200, `private, max-age=${wx ? 600 : 60}`);
 }
 
 function reply(body: unknown, status: number, cache: string, headers: Record<string, string> = {}): Response {
@@ -74,71 +88,72 @@ function place(latitude: unknown, longitude: unknown): [number, number] | null {
   return [round(lat), round(lon)];
 }
 
-async function cached(origin: string, at: [number, number], env: SkyEnv, ctx: Ctx): Promise<Report | null> {
-  const cache = (caches as unknown as { default: Cache }).default;
-  const key = new Request(`${origin}/api/sky/v1/${at[0]},${at[1]}`);
-  try {
-    const hit = await cache.match(key);
-    if (hit) return (await hit.json()) as Report | null;
-  } catch {
-    // A broken cache only costs one more upstream call.
-  }
-  const report = await readWeather(at, env.SKY_API ?? UPSTREAM);
-  // A failure is stored too (as null), so an outage does not cost every visitor the full timeout.
-  const copy = new Response(JSON.stringify(report), {
-    headers: { "Content-Type": "application/json", "Cache-Control": `public, max-age=${report ? KEEP : KEEP_FAILED}` },
-  });
-  ctx.waitUntil(cache.put(key, copy).catch(() => {}));
-  return report;
+/** The reason only. An error message can carry an address, which holds the coordinates. */
+function note(what: string, err: unknown): void {
+  console.error(what, err instanceof Fail ? err.message : err instanceof Error ? err.name : "unknown");
 }
 
-/** The one call to the weather service. Returns null on any failure. */
-async function readWeather([lat, lon]: [number, number], base: string): Promise<Report | null> {
-  const query = new URLSearchParams({
-    latitude: String(lat),
-    longitude: String(lon),
-    current: "temperature_2m,weather_code,cloud_cover,is_day,wind_speed_10m,wind_direction_10m",
-    daily: "sunrise,sunset",
-    past_days: "1",
-    forecast_days: "2",
-    timezone: "auto",
-    timeformat: "unixtime",
-    wind_speed_unit: "ms",
-  });
-  try {
-    // The signal covers reading the body as well.
-    const res = await fetch(`${base}?${query}`, { signal: AbortSignal.timeout(TIMEOUT) });
-    if (!res.ok) {
-      console.error("sky upstream status", res.status);
-      return null;
-    }
-    const data = (await res.json()) as {
-      current?: Record<string, unknown>;
-      daily?: { sunrise?: unknown[]; sunset?: unknown[] };
-    };
-    const now = data.current ?? {};
-    const wx: Weather = {
-      code: now.weather_code as number,
-      temp: now.temperature_2m as number,
-      wind: now.wind_speed_10m as number,
-      dir: now.wind_direction_10m as number,
-      cloud: now.cloud_cover as number,
-      day: now.is_day as number,
-    };
-    if (!Object.values(wx).every(Number.isFinite)) throw new TypeError("shape");
+/** The test stand-in if it is on this machine, else the real service. */
+function service(override: string | undefined, real: string): string {
+  if (override && /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(override)) return override;
+  return real;
+}
 
-    const rises = data.daily?.sunrise;
-    const sets = data.daily?.sunset;
-    if (!rises || !sets || rises.length < 3 || sets.length !== rises.length) throw new TypeError("shape");
-    const pairs = rises.map((rise, i) => [rise, sets[i]] as [number, number]);
-    if (!pairs.every((pair) => pair.every(Number.isFinite))) throw new TypeError("shape");
-    // Polar night comes as a day of no length, midnight sun as a 24 hour day. The page's own formula
-    // handles both from the coordinates.
-    const polar = pairs.some(([rise, set]) => set - rise < 60 || set - rise > 86340);
-    return { sun: polar ? null : pairs, wx };
-  } catch (err) {
-    // The name only. A message can carry the address, which holds the coordinates.
-    console.error("sky upstream failed", err instanceof Error ? err.name : "unknown");
-    return null;
+function cacheStore(origin: string, ctx: Ctx): Store {
+  const cache = (caches as unknown as { default: Cache }).default;
+  // Bump the version when a stored shape changes.
+  const key = (name: string) => new Request(`${origin}/api/sky/v2/${name}`);
+  return {
+    async read<T>(name: string): Promise<T | null> {
+      try {
+        const hit = await cache.match(key(name));
+        return hit ? ((await hit.json()) as T) : null;
+      } catch {
+        // A broken cache only costs one more upstream call.
+        return null;
+      }
+    },
+    write(name, value, seconds) {
+      const copy = new Response(JSON.stringify(value), {
+        headers: { "Content-Type": "application/json", "Cache-Control": `public, max-age=${seconds}` },
+      });
+      ctx.waitUntil(cache.put(key(name), copy).catch(() => {}));
+    },
+  };
+}
+
+async function weather(
+  origin: string,
+  at: [number, number],
+  country: unknown,
+  env: SkyEnv,
+  ctx: Ctx,
+  now: number,
+): Promise<Report> {
+  const store = cacheStore(origin, ctx);
+  const us = usesNws(country, at);
+  // The route is part of the key: one rounded cell can hold visitors on both sides of a border.
+  const name = `wx/${us ? "us" : "world"}/${at[0]},${at[1]}`;
+  const hit = await store.read<Report>(name);
+  if (hit) return hit;
+
+  const providers: Providers = { nws: service(env.NWS_API, NWS), met: service(env.MET_API, MET) };
+  let report: Report = { wx: null, source: null };
+  if (us) {
+    try {
+      report = { wx: await readNws(at, providers.nws, store, now), source: "nws" };
+    } catch (err) {
+      note("sky nws failed", err);
+    }
   }
+  if (!report.wx) {
+    try {
+      report = { wx: await readMet(at, providers.met, store, now), source: "met" };
+    } catch (err) {
+      note("sky met failed", err);
+    }
+  }
+  // A failure is stored too, so an outage does not cost every visitor the full timeout.
+  store.write(name, report, !report.wx ? KEEP_FAILED : us && report.source === "met" ? KEEP_STAND_IN : KEEP);
+  return report;
 }

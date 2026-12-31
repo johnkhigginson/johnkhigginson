@@ -65,7 +65,8 @@ const principles = [
       <div class="wrap sky-note" hidden>
         <span class="sky-says"></span>
         <button class="sky-pause" type="button" hidden>Pause</button>
-        <a href="https://open-meteo.com/"><span class="sky-by">Weather data by </span>Open-Meteo.com</a>
+        <a href="https://www.weather.gov/" data-source="nws" hidden><span class="sky-by">Weather from the </span>National Weather Service</a>
+        <a href="https://api.met.no/doc/License" data-source="met" hidden><span class="sky-by">Weather from </span>MET Norway</a>
       </div>
     </Stripes>
   </section>
@@ -346,7 +347,8 @@ const principles = [
   .sky-flash[hidden],
   .sky-sheen[hidden],
   .sky-note[hidden],
-  .sky-pause[hidden] {
+  .sky-pause[hidden],
+  .sky-note a[hidden] {
     display: none;
   }
   /* Soft clouds, roughened by the paper grain. The opacity is the most any pixel gets: 0.28 by day
@@ -499,7 +501,14 @@ const principles = [
     outline: 2px solid var(--bg);
     outline-offset: 2px;
   }
+  /* Phones: the source's name alone, a little smaller, so the status keeps its room. */
   @media (max-width: 40rem) {
+    .sky-note {
+      gap: 0.5rem;
+    }
+    .sky-note a {
+      font-size: 0.72rem;
+    }
     .sky-by {
       display: none;
     }
