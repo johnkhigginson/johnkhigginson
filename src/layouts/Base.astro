@@ -3,6 +3,8 @@ import "../styles/global.css";
 import Stripes from "../components/Stripes.astro";
 import Frame from "../components/Frame.astro";
 import Logo from "../components/Logo.astro";
+import Golf from "../components/Golf.astro";
+import skyScript from "../lib/sky-head.js?raw";
 import { site as siteData } from "../data/site";
 
 interface Props {
@@ -12,6 +14,10 @@ interface Props {
   framed?: boolean;
   /** Keep this page out of search results. */
   noindex?: boolean;
+  /** Follow the visitor's day and night in the header and hero (home page). */
+  sky?: boolean;
+  /** Hide a golf tee on the footer stripes (home page). */
+  golf?: boolean;
 }
 
 const site = "John K Higginson";
@@ -20,6 +26,8 @@ const {
   description = "John K Higginson co-owns Smartly Done and leads its engineering: client websites, custom software, and multi-tenant products.",
   framed = false,
   noindex = false,
+  sky = false,
+  golf = false,
 } = Astro.props;
 const pageTitle = title ? `${title} | ${site}` : `${site}, co-owner of Smartly Done`;
 // build.format "file" makes Astro.url.pathname end in .html; the live URLs do not.
@@ -30,12 +38,15 @@ const year = new Date().getFullYear();
 const path = Astro.url.pathname.replace(/\.html$/, "");
 import GtmHead from "../components/GtmHead.astro";
 import GtmBody from "../components/GtmBody.astro";
+// Inlined as written, so drop its comment lines and indentation here.
+const skyInline = skyScript.replace(/^\s*\/\/.*\n/gm, "").replace(/^[ \t]+/gm, "");
 ---
 
 <!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    {sky && <script is:inline set:html={skyInline} />}
     <GtmHead />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{pageTitle}</title>
@@ -76,6 +87,7 @@ import GtmBody from "../components/GtmBody.astro";
       {framed ? <Frame><slot /></Frame> : <slot />}
     </main>
     {!framed && <Stripes variant="footer" />}
+    {golf && <Golf />}
     <footer class="site-footer">
       <div class="wrap footer-talk">
         <p class="label">Let's build something</p>
@@ -108,8 +120,12 @@ import GtmBody from "../components/GtmBody.astro";
     </footer>
     <script>
       import { hoverFx } from "../lib/hover-fx";
+      import { onFirstMouse } from "../lib/pointer";
 
       hoverFx();
+      // Cursor trail and click splash. Fetched on the first real mouse move, so touch and reduced
+      // motion never load them.
+      onFirstMouse(() => import("../lib/paint-fx").then((m) => m.paintFx()));
     </script>
   </body>
 </html>
@@ -145,7 +161,7 @@ import GtmBody from "../components/GtmBody.astro";
   }
   @keyframes header-line {
     to {
-      border-bottom-color: var(--hairline);
+      border-bottom-color: var(--header-line, var(--hairline));
     }
   }
   .wordmark {
@@ -254,6 +270,37 @@ import GtmBody from "../components/GtmBody.astro";
   nav .contact {
     color: var(--rust-text);
     font-weight: 700;
+  }
+  /* Night (sky-head.js sets data-sky, home page only). Cream on #0E2242 is 13.25, gold 7.15. */
+  :global(html:is([data-sky="dusk"], [data-sky="night"])) .site-header {
+    /* Follows the sky just under it: #0E2242 at sunset, #050509 once it is night. */
+    --header-line: color-mix(in srgb, #050509 calc(var(--night) * 100%), #0e2242);
+    background: var(--header-line);
+  }
+  :global(html:is([data-sky="dusk"], [data-sky="night"])) .site-header :is(.wordmark, nav a) {
+    color: var(--bg);
+  }
+  :global(html:is([data-sky="dusk"], [data-sky="night"])) .site-header :is(nav .contact, nav a:hover, nav a[aria-current="page"]) {
+    color: var(--gold);
+  }
+  :global(html:is([data-sky="dusk"], [data-sky="night"])) .site-header :focus-visible {
+    outline-color: #ebd3bb;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html[data-sky-live]) .site-header {
+      transition: background-color 1.2s;
+    }
+    :global(html[data-sky-live]) .site-header :is(.wordmark, nav a) {
+      transition: color 200ms linear 500ms;
+    }
+  }
+  @media print {
+    :global(html[data-sky]) .site-header {
+      background: none;
+    }
+    :global(html[data-sky]) .site-header :is(.wordmark, nav a) {
+      color: var(--ink);
+    }
   }
   /* Phones: the header wraps to two rows, so it scrolls away with the page. */
   @media (max-width: 40rem) {

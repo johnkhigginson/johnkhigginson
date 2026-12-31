@@ -1,12 +1,13 @@
 ---
 // The straight-stripe motif from the live site: rust, orange, gold, then a teal base.
-// hero:   bands sweep in on load, then shear apart slightly as the page scrolls. Content in the
+// hero:   bands paint in on load, then shear apart slightly as the page scrolls. Content in the
 //         default slot sits inside the teal base.
-// rule:   three thin bands used as a section divider.
+// rule:   three slim bands used as a section divider.
 // footer: the stack that runs into the teal footer.
-// Entrance and scroll motion is CSS only and switches off under prefers-reduced-motion.
+// The paint front is a clip-path animation (global.css). The rule and footer sets are painted by the
+// scroll. Entrance and scroll motion is CSS only and switches off under prefers-reduced-motion.
 // Mouse hover bends the bands toward the pointer (src/lib/stripe-bend.ts). Each band is cut into
-// slices that move by transform, so the CSS entrance and scroll animations keep scale and translate.
+// slices that move by transform, so the CSS entrance and scroll animations keep clip-path and translate.
 interface Props {
   variant?: "hero" | "rule" | "footer";
 }
@@ -101,17 +102,19 @@ const hasBase = variant !== "rule";
   }
 
   /* Thin bands take shallower fibres. */
-  .stripes--rule .band,
+  .stripes--rule .band {
+    --e: 3.5px;
+  }
   .stripes--footer .band {
     --e: 2.5px;
   }
 
   /* Rule */
   .stripes--rule {
-    gap: 3px;
+    gap: 4px;
   }
-  .stripes--rule .band:nth-child(1) { height: 5px; }
-  .stripes--rule .band:nth-child(n + 2) { height: 7px; }
+  .stripes--rule .band:nth-child(1) { height: 10px; }
+  .stripes--rule .band:nth-child(n + 2) { height: 14px; }
 
   /* Footer */
   .stripes--footer {
@@ -123,54 +126,64 @@ const hasBase = variant !== "rule";
     height: 28px;
   }
 
+  /* Each band gets its own ragged tip. */
+  .band:nth-child(2) { --tip: 0.8; }
+  .band:nth-child(3) { --tip: 1.15; }
+
   @media (prefers-reduced-motion: no-preference) {
-    /* Bands sweep in from the left, one after another. */
-    .stripes--hero .band,
-    .stripes--rule .band {
-      transform-origin: left center;
-      animation: band-in 900ms cubic-bezier(0.22, 1, 0.36, 1) both;
-      animation-delay: calc(var(--i) * 90ms + 150ms);
+    /* Bands are painted in from the left, one after another. */
+    .stripes--hero .band {
+      animation: paint-hero 900ms cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation-delay: calc(var(--i) * 90ms);
     }
 
-    /* As the hero scrolls away, upper bands slide further than lower ones. */
     @supports (animation-timeline: view()) {
+      /* As the hero scrolls away, upper bands slide further than lower ones. */
       .stripes--hero .band {
         width: 112%;
         margin-left: -6%;
         animation:
-          band-in 900ms cubic-bezier(0.22, 1, 0.36, 1) both,
+          paint-hero 900ms cubic-bezier(0.22, 1, 0.36, 1) both,
           band-drift linear both;
-        animation-delay: calc(var(--i) * 90ms + 150ms), 0s;
+        animation-delay: calc(var(--i) * 90ms), 0s;
       }
       .stripes--hero > .band {
         animation-timeline: auto, view();
         animation-range: normal, exit 0% exit 100%;
       }
 
-      /* Footer bands grow in when they scroll into view. */
+      /* Rule and footer bands are painted by the scroll. The long range keeps the front on screen.
+         The timeline has its own, more specific rule: the minifier folds same-rule longhands into a
+         shorthand that browsers drop. */
+      .stripes--rule .band,
       .stripes--footer .band {
-        transform-origin: left center;
-        animation: band-in linear both;
+        animation: paint linear both;
       }
+      .stripes--rule > .band,
       .stripes--footer > .band {
         animation-timeline: view();
-        animation-range: entry 0% entry 100%;
+        animation-range: entry calc(var(--i) * 50px) entry calc(100% + 360px + var(--i) * 50px);
       }
     }
   }
 
-  @keyframes band-in {
-    from { scale: 0 1; }
-    to { scale: 1 1; }
-  }
   @keyframes band-drift {
     from { translate: 0 0; }
     to { translate: var(--drift) 0; }
   }
+
+  @media print {
+    .band {
+      animation: none;
+      clip-path: none;
+    }
+  }
 </style>
 
 <script>
+  import { painted } from "../lib/painted";
   import { bend } from "../lib/stripe-bend";
+  import "../lib/stripe-paint";
 
   document.querySelectorAll<HTMLElement>(".stripes").forEach((set) => {
     const bands = Array.from(set.querySelectorAll<HTMLElement>(":scope > .band"));
@@ -190,9 +203,8 @@ const hasBase = variant !== "rule";
           bottom: rects[rects.length - 1].bottom,
         };
       },
-      // Not while the load sweep is still running. Scroll-driven motion does not count.
-      ready: () =>
-        bands.every((b) => b.getAnimations().every((a) => a.timeline !== document.timeline || a.playState === "finished")),
+      // Not until every band is fully painted. The hero's scroll drift does not count.
+      ready: () => bands.every(painted),
       flecks: set,
     });
   });

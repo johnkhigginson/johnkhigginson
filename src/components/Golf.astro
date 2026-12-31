@@ -1,0 +1,295 @@
+---
+// A tee hidden on the footer stripes. Press it and the ball arcs across the page into a cup, then a
+// flag goes up. A zero-height strip between the stripes and the footer, so nothing moves.
+// Transform and opacity only, by the Web Animations API. Under reduced motion it shows the result.
+---
+
+<div class="golf">
+  <button class="tee" type="button" aria-label="Tee off: play a short golf shot" hidden>
+    <span class="peg" aria-hidden="true"></span>
+    <span class="rest" aria-hidden="true"></span>
+  </button>
+  <span class="cup" aria-hidden="true"></span>
+  <span class="flag" aria-hidden="true">
+    <span class="pennant"></span>
+  </span>
+  <span class="shot" aria-hidden="true"><span class="rise-y"><span class="ball"></span></span></span>
+  <span class="status" role="status"></span>
+</div>
+
+<style>
+  .golf {
+    position: relative;
+    z-index: 2;
+    height: 0;
+    /* Sideways only: the ball and flag rise far above this strip. */
+    overflow-x: clip;
+  }
+  .tee {
+    position: absolute;
+    left: calc(84% - 22px);
+    top: -38px;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .tee[hidden] {
+    display: none;
+  }
+  .tee:focus-visible {
+    outline: 2px solid var(--bg);
+    outline-offset: -2px;
+    border-radius: 8px;
+  }
+  /* A gold tee (3.23:1 on the blue base) with a small ball on it. Its foot is 6px above the footer. */
+  .peg {
+    position: absolute;
+    left: 17px;
+    bottom: 12px;
+    width: 10px;
+    height: 13px;
+    background: var(--gold);
+    clip-path: polygon(0 0, 100% 0, 65% 28%, 58% 100%, 42% 100%, 35% 28%);
+  }
+  .rest {
+    position: absolute;
+    left: 17.5px;
+    bottom: 24px;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--paper);
+  }
+  .golf :is(.cup, .flag, .shot) {
+    position: absolute;
+    display: block;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .cup {
+    left: calc(12% - 13px);
+    top: -10px;
+    width: 26px;
+    height: 8px;
+    border-radius: 50%;
+    background: #050509;
+    box-shadow: 0 0 0 1.5px var(--paper);
+  }
+  /* Ink pole standing in the cup, with a three-stripe pennant. */
+  .flag {
+    left: calc(12% - 1.5px);
+    top: -108px;
+    width: 3px;
+    height: 102px;
+    background: var(--ink);
+    transform-origin: bottom;
+  }
+  .pennant {
+    position: absolute;
+    left: 3px;
+    top: 0;
+    width: 48px;
+    height: 32px;
+    background: linear-gradient(var(--rust) 0 33.3%, var(--orange) 0 66.6%, var(--gold) 0);
+    clip-path: polygon(0 0, 100% 50%, 0 100%);
+    transform-origin: left;
+  }
+  /* The flying ball has an ink edge, so it shows against cream. */
+  .shot {
+    left: -9px;
+    top: -9px;
+  }
+  .rise-y,
+  .ball {
+    display: block;
+  }
+  .ball {
+    width: 18px;
+    height: 18px;
+    border: 2px solid var(--ink);
+    border-radius: 50%;
+    background: radial-gradient(circle at 70% 35%, var(--ink) 0 1.3px, transparent 1.8px), var(--paper);
+  }
+  /* Paint dabs left along the ball's path. Built by the script. */
+  .golf :global(.dab) {
+    position: absolute;
+    left: -5px;
+    top: -5px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    pointer-events: none;
+  }
+  .status {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .rest {
+      transition: transform 250ms var(--ease);
+    }
+    .tee:hover .rest {
+      transform: translateY(-3px);
+    }
+  }
+  @media print {
+    .golf {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  const golf = document.querySelector<HTMLElement>(".golf");
+  if (golf && "animate" in golf) {
+    const q = (s: string) => golf.querySelector<HTMLElement>(s)!;
+    const tee = q(".tee");
+    const rest = q(".rest");
+    const cup = q(".cup");
+    const flag = q(".flag");
+    const pennant = q(".pennant");
+    const shot = q(".shot");
+    const lift = q(".rise-y");
+    const ball = q(".ball");
+    const status = q(".status");
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let running: Animation[] = [];
+    let dabs: HTMLElement[] = [];
+    let timer = 0;
+    let busy = false;
+
+    const reset = () => {
+      clearTimeout(timer);
+      running.forEach((a) => a.cancel());
+      running = [];
+      dabs.forEach((d) => d.remove());
+      dabs = [];
+      for (const el of [rest, cup, flag, shot]) el.style.cssText = "";
+      busy = false;
+    };
+
+    const run = (el: HTMLElement, frames: Keyframe[], options: KeyframeAnimationOptions) => {
+      running.push(el.animate(frames, { fill: "both", ...options }));
+    };
+
+    const play = () => {
+      if (busy) return;
+      reset();
+      busy = true;
+      status.textContent = "";
+      const origin = golf.getBoundingClientRect();
+      const from = rest.getBoundingClientRect();
+      const hole = cup.getBoundingClientRect();
+      // Ball centre at the tee and in the cup, from the strip's left edge and top.
+      const x0 = from.left + from.width / 2 - origin.left;
+      const y0 = from.top + from.height / 2 - origin.top;
+      const x1 = hole.left + hole.width / 2 - origin.left;
+      const y1 = -12;
+
+      if (reduce.matches) {
+        rest.style.opacity = "0";
+        cup.style.opacity = flag.style.opacity = shot.style.opacity = "1";
+        shot.style.transform = `translate(${x1}px, ${y1}px)`;
+        status.textContent = "In the hole.";
+        timer = window.setTimeout(reset, 2500);
+        return;
+      }
+
+      // As high as the screen allows, up to 320px.
+      const peak = Math.max(40, Math.min(window.innerHeight * 0.45, 320, from.top - 16));
+      const apex = Math.min(y0, y1) - peak;
+      // It lands a little short, then hops in.
+      const land = x1 + (x0 > x1 ? 40 : -40);
+      const fly = { duration: 1320, delay: 180 };
+      const up = "cubic-bezier(0.33, 0.67, 0.67, 1)";
+      const fall = "cubic-bezier(0.33, 0, 0.67, 0.33)";
+
+      // Tee dips, cup opens.
+      run(tee, [{ transform: "none" }, { transform: "translateY(3px)" }, { transform: "none" }], { duration: 180, fill: "none" });
+      rest.style.opacity = "0";
+      run(cup, [{ opacity: 0, transform: "scaleX(0)" }, { opacity: 1, transform: "scaleX(1)" }], { duration: 180 });
+      run(shot, [{ opacity: 1 }, { opacity: 1 }], { duration: 2150 });
+
+      // Across: steady. Up and down: a parabola. One spin, a little bigger at the top.
+      run(shot, [{ transform: `translateX(${x0}px)` }, { transform: `translateX(${land}px)` }], fly);
+      run(lift, [
+        { transform: `translateY(${y0}px)`, easing: up },
+        { transform: `translateY(${apex}px)`, easing: fall, offset: 0.5 },
+        { transform: `translateY(${y1}px)` },
+      ], fly);
+      run(ball, [
+        { transform: "rotate(0deg) scale(1)" },
+        { transform: "rotate(-360deg) scale(1.6)", offset: 0.5 },
+        { transform: "rotate(-720deg) scale(1)" },
+      ], fly);
+
+      // Dabs of paint along the arc.
+      const colors = ["var(--rust)", "var(--orange)", "var(--gold)"];
+      for (let i = 1; i <= 21; i++) {
+        const t = i / 22;
+        const dab = document.createElement("span");
+        dab.className = "dab";
+        dab.style.background = colors[i % 3];
+        golf.insertBefore(dab, shot);
+        dabs.push(dab);
+        const x = x0 + (land - x0) * t;
+        const y = (t < 0.5 ? apex + (y0 - apex) * (1 - 2 * t) ** 2 : apex + (y1 - apex) * (2 * t - 1) ** 2).toFixed(1);
+        const at = `translate(${x.toFixed(1)}px, ${y}px)`;
+        run(dab, [
+          { transform: `${at} scale(0)` },
+          { transform: `${at} scale(1)`, offset: 0.12 },
+          { transform: `${at} scale(0.8)`, offset: 0.65 },
+          { transform: `${at} scale(0)` },
+        ], { duration: 1100, delay: fly.delay + fly.duration * t });
+      }
+
+      // Two small bounces, then the drop. Later animations take over when their delay ends.
+      const hop = { duration: 400, delay: fly.delay + fly.duration, fill: "forwards" as const };
+      run(shot, [{ transform: `translateX(${land}px)` }, { transform: `translateX(${x1}px)` }], hop);
+      run(lift, [
+        { transform: `translateY(${y1}px)`, easing: up },
+        { transform: `translateY(${y1 - 30}px)`, easing: fall, offset: 0.3 },
+        { transform: `translateY(${y1}px)`, easing: up, offset: 0.6 },
+        { transform: `translateY(${y1 - 12}px)`, easing: fall, offset: 0.8 },
+        { transform: `translateY(${y1}px)` },
+      ], hop);
+      run(ball, [{ transform: "none", opacity: 1 }, { transform: "translateY(8px) scale(0.2)", opacity: 0 }], {
+        duration: 250,
+        delay: 1900,
+        easing: "ease-in",
+        fill: "forwards",
+      });
+
+      // The flag goes up while the ball is still in the air, then flutters twice.
+      run(flag, [
+        { opacity: 0, transform: "scaleY(0)" },
+        { opacity: 1, transform: "scaleY(1.08)", offset: 0.75 },
+        { opacity: 1, transform: "none" },
+      ], { duration: 350, delay: 900 });
+      run(pennant, [
+        { transform: "none" },
+        { transform: "scaleX(0.7) skewY(9deg)" },
+        { transform: "none" },
+        { transform: "scaleX(0.75) skewY(-8deg)" },
+        { transform: "none" },
+      ], { duration: 650, delay: 2150 });
+
+      timer = window.setTimeout(() => {
+        status.textContent = "In the hole.";
+        timer = window.setTimeout(reset, 750);
+      }, 2150);
+    };
+
+    tee.addEventListener("click", play);
+    window.addEventListener("resize", () => busy && reset());
+    tee.hidden = false;
+  }
+</script>

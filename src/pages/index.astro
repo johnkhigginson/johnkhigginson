@@ -26,12 +26,15 @@ const principles = [
 ];
 ---
 
-<Base>
+<Base sky golf>
   <section class="hero">
     <div class="wrap hero-top">
       <div>
         <p class="eyebrow rise">John K Higginson, co-owner and engineering lead</p>
-        <a class="hero-logo rise" href={site.smartlyDone}><Logo name="smartlydone-blue" width={220} eager /></a>
+        <a class="hero-logo rise" href={site.smartlyDone}>
+          <span class="logo-day"><Logo name="smartlydone-blue" width={220} eager /></span>
+          <span class="logo-night"><Logo name="smartlydone-white" width={220} /></span>
+        </a>
         <h1>
           <span class="line rise" style="--delay: 60ms">I build the</span>
           <span class="line rise" style="--delay: 140ms">software behind</span>
@@ -60,6 +63,8 @@ const principles = [
   </section>
 
   <SmartlyDone />
+
+  <Stripes variant="rule" />
 
   <section id="work" class="wrap work" aria-labelledby="work-heading">
     <h2 id="work-heading" class="reveal">Selected work</h2>
@@ -131,13 +136,15 @@ const principles = [
 </Base>
 
 <script>
+  import { painted } from "../lib/painted";
   import { bend } from "../lib/stripe-bend";
+  import "../lib/stripe-paint";
 
   // The thin stripes at the foot of the night section bend like the other stripe sets.
   const trail = document.querySelector<HTMLElement>('[data-bend="trail"]');
   if (trail) {
     const spans = Array.from(trail.querySelectorAll<HTMLElement>(":scope > span"));
-    bend({ el: trail, dir: -1, amps: [18, 12, 6], hosts: () => spans, flecks: trail });
+    bend({ el: trail, dir: -1, amps: [18, 12, 6], hosts: () => spans, flecks: trail, ready: () => spans.every(painted) });
   }
 </script>
 
@@ -173,6 +180,118 @@ const principles = [
       --logo-w: 180px;
     }
   }
+  /* ---------- Day and night ----------
+     sky-head.js sets data-sky and --night on <html>. Two painted skies sit behind the hero: dusk,
+     and night on top of it, faded in by --night. The text flips once, at sunset, because blending
+     cream into navy would fail contrast halfway. Stripe colors stay the same: bend slices copy them. */
+  .hero {
+    position: relative;
+    isolation: isolate;
+  }
+  .hero::before,
+  .hero::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .hero::before {
+    background: linear-gradient(#0e2242 0%, #0e2242 25%, #205998 100%);
+  }
+  /* Night: stars over a deep sky. */
+  .hero::after {
+    background:
+      radial-gradient(2px 2px at 6% 9%, #f2eadb 50%, transparent 55%),
+      radial-gradient(1.5px 1.5px at 17% 31%, #ebd3bb 50%, transparent 55%),
+      radial-gradient(1px 1px at 29% 6%, #f2eadb 50%, transparent 55%),
+      radial-gradient(1.5px 1.5px at 44% 15%, #f2eadb 50%, transparent 55%),
+      radial-gradient(2.5px 2.5px at 58% 7%, #fbf6ec 50%, transparent 55%),
+      radial-gradient(1px 1px at 66% 21%, #f2eadb 50%, transparent 55%),
+      radial-gradient(1.5px 1.5px at 73% 11%, #ebd3bb 50%, transparent 55%),
+      radial-gradient(2px 2px at 88% 17%, #f2eadb 50%, transparent 55%),
+      radial-gradient(1px 1px at 95% 38%, #f2eadb 50%, transparent 55%),
+      radial-gradient(1.5px 1.5px at 52% 33%, #f2eadb 50%, transparent 55%),
+      radial-gradient(1px 1px at 3% 52%, #f2eadb 50%, transparent 55%),
+      radial-gradient(1.5px 1.5px at 81% 46%, #ebd3bb 50%, transparent 55%),
+      linear-gradient(#050509 0%, #0e2242 55%, #205998 100%);
+  }
+  /* A low ember glow just above the stripes. 20% is the cap: the lead text stays above 4.5:1. */
+  .hero-top {
+    position: relative;
+  }
+  .hero-top::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    left: calc(50% - 50vw);
+    right: calc(50% - 50vw);
+    bottom: calc(-1 * clamp(2rem, 4vw, 3rem));
+    height: 9rem;
+    background: radial-gradient(ellipse 60% 100% at 50% 100%, rgba(204, 88, 58, 0.2), transparent);
+    opacity: 0;
+    pointer-events: none;
+  }
+  .hero {
+    overflow-x: clip;
+  }
+  .logo-day,
+  .logo-night {
+    display: block;
+  }
+  .logo-night {
+    display: none;
+  }
+  @media screen {
+    :global(html:is([data-sky="dusk"], [data-sky="night"])) .hero::before,
+    :global(html:is([data-sky="dusk"], [data-sky="night"])) .hero-top::before {
+      opacity: 1;
+    }
+    :global(html[data-sky]) .hero::after {
+      opacity: var(--night, 0);
+    }
+    :global(html:is([data-sky="dusk"], [data-sky="night"])) .logo-day {
+      display: none;
+    }
+    :global(html:is([data-sky="dusk"], [data-sky="night"])) .logo-night {
+      display: block;
+    }
+    :global(html:is([data-sky="dusk"], [data-sky="night"])) .hero h1 {
+      color: var(--bg);
+    }
+    :global(html:is([data-sky="dusk"], [data-sky="night"])) .hero :is(.lead, .eyebrow) {
+      color: #ebd3bb;
+    }
+    :global(html:is([data-sky="dusk"], [data-sky="night"])) .hero .btn {
+      --fill: var(--bg);
+      --fill-text: var(--ink);
+    }
+    :global(html:is([data-sky="dusk"], [data-sky="night"])) .hero .btn--line {
+      --rest: transparent;
+      color: var(--bg);
+      border-color: color-mix(in srgb, var(--bg) 55%, transparent);
+    }
+    :global(html:is([data-sky="dusk"], [data-sky="night"])) .hero .btn:hover {
+      color: var(--ink);
+      border-color: var(--bg);
+    }
+    :global(html:is([data-sky="dusk"], [data-sky="night"])) .hero :focus-visible {
+      outline-color: #ebd3bb;
+    }
+  }
+  /* Only a change while the page is open fades. */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html[data-sky-live]) .hero::before,
+    :global(html[data-sky-live]) .hero::after,
+    :global(html[data-sky-live]) .hero-top::before {
+      transition: opacity 1.2s;
+    }
+    :global(html[data-sky-live]) .hero :is(h1, .lead, .eyebrow) {
+      transition: color 200ms linear 500ms;
+    }
+  }
+
   .lead {
     font-size: clamp(1.15rem, 1rem + 0.6vw, 1.45rem);
     line-height: 1.5;
@@ -404,20 +523,26 @@ const principles = [
     height: 6px;
     filter: drop-shadow(0 0 8px currentColor);
   }
-  .trail span:nth-child(1) { background-color: var(--rust); color: var(--rust); }
-  .trail span:nth-child(2) { background-color: var(--orange); color: var(--orange); }
-  .trail span:nth-child(3) { background-color: var(--gold); color: var(--gold); }
+  .trail span:nth-child(1) { background-color: var(--rust); color: var(--rust); --i: 0; }
+  .trail span:nth-child(2) { background-color: var(--orange); color: var(--orange); --i: 1; --tip: 0.8; }
+  .trail span:nth-child(3) { background-color: var(--gold); color: var(--gold); --i: 2; --tip: 1.15; }
+
+  @media print {
+    .trail span {
+      animation: none;
+      clip-path: none;
+    }
+  }
 
   @media (prefers-reduced-motion: no-preference) {
     @supports (animation-timeline: view()) {
+      /* Painted by the scroll, like the other thin stripes. Timeline in its own rule. */
       .trail span {
-        transform-origin: left;
-        animation: trail-in linear both;
+        animation: paint linear both;
       }
       .trail > span {
         animation-timeline: view();
-        /* Full width early, so there is something to play with low on the screen. */
-        animation-range: entry 0% cover 16%;
+        animation-range: entry calc(var(--i) * 50px) entry calc(100% + 360px + var(--i) * 50px);
       }
     }
     .sky {
@@ -449,10 +574,6 @@ const principles = [
     from { translate: 0 3%; }
     to { translate: 0 -3%; }
   }
-  @keyframes trail-in {
-    from { scale: 0 1; }
-    to { scale: 1 1; }
-  }
   @keyframes twinkle {
     from { opacity: 0.75; }
     to { opacity: 1; }
@@ -461,6 +582,10 @@ const principles = [
   /* Selected work */
   .work h2 {
     margin-top: clamp(3.5rem, 8vw, 6rem);
+  }
+  /* The painted rule above already separates the section. */
+  :global(.stripes--rule) + .work h2 {
+    margin-top: clamp(2.5rem, 5vw, 4rem);
   }
   .work-intro {
     margin: 0;

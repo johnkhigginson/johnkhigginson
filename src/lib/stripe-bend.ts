@@ -169,6 +169,7 @@ export function bend(options: BendOptions) {
   let live = false;
   let box: { left: number; right: number; top: number; bottom: number } | null = null;
   let stale = false;
+  let unpainted = false;
   let dust: ReturnType<typeof flecks> | null = null;
   let holderLeft = 0;
   let holderTop = 0;
@@ -200,6 +201,8 @@ export function bend(options: BendOptions) {
   const effect: Effect = {
     measure() {
       stale = false;
+      // Scrolling back can unpaint a live set. Checked here, in the read phase, only after a scroll or resize.
+      unpainted = live && !!options.ready && !options.ready();
       let top = Infinity;
       let bottom = -Infinity;
       let left = Infinity;
@@ -229,13 +232,17 @@ export function bend(options: BendOptions) {
     },
 
     step(dt) {
+      if (unpainted) {
+        unpainted = false;
+        effect.reset();
+      }
       if (stale) {
         teardown();
         effect.measure();
       }
       const pull = near();
       if (!live && !pull) return false;
-      // Wait for the entrance animation, then start.
+      // Wait until the stripes are painted.
       if (!live && options.ready && !options.ready()) return true;
 
       if (!strands.length) {

@@ -33,7 +33,7 @@ Defined in `:root` in `src/styles/global.css`.
 
 Project colors cycle rust, orange, gold, teal by case study order (`src/lib/work.ts`, exposed as `--c`). Bars, thin lines and arrows all use it. The next project block uses `--n` for the next study's color. The home product tiles cycle the same four.
 
-The night section on the home page uses its own darks: `#0f1620`, `#141e2c`, `#1d3350`, `#24466b`, with text `#c9c2b4`, `#d8d1c3`, `#b9b2a5`, `#9aa3ad`.
+The night section and the night hero use the night colors: `#050509`, `#0E2242`, `#205998`, an ember `#CC583A`, and `#EBD3BB` for soft text. The night section also sets `#c9c2b4` text and a `#9aa3ad` label.
 
 ### Measured contrast (WCAG 2.x)
 
@@ -58,8 +58,12 @@ Normal text needs 4.5:1. Large text (24px, or 18.66px bold) and UI parts need 3:
 | teal focus outline on card `#f8f2e5` (form panel) | 6.40 | Pass (needs 3) |
 | meta on row or next-block tint (9 to 18% project color) | 3.82 to 4.57 | Fails, so those states use `--muted` |
 | muted on the same tints (worst case: rust 18%) | 6.46 | Pass |
-| night text `#c9c2b4` on `#141e2c` | 9.47 | Pass |
-| night label `#b9b2a5` on `#141e2c` | 7.97 | Pass |
+| night sky: cream on `#205998` with the 20% ember glow | 5.86 | Pass |
+| night sky: `#EBD3BB` on the same (worst case) | 4.86 | Pass |
+| night header: cream on `#0E2242` | 13.25 | Pass |
+| night header: gold on `#0E2242` | 7.15 | Pass |
+| night section text `#c9c2b4` on `#0E2242` | 8.94 | Pass |
+| night section label `#9aa3ad` on `#0E2242` | 6.20 | Pass |
 | form error `#b3321f` on form panel | 5.55 | Pass |
 | form success `#256a44` on form panel | 5.84 | Pass |
 | ink / muted / meta on card `#f8f2e5` | 13.04 / 8.73 / 5.31 | Pass |
@@ -91,8 +95,8 @@ One family: TASA Orbiter, variable, weights 400 to 800, self-hosted at `/fonts/t
 
 Rust, orange, gold, in that order, then a teal base. Always straight (the frame turns them around its corners). No gradients from one stripe into the next.
 
-- `Stripes variant="hero"`: three bands over a teal base with a halftone dot field. Bands sweep in on load and shear apart as the hero scrolls away.
-- `Stripes variant="rule"`: three thin bands (5px, then 7px) as a divider. No base.
+- `Stripes variant="hero"`: three bands over a teal base with a halftone dot field. Bands paint in on load and shear apart as the hero scrolls away.
+- `Stripes variant="rule"`: three slim bands (10px, then 14px) as a divider, painted in by the scroll. No base. Used on the home page above "Selected work".
 - `Stripes variant="footer"`: bands (6px, then 9px) on a 28px teal base, running into the footer. Used on pages that are not framed.
 - `Frame` (`framed` prop on `Base`): wraps inner pages. Nested rounded bands (teal, gold, orange, rust) run along the top, down the left edge and along the bottom, meeting the teal footer. Scale `--k` is 0.5, 0.75 (40rem), 1 (64rem). The side rail fills as the page scrolls.
 - Small accents (form success bar) reuse the three stripe colors as thin bars. Keep the order.
@@ -136,9 +140,9 @@ Boxed content uses `.card` (`src/styles/global.css`): a plain cream box.
 - CSS for animation, except the frame draw-in (Web Animations API) and the hover effects that follow the pointer (a small rAF loop). Scroll effects use `animation-timeline: view()` or `scroll()`.
 - A `view()` timeline measures against the nearest scroll container. Use `overflow: clip`, not `hidden`, around anything with one.
 - Every animation sits inside `@media (prefers-reduced-motion: no-preference)`. Scroll effects also sit inside `@supports (animation-timeline: view())`. Without support, or with reduced motion, the page is static and complete.
-- Animate `translate`, `scale`, `transform` and `opacity`. No layout properties. `translate` and `scale` belong to entrance and scroll animations, so hover uses `transform` on any element that has them.
-- No scroll-jacking. No full-page shaders or canvas backgrounds.
-- JS stays minimal and optional: the email copy button, the contact form, the hover effects. Each one works, or degrades to final content, without animation.
+- Animate `translate`, `scale`, `transform` and `opacity`. No layout properties. The one exception is `clip-path`, for the paint front on stripe bands. `translate` and `scale` belong to entrance and scroll animations, so hover uses `transform` on any element that has them.
+- No scroll-jacking. No full-page shaders or canvas backgrounds. The one canvas is the mouse paint layer, which is empty and hidden unless paint is moving.
+- JS stays minimal and optional: the email copy button, the contact form, the hover effects, the mouse paint, the golf tee, day and night. Each one works, or degrades to final content, without animation.
 - Page transitions use `@view-transition` and turn off under reduced motion.
 - Color changes on hover and focus stay under reduced motion. Only movement and timed transitions are gated.
 - Hover-driven movement (lift, sweep, underline draw, arrow nudge) sits inside `@media (hover: hover) and (pointer: fine)`. Colour-only hover changes and every `:focus-visible` rule stay outside it. Movement transitions sit inside the no-preference query and use `cubic-bezier(0.22, 1, 0.36, 1)`.
@@ -150,6 +154,7 @@ Boxed content uses `.card` (`src/styles/global.css`): a plain cream box.
 | --- | --- | --- |
 | Hero | up | rust 30, orange 20, gold 11px |
 | Footer | up | rust 16, orange 11, gold 6px |
+| Rule | up | rust 16, orange 11, gold 6px |
 | Night `.trail` | up | rust 18, orange 12, gold 6px |
 | Frame top and bottom runs | away from teal | gold 8, orange 15, rust 23px (teal stays put) |
 
@@ -164,6 +169,35 @@ Boxed content uses `.card` (`src/styles/global.css`): a plain cream box.
 - "For clients" items: a three-stripe tick slides in and the text shifts.
 - Light strength: blue at 10% is the cap on cards and rows. At 12%, `--meta` text on a card drops under 4.5:1.
 - Case studies reveal only the section headings (`h2`) on scroll, not the whole body.
+
+## Playful extras
+
+### Painted stripes
+
+- A band is revealed by a ragged `clip-path` front (`paint` and `paint-hero` in `global.css`). The band never stretches, so grain and fibre edges stay still. `--tip` varies the raggedness per band.
+- Hero: on load, starting part painted. Rule, footer and night `.trail`: driven by a `view()` timeline. Keep `animation-timeline` in its own, more specific rule.
+- Without `view()` timelines, `src/lib/stripe-paint.ts` paints each set once when it scrolls into view.
+- Nothing lights or bends a band until its paint is finished (`src/lib/painted.ts`).
+- Reduced motion and print: fully drawn.
+
+### Mouse paint
+
+- `src/lib/paint-fx.ts` and `paint-layer.ts`. Mouse only, off under reduced motion, loaded on the first mouse move. Runs on the shared loop.
+- Trail: a short rust, orange and gold ribbon with a thin paper rim, above about 130px/s. At most 220px long and 450ms old.
+- Splash: a click on open page throws rust, orange, gold and blue flecks (paper instead of blue on dark surfaces). Never on controls, drags, text selection or keyboard clicks.
+- Paint does not fade by opacity, because half-clear gold on cream reads as peach. It thins, dries out and shrinks.
+
+### Hidden tee
+
+- `Golf.astro`, on the home page footer stripes. A real button, 44px, with its own cream focus ring. Hidden without script.
+- About 2.9s by the Web Animations API. A polite status says "In the hole." Reduced motion shows the result with no flight.
+
+### Day and night
+
+- `src/lib/sky-head.js`, inlined in the head of the home page only. Sun times come from the time zone, so they can be off by up to about an hour, and more for unlisted zones.
+- `<html>` gets `data-sky` (`day`, `dusk`, `night`) and `--night` (0 to 1). Colors change in the header and hero only. Stripe colors stay the same.
+- Dusk is 40 minutes after sunset and before sunrise. Text flips once, at sunset. Only the dark skies blend after that.
+- Test with `?night=1`, `?night=dusk` and `?night=0`.
 
 ## Accessibility
 
@@ -182,6 +216,10 @@ Boxed content uses `.card` (`src/styles/global.css`): a plain cream box.
 - `src/styles/global.css`: tokens, base type, buttons, `.card`, motion helpers (`.rise`, `.reveal`, `a.sweep`).
 - `src/layouts/Base.astro`: head and meta, header, footer, frame switch.
 - `src/components/Stripes.astro`: hero, rule and footer stripe bands.
+- `src/components/Golf.astro`: the hidden tee.
+- `src/lib/stripe-paint.ts`, `painted.ts`: paint fallback and the "is it painted" check.
+- `src/lib/paint-fx.ts`, `paint-layer.ts`: cursor trail and click splash.
+- `src/lib/sky-head.js`: day and night.
 - `src/lib/hover.ts`: the check for hover motion. `src/lib/pointer.ts`: the shared tracker and loop.
 - `src/lib/stripe-bend.ts`: the stripe bend. `src/lib/flecks.ts`: its flecks of light. `src/lib/hover-fx.ts`: light, tilt and magnet.
 - `src/components/Frame.astro`: the corner-turn frame for inner pages.
