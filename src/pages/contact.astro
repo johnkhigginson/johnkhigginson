@@ -31,7 +31,7 @@ import { site } from "../data/site";
       <p class="rise" style="--delay: 320ms">Want the whole team? Start at <a href={site.smartlyDone}>smartlydone.com</a>.</p>
     </section>
 
-    <section class="form-wrap card rise" style="--delay: 200ms" aria-labelledby="form-heading">
+    <section class="form-wrap card card--still rise" style="--delay: 200ms" aria-labelledby="form-heading">
       <h2 id="form-heading" class="sr-only">Send a message</h2>
       <form id="contact-form" action="/api/contact" method="post" novalidate>
         <div class="row">
@@ -243,6 +243,32 @@ import { site } from "../data/site";
     font-size: clamp(1.15rem, 1rem + 0.6vw, 1.45rem);
     font-weight: 500;
     color: var(--ink);
+  }
+  /* Mouse hover: three stripes wipe under the address. */
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .address {
+      position: relative;
+    }
+    .address::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -2px;
+      height: 6px;
+      background: linear-gradient(var(--rust) 0 2px, var(--orange) 2px 4px, var(--gold) 4px);
+      scale: 0 1;
+      transform-origin: right;
+      transition: scale 320ms var(--ease);
+      pointer-events: none;
+    }
+    .address:hover {
+      text-decoration-color: transparent;
+    }
+    .address:hover::after {
+      scale: 1 1;
+      transform-origin: left;
+    }
   }
   .copy {
     font: inherit;

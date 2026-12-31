@@ -106,6 +106,7 @@ The stripes look printed and brushed, like light on the bag. The flat brand colo
 - `brush.png` (512 x 48): long brush marks along each band.
 - `edge-top.png` and `edge-bottom.png` (256px wide): masks that break band edges into fibres. `--e` sets the fibre depth: 6px by default, less on thin bands. `--x` shifts the tiles so bands do not repeat in step.
 - `paper.png` (128px): cream flecks on the page.
+- `sheen.png` (shown at 192px): cream flakes and dashes for the hover sheen and rail light.
 - Hero bands also carry two faint static light streaks each.
 - The frame ribbon uses the speckle tiles as SVG stroke patterns.
 
@@ -123,7 +124,7 @@ Boxed content uses `.card` (`src/styles/global.css`): a plain cream box.
 ## Components
 
 - Button (`.btn`, `src/styles/global.css`): gold pill, 2px border, ink text, weight 600. `.btn--ghost` is outlined for dark backgrounds. `.btn--arrow` adds an arrow that nudges on hover. Focus ring is two-tone (cream gap, ink outline) so it shows on cream and on teal. Pressed state scales to 0.97. `.btn--line` is outlined for light backgrounds. The contact "Send message" and 404 buttons use the gold `.btn`. Page variants stay scoped in the page (`.night .btn`).
-- Work row (home page `.row`): ink number with a project-colored underline, title, summary, side meta from 60rem. A project-colored bar grows in behind the row on hover and focus, and an arrow slides in.
+- Work row (home page `.row`): ink number with a project-colored underline, title, summary, side meta from 60rem. Hover and focus show a paper plate with a project-colored bar, and an arrow slides in (see Motion).
 - Readouts (`.night .readouts`): three stat tiles with a 3px project-colored top border. The final value sits in a visually hidden span. A visible `aria-hidden` span counts up once.
 - Case study spec sheet (`.spec`): a `.card` with Role, Year and the live links. Hairlines separate the rows. From 40rem, Role and Year share a row.
 - Case study contact prompt (`.cta` in `work/[slug].astro`): a `.card` with the heading "Need something like this?", a line about Smartly Done, a `.btn btn--arrow` and a text link. Sits above "Next project".
@@ -132,17 +133,36 @@ Boxed content uses `.card` (`src/styles/global.css`): a plain cream box.
 
 ## Motion
 
-- CSS for animation, except the frame draw-in and the stripe hovers, which use the Web Animations API. Scroll effects use `animation-timeline: view()` or `scroll()`.
+- CSS for animation, except the frame draw-in (Web Animations API) and the hover effects that follow the pointer (a small rAF loop). Scroll effects use `animation-timeline: view()` or `scroll()`.
+- A `view()` timeline measures against the nearest scroll container. Use `overflow: clip`, not `hidden`, around anything with one.
 - Every animation sits inside `@media (prefers-reduced-motion: no-preference)`. Scroll effects also sit inside `@supports (animation-timeline: view())`. Without support, or with reduced motion, the page is static and complete.
-- Animate `translate`, `scale` and `opacity`. No layout properties.
+- Animate `translate`, `scale`, `transform` and `opacity`. No layout properties. `translate` and `scale` belong to entrance and scroll animations, so hover uses `transform` on any element that has them.
 - No scroll-jacking. No full-page shaders or canvas backgrounds.
-- JS stays minimal and optional: the email copy button, the contact form, the readout count-up. Each one works, or degrades to final content, without animation.
+- JS stays minimal and optional: the email copy button, the contact form, the hover effects. Each one works, or degrades to final content, without animation.
 - Page transitions use `@view-transition` and turn off under reduced motion.
 - Color changes on hover and focus stay under reduced motion. Only movement and timed transitions are gated.
 - Hover-driven movement (lift, sweep, underline draw, arrow nudge) sits inside `@media (hover: hover) and (pointer: fine)`. Colour-only hover changes and every `:focus-visible` rule stay outside it. Movement transitions sit inside the no-preference query and use `cubic-bezier(0.22, 1, 0.36, 1)`.
-- Stripe hover (mouse only, never under reduced motion, checked by `src/lib/hover.ts`): a ripple lift, in `src/lib/stripe-hover.ts`. Each band rises over a soft shadow in a quick wave, then settles. One run per hover, under 900ms. No layout shift.
-  - Framed pages: a short glint runs along the visible part of the ribbon when the pointer enters the frame, and again when it moves onto a band. It waits until the draw-in is done.
-  - The CSS entrance and scroll animations use `scale` and `translate`. Hover uses `transform`, so they never collide.
+- Every hover effect below is mouse only and off under reduced motion (CSS media queries, plus `src/lib/hover.ts` in scripts). Touch keeps plain color changes. Extra elements are built on the first real mouse move, are `aria-hidden`, and take no pointer events.
+- One pointer tracker and one rAF loop (`src/lib/pointer.ts`). All reads happen before all writes. The loop stops when nothing moves.
+- Stripe bend (`src/lib/stripe-bend.ts`): the stripes are strings. Each band swells toward the pointer, starting 140px away, follows it, sends a wave outward and wobbles to rest. Crossing a band plucks it. Bands are cut into slices that are skewed and moved. Each slice holds a shifted full-width copy of its band, so grain and edge masks line up. At rest the slices are hidden.
+
+| Stripe set | Bends | Peak per band (outer to inner as listed) |
+| --- | --- | --- |
+| Hero | up | rust 30, orange 20, gold 11px |
+| Footer | up | rust 16, orange 11, gold 6px |
+| Night `.trail` | up | rust 18, orange 12, gold 6px |
+| Frame top and bottom runs | away from teal | gold 8, orange 15, rust 23px (teal stays put) |
+
+- Grain sheen: cream flakes (`sheen.png`) follow the pointer over a bent set. Flakes only. A flat cream wash over orange reads as peach.
+- Frame: the bend uses flat strips over the straight runs, and a `clip-path` hides that stretch of the SVG. Four streaks of light track the pointer along the left rail. A glint runs once, on the first entry after the draw-in.
+- Cards: lift 4px, a 2px blue border draws around clockwise, a blue light follows the pointer, and three stripes slide in from the side the pointer entered. The contact form (`.card--still`) does not lift, and its light fades while a field has focus.
+- Diagram tiles: lift 3px, border turns full blue.
+- Work rows and next project: paper plate with the project color bar (rows), three stripes wipe along the bottom, text shifts 10px, arrow grows, blue light follows. Keyboard focus shows the same end state.
+- Buttons: ink with rust, orange and gold bars on the leading edge wipes in (gold with ink text on the night section). Main calls to action (`data-magnet`) also lean toward a nearby pointer, at most 10px across and 6px down.
+- Nav, wordmark, footer and contact email links: three 2px stripes wipe in from the left and out to the right. The current page keeps its solid line.
+- Product and night tiles tilt up to 5 degrees and their color bar grows. Linked logos tilt up to 6 degrees. Never filter or recolor a logo.
+- "For clients" items: a three-stripe tick slides in and the text shifts.
+- Light strength: blue at 10% is the cap on cards and rows. At 12%, `--meta` text on a card drops under 4.5:1.
 - Case studies reveal only the section headings (`h2`) on scroll, not the whole body.
 
 ## Accessibility
@@ -162,7 +182,8 @@ Boxed content uses `.card` (`src/styles/global.css`): a plain cream box.
 - `src/styles/global.css`: tokens, base type, buttons, `.card`, motion helpers (`.rise`, `.reveal`, `a.sweep`).
 - `src/layouts/Base.astro`: head and meta, header, footer, frame switch.
 - `src/components/Stripes.astro`: hero, rule and footer stripe bands.
-- `src/lib/hover.ts`: the check for hover motion. `src/lib/stripe-hover.ts`: the ripple lift.
+- `src/lib/hover.ts`: the check for hover motion. `src/lib/pointer.ts`: the shared tracker and loop.
+- `src/lib/stripe-bend.ts`: the stripe bend and sheen. `src/lib/hover-fx.ts`: light, tilt and magnet.
 - `src/components/Frame.astro`: the corner-turn frame for inner pages.
 - `src/components/AgentFlow.astro`, `StepFlow.astro`: diagrams for case studies.
 - `src/pages/index.astro`: hero, focus areas, night section, work list.

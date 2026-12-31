@@ -63,7 +63,7 @@ const color = projectColor(order);
         <h2 id="cta-title">Need something like this?</h2>
         <p>This is what we do at Smartly Done.</p>
         <p class="cta-action">
-          <a class="btn btn--arrow" href="/contact">Start a conversation</a>
+          <a class="btn btn--arrow" href="/contact" data-magnet>Start a conversation</a>
           <a class="cta-link" href={site.smartlyDone}>smartlydone.com</a>
         </p>
       </div>
@@ -73,6 +73,7 @@ const color = projectColor(order);
       <span class="next-label">Next project &middot; {projectNumber(next.data.order)}</span>
       <span class="next-title" set:html={ai(next.data.title)} />
       <span class="arrow" aria-hidden="true">&rarr;</span>
+      <span class="wipe" aria-hidden="true"><i /><i /><i /></span>
     </a>
   </article>
 </Base>
@@ -260,21 +261,19 @@ const color = projectColor(order);
     padding-block: 0.6rem;
   }
 
-  /* Next project */
+  /* Next project. Hover or focus: the text shifts, the arrow grows and three stripes wipe in. */
   .next {
+    position: relative;
+    isolation: isolate;
     display: grid;
     grid-template-columns: 1fr auto;
     gap: 0.35rem 1.5rem;
     margin-top: 1.5rem;
     padding: 1.5rem 1.5rem 1.6rem;
     border-left: 6px solid var(--n);
-    background: color-mix(in srgb, var(--n) 9%, var(--bg));
+    background: var(--paper);
     color: inherit;
     text-decoration: none;
-    transition: background-color 250ms ease;
-  }
-  .next:hover {
-    background: color-mix(in srgb, var(--n) 18%, var(--bg));
   }
   .next-label {
     grid-column: 1;
@@ -282,7 +281,6 @@ const color = projectColor(order);
     font-size: 0.78rem;
     letter-spacing: 0.14em;
     text-transform: uppercase;
-    /* --muted, not --meta: meta falls to 3.8 to 4.4 on the tinted block. */
     color: var(--muted);
   }
   .next-title {
@@ -299,14 +297,61 @@ const color = projectColor(order);
     color: var(--n);
     font-size: 1.75rem;
   }
-  @media (hover: hover) and (pointer: fine) {
-    .next:hover .arrow {
-      translate: 0.35rem 0;
-    }
+  .wipe {
+    position: absolute;
+    left: -6px;
+    right: 0;
+    bottom: 0;
+    display: grid;
+    pointer-events: none;
+  }
+  .wipe i {
+    height: 3px;
+    background: var(--rust);
+    transform: scaleX(0);
+    transform-origin: right;
+  }
+  .wipe i:nth-child(2) { background: var(--orange); }
+  .wipe i:nth-child(3) { background: var(--gold); }
+  .next:focus-visible .wipe i {
+    transform: none;
   }
   @media (prefers-reduced-motion: no-preference) {
+    .next-label,
+    .next-title,
     .arrow {
-      transition: translate 250ms cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 320ms var(--ease);
+    }
+    .wipe i {
+      transition: transform 360ms var(--ease);
+    }
+    .wipe i:nth-child(2) { transition-delay: 50ms; }
+    .wipe i:nth-child(3) { transition-delay: 100ms; }
+    .next:focus-visible :is(.next-label, .next-title) {
+      transform: translateX(10px);
+    }
+    .next:focus-visible .arrow {
+      transform: translateX(0.35rem) scale(1.25);
+    }
+  }
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .next:hover :is(.next-label, .next-title) {
+      transform: translateX(10px);
+    }
+    .next:hover .arrow {
+      transform: translateX(0.35rem) scale(1.25);
+    }
+    .next:hover .wipe i {
+      transform: none;
+      transform-origin: left;
+    }
+    .next:hover :global(.hover-light) {
+      opacity: 1;
+    }
+  }
+  @media print {
+    .wipe {
+      display: none;
     }
   }
 </style>

@@ -1,0 +1,296 @@
+// The stripes are strings and the mouse plays them. Each band swells toward the pointer, follows it,
+// sends a wave outward, and wobbles to rest when the pointer leaves. Crossing a band plucks it.
+// A band is cut into narrow slices. Each slice is only skewed and moved (transform), so the slices
+// read as one smooth curve and nothing is laid out again. At rest the slices are hidden and the
+// band paints itself as usual.
+import { pointer, watch, type Effect } from "./pointer";
+
+export interface BendOptions {
+  /** Watched for visibility. The effect only runs while it is near the screen. */
+  el: Element;
+  /** -1 bends up, 1 bends down. */
+  dir: -1 | 1;
+  /** Peak bend in px, one per band. */
+  amps: number[];
+  /** The elements to bend, one per band. Called in the write phase, so it may create them. */
+  hosts(): HTMLElement[];
+  /** Where the resting bands are, in viewport px. Read phase. Defaults to the union of the hosts. */
+  bounds?(): { left: number; right: number; top: number; bottom: number } | null;
+  /** Changes when the hosts must be rebuilt for a reason other than their size. */
+  key?(): string;
+  /** Scales the bend along a band, by local x. */
+  envelope?(x: number): number;
+  /** Narrowest slice in px. Smaller is smoother and costs more. Defaults to 32. */
+  slice?: number;
+  ready?(): boolean;
+  onLive?(live: boolean): void;
+  /** Where to put the grain sheen. It lies over the resting band stack. */
+  sheen?: HTMLElement;
+}
+
+/** How far above and below the stripes they start to reach for the pointer. */
+const REACH = 140;
+/** Width of the swell (the sigma of a bell curve), in px. */
+const SPREAD = 115;
+const STIFF = 180;
+/** Pull between neighbouring points, at 32px spacing. It carries the wave outward. */
+const LINK = 500;
+const DAMP = 9;
+const STEP = 1 / 120;
+
+interface Strand {
+  host: HTMLElement;
+  amp: number;
+  width: number;
+  height: number;
+  slice: number;
+  n: number;
+  y: Float32Array;
+  v: Float32Array;
+  slices: HTMLElement[];
+  drawn: string[];
+  // Cached rect: left edge, horizontal scale, vertical middle.
+  left: number;
+  scale: number;
+  mid: number;
+  prevY: number;
+}
+
+const COPY = ["background-color", "background-image", "background-size", "background-position", "background-repeat"];
+const MASK = ["mask-image", "mask-size", "mask-position", "mask-repeat"];
+
+/** The band's own paint, so each slice can show exactly the same picture. */
+function paintOf(host: HTMLElement) {
+  const style = getComputedStyle(host);
+  let css = COPY.map((p) => `${p}:${style.getPropertyValue(p)}`).join(";");
+  for (const p of MASK) {
+    const value = style.getPropertyValue(p) || style.getPropertyValue(`-webkit-${p}`);
+    if (value) css += `;-webkit-${p}:${value};${p}:${value}`;
+  }
+  return css;
+}
+
+function build(host: HTMLElement, amp: number, narrowest: number): Strand {
+  const paint = paintOf(host);
+  const width = host.offsetWidth;
+  const height = host.offsetHeight;
+  const slice = Math.max(narrowest, Math.ceil((width * narrowest) / 1536));
+  const n = Math.max(1, Math.ceil(width / slice));
+  const slices: HTMLElement[] = [];
+  const all = document.createDocumentFragment();
+  for (let i = 0; i < n; i++) {
+    const x = i * slice;
+    const el = document.createElement("span");
+    el.className = "slice";
+    el.setAttribute("aria-hidden", "true");
+    // 1px of overlap hides the joins.
+    el.style.cssText = `left:${x}px;width:${Math.min(slice + 1, width - x)}px`;
+    // A full-width copy of the band, shifted so only this slice's part shows. Grain and masks line up.
+    const skin = document.createElement("span");
+    skin.style.cssText = `${paint};left:${-x}px;width:${width}px`;
+    el.appendChild(skin);
+    all.appendChild(el);
+    slices.push(el);
+  }
+  host.appendChild(all);
+  return {
+    host,
+    amp,
+    width,
+    height,
+    slice,
+    n,
+    y: new Float32Array(n + 1),
+    v: new Float32Array(n + 1),
+    slices,
+    drawn: [],
+    left: 0,
+    scale: 1,
+    mid: 0,
+    prevY: NaN,
+  };
+}
+
+const smooth = (t: number) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
+
+export function bend(options: BendOptions) {
+  const { el, dir, amps, envelope } = options;
+  let strands: Strand[] = [];
+  let builtKey = "";
+  let live = false;
+  let box: { left: number; right: number; top: number; bottom: number } | null = null;
+  let stale = false;
+  let sheen: HTMLElement | null = null;
+  let sheenX = 0;
+  let holderLeft = 0;
+  let sheenAlpha = 0;
+
+  const setLive = (on: boolean) => {
+    if (live === on) return;
+    live = on;
+    strands.forEach((s) => s.host.classList.toggle("is-live", on));
+    options.onLive?.(on);
+  };
+
+  const teardown = () => {
+    setLive(false);
+    strands.forEach((s) => s.slices.forEach((slice) => slice.remove()));
+    strands = [];
+    sheen?.remove();
+    sheen = null;
+    sheenAlpha = 0;
+    box = null;
+    stale = false;
+  };
+
+  const near = () => {
+    if (!pointer.on || !box) return 0;
+    const dy = Math.max(box.top - pointer.y, pointer.y - box.bottom, 0);
+    const dx = Math.max(box.left - pointer.x, pointer.x - box.right, 0);
+    return smooth(1 - Math.hypot(dx, dy) / REACH);
+  };
+
+  const effect: Effect = {
+    measure() {
+      stale = false;
+      let top = Infinity;
+      let bottom = -Infinity;
+      let left = Infinity;
+      let right = -Infinity;
+      for (const s of strands) {
+        const r = s.host.getBoundingClientRect();
+        s.left = r.left;
+        s.scale = s.width ? r.width / s.width : 1;
+        s.mid = r.top + r.height / 2;
+        top = Math.min(top, r.top);
+        bottom = Math.max(bottom, r.bottom);
+        left = Math.min(left, r.left);
+        right = Math.max(right, r.right);
+        // A new size needs new slices.
+        if (Math.abs(s.host.offsetWidth - s.width) > 1 || s.host.offsetHeight !== s.height) stale = true;
+      }
+      if (options.bounds) box = options.bounds();
+      else if (strands.length) box = { left, right, top, bottom };
+      else box = el.getBoundingClientRect();
+      // After bounds(), which may refresh the geometry the key is made from.
+      if (strands.length && options.key && options.key() !== builtKey) stale = true;
+      if (options.sheen) holderLeft = options.sheen.getBoundingClientRect().left;
+    },
+
+    step(dt) {
+      if (stale) {
+        teardown();
+        effect.measure();
+      }
+      const pull = near();
+      if (!live && !pull) return false;
+      // Wait for the entrance animation, then start.
+      if (!live && options.ready && !options.ready()) return true;
+
+      if (!strands.length) {
+        const hosts = options.hosts();
+        strands = hosts.map((host, i) => build(host, amps[i], options.slice ?? 32));
+        builtKey = options.key?.() ?? "";
+        if (options.sheen) {
+          sheen = document.createElement("i");
+          sheen.className = "sheen";
+          sheen.setAttribute("aria-hidden", "true");
+          const holder = options.sheen.getBoundingClientRect();
+          const rects = hosts.map((h) => h.getBoundingClientRect());
+          const top = Math.min(...rects.map((r) => r.top));
+          sheen.style.top = `${top - holder.top}px`;
+          sheen.style.height = `${Math.max(...rects.map((r) => r.bottom)) - top}px`;
+          options.sheen.appendChild(sheen);
+          sheenX = pointer.x;
+        }
+        effect.measure();
+      }
+      setLive(true);
+
+      let speed = 0;
+      let force = 0;
+      for (const s of strands) {
+        const { y, v, n } = s;
+        // Narrow windows get a smaller bend.
+        const peak = dir * s.amp * pull * Math.min(1, Math.max(0.6, s.width / 900));
+        const local = (pointer.x - s.left) / (s.scale || 1);
+
+        // Pluck: the pointer has just crossed the middle of this band.
+        const offset = pointer.y - s.mid;
+        if (pointer.on && s.prevY * offset < 0 && local > 0 && local < s.width) {
+          const kick = Math.max(-500, Math.min(500, pointer.vy * 0.45));
+          const at = Math.round(local / s.slice);
+          for (let i = Math.max(0, at - 2); i <= Math.min(n, at + 2); i++) v[i] += kick * (1 - Math.abs(i - at) / 3);
+        }
+        s.prevY = pointer.on && offset !== 0 ? offset : NaN;
+
+        const targets = new Float32Array(n + 1);
+        for (let i = 0; i <= n; i++) {
+          const d = (Math.min(i * s.slice, s.width) - local) / SPREAD;
+          targets[i] = peak * Math.exp((-d * d) / 2);
+        }
+        const limit = s.amp * 1.4;
+        // Keeps the wave's speed in px the same for any slice width.
+        const tie = LINK * (32 / s.slice) ** 2;
+        for (let left = dt; left > 0; left -= STEP) {
+          const h = Math.min(STEP, left);
+          for (let i = 0; i <= n; i++) {
+            const link = y[i > 0 ? i - 1 : i] + y[i < n ? i + 1 : i] - 2 * y[i];
+            v[i] += (STIFF * (targets[i] - y[i]) + tie * link - DAMP * v[i]) * h;
+          }
+          for (let i = 0; i <= n; i++) y[i] = Math.max(-limit, Math.min(limit, y[i] + v[i] * h));
+        }
+
+        // Speed alone is not enough: it is near zero at the top of every wobble.
+        for (let i = 0; i <= n; i++) {
+          const link = y[i > 0 ? i - 1 : i] + y[i < n ? i + 1 : i] - 2 * y[i];
+          speed = Math.max(speed, Math.abs(v[i]));
+          if (Math.abs(y[i]) < limit) force = Math.max(force, Math.abs(STIFF * (targets[i] - y[i]) + tie * link));
+        }
+        const bent = (i: number) => y[i] * (envelope ? envelope(Math.min(i * s.slice, s.width)) : 1);
+        let from = bent(0);
+        for (let i = 0; i < n; i++) {
+          const to = bent(i + 1);
+          const run = Math.min(s.slice, s.width - i * s.slice);
+          const value = `matrix(1,${((to - from) / run).toFixed(4)},0,1,0,${from.toFixed(2)})`;
+          if (s.drawn[i] !== value) s.slices[i].style.transform = s.drawn[i] = value;
+          from = to;
+        }
+      }
+
+      let gliding = false;
+      if (sheen) {
+        const gap = pointer.x - sheenX;
+        sheenX += gap * (1 - Math.exp(-10 * dt));
+        const fade = pull - sheenAlpha;
+        sheenAlpha += fade * (1 - Math.exp(-9 * dt));
+        gliding = Math.abs(gap) > 0.5 || Math.abs(fade) > 0.01;
+        sheen.style.transform = `translate3d(${(sheenX - holderLeft - 180).toFixed(1)}px,0,0)`;
+        sheen.style.opacity = sheenAlpha.toFixed(3);
+      }
+
+      const still = speed < 3 && force < 60 && !gliding;
+      if (still && !pull) {
+        effect.reset();
+        return false;
+      }
+      return !still;
+    },
+
+    reset() {
+      if (!strands.length) return;
+      setLive(false);
+      sheenAlpha = 0;
+      if (sheen) sheen.style.opacity = "0";
+      for (const s of strands) {
+        s.y.fill(0);
+        s.v.fill(0);
+        s.drawn = [];
+        s.prevY = NaN;
+        s.slices.forEach((slice) => (slice.style.transform = ""));
+      }
+    },
+  };
+
+  watch(el, effect);
+}

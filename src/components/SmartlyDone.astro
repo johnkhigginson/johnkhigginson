@@ -29,7 +29,7 @@ const { links, services, products } = smartlyDone;
       <div class="clients reveal">
         <h3>For clients</h3>
         <ul>
-          {services.map((s) => <li>{s}</li>)}
+          {services.map((s) => <li><span>{s}</span></li>)}
         </ul>
       </div>
       <div class="own">
@@ -134,6 +134,61 @@ const { links, services, products } = smartlyDone;
   .tiles li {
     border-top: 4px solid var(--c);
     padding-top: 0.75rem;
+  }
+  /* Mouse hover: the tile tips toward the pointer (src/lib/hover-fx.ts), and a cream plate grows
+     down from its color bar, which thickens. */
+  .tiles li {
+    position: relative;
+    isolation: isolate;
+  }
+  .tiles li::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: -4px -0.75rem -0.75rem;
+    background: linear-gradient(var(--c) 10px, var(--bg) 10px);
+    transform: scaleY(0);
+    transform-origin: top;
+    pointer-events: none;
+  }
+  /* Each client service gets a three-stripe tick. */
+  .clients li {
+    position: relative;
+  }
+  .clients li span {
+    display: inline-block;
+  }
+  .clients li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: calc(0.5rem + 0.8em - 5px);
+    width: 14px;
+    height: 10px;
+    background: linear-gradient(var(--rust) 0 2px, transparent 2px 4px, var(--orange) 4px 6px, transparent 6px 8px, var(--gold) 8px);
+    opacity: 0;
+    transform: translateX(-12px);
+  }
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .tiles li::before {
+      transition: transform 320ms var(--ease);
+    }
+    .tiles li:hover::before {
+      transform: none;
+    }
+    .clients li::before {
+      transition: transform 250ms var(--ease), opacity 200ms ease;
+    }
+    .clients li span {
+      transition: transform 250ms var(--ease);
+    }
+    .clients li:hover::before {
+      opacity: 1;
+      transform: none;
+    }
+    .clients li:hover span {
+      transform: translateX(22px);
+    }
   }
   h4 {
     margin: 0 0 0.35rem;

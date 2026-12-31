@@ -34,6 +34,8 @@
 
   --font: "TASA Orbiter", system-ui, -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
 
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+
   --measure: 42rem;
   --wide: 72rem;
   --gutter: clamp(1.25rem, 4vw, 3rem);
@@ -159,6 +161,176 @@ body::after {
   border-radius: 6px;
   background: var(--card-bg);
 }
+/* Mouse hover: the card lifts, a blue border draws around it, blue light follows the pointer and
+   three stripes slide in along the bottom. The .card-fx layer is added by src/lib/hover-fx.ts. */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .card {
+    position: relative;
+    isolation: isolate;
+    transition: transform 250ms var(--ease);
+  }
+  .card:hover {
+    transform: translateY(-4px);
+  }
+  /* The form stays put, so typing and the spam check never move. */
+  .card--still:hover {
+    transform: none;
+  }
+  /* Holds the hover while the card lifts off the pointer at its bottom edge. */
+  .card::after {
+    content: "";
+    position: absolute;
+    top: 100%;
+    left: -1px;
+    right: -1px;
+    height: 6px;
+  }
+}
+/* Above the card's fill, under its text. */
+.card-fx {
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  overflow: hidden;
+  border-radius: 6px;
+  pointer-events: none;
+}
+.card-fx > i {
+  position: absolute;
+  display: block;
+}
+.card-fx .edge {
+  background: var(--teal);
+  transition: transform 200ms var(--ease);
+}
+.card-fx .edge-t,
+.card-fx .edge-b {
+  left: 0;
+  right: 0;
+  height: 2px;
+  transform: scaleX(0);
+}
+.card-fx .edge-r,
+.card-fx .edge-l {
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  transform: scaleY(0);
+}
+.card-fx .edge-t { top: 0; transform-origin: left; }
+.card-fx .edge-r { right: 0; transform-origin: top; }
+.card-fx .edge-b { bottom: 0; transform-origin: right; }
+.card-fx .edge-l { left: 0; transform-origin: bottom; }
+.card-fx .bar {
+  left: 0;
+  right: 0;
+  height: 3px;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 250ms var(--ease);
+}
+.card[data-from="right"] > .card-fx .bar {
+  transform-origin: right;
+}
+.card-fx .bar-1 { bottom: 8px; background: var(--rust); }
+.card-fx .bar-2 { bottom: 5px; background: var(--orange); }
+.card-fx .bar-3 { bottom: 2px; background: var(--gold); }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  /* The four edges run around clockwise, then the stripes arrive one after another. */
+  .card:hover > .card-fx .edge {
+    transform: none;
+    transition: transform 120ms linear;
+  }
+  .card:hover > .card-fx .edge-r { transition-delay: 120ms; }
+  .card:hover > .card-fx .edge-b { transition-delay: 240ms; }
+  .card:hover > .card-fx .edge-l { transition-delay: 360ms; }
+  .card:hover > .card-fx .bar {
+    transform: none;
+    transition-duration: 420ms;
+  }
+  .card:hover > .card-fx .bar-2 { transition-delay: 60ms; }
+  .card:hover > .card-fx .bar-3 { transition-delay: 120ms; }
+  .card:hover > .card-fx .hover-light {
+    opacity: 1;
+  }
+  .card--still:focus-within > .card-fx .hover-light {
+    opacity: 0;
+  }
+}
+
+/* A soft light that follows the pointer, moved by src/lib/hover-fx.ts. Blue at 10% is the most
+   that keeps small text at 4.5:1 on a card. */
+.hover-light {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 520px;
+  height: 520px;
+  margin: -260px 0 0 -260px;
+  background: radial-gradient(closest-side, var(--light, color-mix(in srgb, var(--teal) 10%, transparent)), transparent);
+  opacity: 0;
+  transition: opacity 250ms ease;
+  pointer-events: none;
+}
+
+/* Clips the light on work rows, night tiles and the next project block. Built by src/lib/hover-fx.ts. */
+.light-box {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* ---------- Stripe bend ----------
+   Slices and sheen are built by src/lib/stripe-bend.ts. While a band is live its slices paint it,
+   and the band drops its own paint and mask so the bend is not clipped. */
+.slice {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  display: none;
+  overflow: hidden;
+  transform-origin: 0 0;
+  pointer-events: none;
+}
+.slice > span {
+  position: absolute;
+  top: 0;
+  height: 100%;
+}
+@media screen {
+  .is-live {
+    background: none !important;
+    -webkit-mask: none !important;
+    mask: none !important;
+  }
+  .is-live > .slice {
+    display: block;
+  }
+}
+/* Cream flakes that catch the light under the mouse. Grain only, never a flat wash. */
+.sheen {
+  display: block;
+  position: absolute;
+  left: 0;
+  z-index: 2;
+  width: 360px;
+  background: url("/textures/sheen.png") 0 0 / 192px 192px;
+  -webkit-mask: radial-gradient(closest-side, #000 25%, transparent);
+  mask: radial-gradient(closest-side, #000 25%, transparent);
+  opacity: 0;
+  pointer-events: none;
+}
+@media print {
+  .slice,
+  .sheen,
+  .card-fx,
+  .light-box,
+  .hover-light {
+    display: none !important;
+  }
+}
 
 .wrap {
   width: min(100% - 2 * var(--gutter), var(--wide));
@@ -195,6 +367,10 @@ body::after {
    .btn--line the outlined version for light ones.
    Pages scope their own variants (for example .night .btn on the home page). */
 .btn {
+  /* Resting fill, hover fill and hover text. Variants change these. */
+  --rest: var(--gold);
+  --fill: var(--ink);
+  --fill-text: var(--bg);
   display: inline-block;
   padding: 0.7rem 1.15rem;
   border: 2px solid var(--gold);
@@ -231,6 +407,47 @@ body::after {
   color: var(--bg);
   border-color: var(--ink);
 }
+.btn--ghost,
+.btn--line {
+  --rest: transparent;
+}
+/* Mouse hover: ink with a three-stripe leading edge wipes across. Touch keeps the plain change. */
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover {
+    color: var(--fill-text);
+    background: var(--fill);
+    border-color: var(--fill);
+  }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .btn {
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
+  }
+  .btn::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(90deg, var(--fill) calc(100% - 15px), var(--rust) 0 calc(100% - 10px), var(--orange) 0 calc(100% - 5px), var(--gold) 0);
+    transform: translateX(-101%);
+    transition: transform 320ms cubic-bezier(0.45, 0, 0.25, 1);
+  }
+  .btn:hover {
+    background: var(--rest);
+  }
+  .btn:hover::before {
+    transform: none;
+  }
+  .btn:disabled::before {
+    content: none;
+  }
+  .btn:disabled:hover {
+    color: var(--ink);
+    border-color: var(--rest);
+  }
+}
 /* Two-tone ring: a cream gap inside an ink outline, so it shows on cream and on teal or night. */
 .btn:focus-visible {
   outline: 3px solid var(--ink);
@@ -260,6 +477,12 @@ body::after {
   }
   .btn--arrow::after {
     transition: translate 200ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+/* The text and border flip as the wipe passes the middle, in both directions. */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .btn {
+    transition: translate 200ms var(--ease), scale 120ms var(--ease), color 70ms linear 100ms, border-color 120ms linear 100ms;
   }
 }
 

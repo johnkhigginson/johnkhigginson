@@ -14,8 +14,11 @@
 //    without repainting the SVG, and its soft top edge feathers the tip of the stroke. Sizes use
 //    lvh so the mobile toolbar sliding in and out doesn't nudge it. Browsers without scroll
 //    timelines get the same effect from a tiny script at the bottom.
-//  - on mouse hover, once drawn, a short glint runs along the visible part of the ribbon. It is a
-//    few small elements moved with transform and opacity, so the SVG and its dashes are untouched.
+//  - on the first mouse entry, once drawn, a short glint runs along the visible part of the ribbon.
+//  - on mouse hover the top and bottom runs bend toward the pointer, like the other stripes
+//    (src/lib/stripe-bend.ts). Slices stand in for the straight stretch, which a clip-path hides
+//    in the SVG while they move. The outer teal band stays pinned. Along the left rail, four
+//    streaks of light track the pointer. The paths and their dashes are never touched.
 //  - a ResizeObserver rewrites the paths when the frame changes size. It never restarts the entrance.
 
 // Outermost first: [pattern id, color token, grain tile].
@@ -149,6 +152,45 @@ const paints = [
     pointer-events: none;
   }
 
+  /* Stand-ins for the straight runs while they bend. Built by the script. */
+  .bands :global(.strand) {
+    position: absolute;
+    display: block;
+    /* Only shows while bending. At rest the SVG does the painting. */
+    visibility: hidden;
+    pointer-events: none;
+  }
+  .bands :global(.strand.is-live) {
+    visibility: visible;
+  }
+  .bands :global(.streak) {
+    position: absolute;
+    top: 0;
+    height: 240px;
+    opacity: 0;
+    pointer-events: none;
+    -webkit-mask: linear-gradient(transparent, #000 45%, #000 55%, transparent);
+    mask: linear-gradient(transparent, #000 45%, #000 55%, transparent);
+  }
+  .bands :global(.streak)::before,
+  .bands :global(.streak)::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+  }
+  /* A bright line down the middle of the band, with flakes across its width. */
+  .bands :global(.streak)::before {
+    left: 24%;
+    right: 24%;
+    background: var(--paper);
+  }
+  .bands :global(.streak)::after {
+    left: 0;
+    right: 0;
+    background: url("/textures/sheen.png") 0 0 / 128px 128px;
+  }
+
   @media (prefers-reduced-motion: no-preference) {
     .bands:not([data-ready]) .ribbon {
       opacity: 0;
@@ -199,6 +241,10 @@ const paints = [
   }
 
   @media print {
+    .bands :global(.strand),
+    .bands :global(.streak) {
+      display: none;
+    }
     .bands {
       display: none;
     }
@@ -213,6 +259,8 @@ const paints = [
 
 <script>
   import { hoverMotion } from "../lib/hover";
+  import { bend } from "../lib/stripe-bend";
+  import { pointer, watch, onFirstMouse, type Effect } from "../lib/pointer";
 
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const supported = window.CSS && CSS.supports("animation-timeline: scroll()");
@@ -428,20 +476,169 @@ const paints = [
       Promise.allSettled(runs.map((a) => a.finished)).then(() => (busy = false));
     };
 
-    // Once when the pointer comes into the framed area, and again each time it moves onto a band.
-    let onBand = false;
-    frame.addEventListener("pointerenter", (event) => {
-      if (event.pointerType !== "touch") glint();
-    });
-    frame.addEventListener("pointermove", (event) => {
-      if (event.pointerType === "touch") return;
-      const box = frame.getBoundingClientRect();
-      const rail = parseFloat(getComputedStyle(frame).paddingLeft);
-      const x = event.clientX - box.left;
-      const y = event.clientY - box.top;
-      const now = x < rail || y < rail || y > box.height - rail;
-      if (now && !onBand) glint();
-      onBand = now;
+    // Once, the first time the pointer comes into the framed area after the draw-in.
+    const first = (event: PointerEvent) => {
+      if (event.pointerType === "touch" || !bands.hasAttribute("data-drawn")) return;
+      frame.removeEventListener("pointerenter", first);
+      glint();
+    };
+    frame.addEventListener("pointerenter", first);
+  }
+
+  // Hover bend on the top and bottom runs, and light down the rail.
+  if (bands && svg && frame) {
+    const cover = bands.querySelector(".cover");
+    // Paint order is teal, gold, orange, rust. Teal is the outer band and stays put.
+    const COLORS = ["--teal", "--gold", "--orange", "--rust"];
+    const THICK = ["--t1", "--t2", "--t3", "--t4"];
+    const probe = document.createElement("span");
+    probe.style.cssText = "position:absolute;visibility:hidden;pointer-events:none;height:0;left:0;top:0";
+    const size = (v: string) => {
+      probe.style.width = `calc(${v})`;
+      return probe.getBoundingClientRect().width;
+    };
+    // Cached geometry, read in the measure phase.
+    let g = { W: 0, H: 0, r: 0, thick: [0, 0, 0, 0], inset: [0, 0, 0, 0], left: 0, top: 0 };
+    let measured = "";
+    const read = () => {
+      const box = bands.getBoundingClientRect();
+      g.left = box.left;
+      g.top = box.top;
+      // The token sizes only change with the frame's size, so scrolling does not re-probe them.
+      const W = svg.clientWidth;
+      const H = svg.clientHeight;
+      if (`${W}x${H}` === measured) return;
+      measured = `${W}x${H}`;
+      g.W = W;
+      g.H = H;
+      g.r = Math.min(size("var(--r)"), H / 2);
+      g.thick = THICK.map((t) => size(`var(${t})`));
+      g.inset = ["0px", "var(--o2)", "var(--o3)", "var(--o4)"].map(size);
+    };
+    const rail = () => g.inset[3] + g.thick[3];
+
+    // Cut the bending stretch out of the SVG while the slices stand in for it.
+    const holes = { top: false, bottom: false };
+    const cut = () => {
+      if (!holes.top && !holes.bottom) {
+        svg.style.clipPath = "";
+        return;
+      }
+      const { W, H, r, thick } = g;
+      const notch = (from: number, to: number) => `${W}px ${from}px, ${r}px ${from}px, ${r}px ${to}px, ${W}px ${to}px`;
+      const points = [`0px 0px`, `${W}px 0px`];
+      if (holes.top) points.push(notch(thick[0], rail()));
+      if (holes.bottom) points.push(notch(H - rail(), H - thick[0]));
+      points.push(`${W}px ${H}px`, `0px ${H}px`);
+      svg.style.clipPath = `polygon(${points.join(", ")})`;
+    };
+
+    const run = (side: "top" | "bottom", amps: number[]) => {
+      let hosts: HTMLElement[] = [];
+      let built = "";
+      const key = () => [g.W, side === "bottom" ? g.H : 0, g.r, ...g.thick].join();
+      bend({
+        el: frame,
+        dir: side === "top" ? 1 : -1,
+        amps,
+        hosts() {
+          hosts.forEach((h) => h.remove());
+          read();
+          built = key();
+          const x = Math.floor(g.r) - 1;
+          hosts = [1, 2, 3].map((i) => {
+            const host = document.createElement("span");
+            host.className = "strand";
+            const y = side === "top" ? g.inset[i] : g.H - g.inset[i] - g.thick[i];
+            const tile = COLORS[i] === "--teal" ? "speckle-teal" : "speckle";
+            // The same color and speckle, in the same place, as the SVG stroke it covers.
+            host.style.cssText = `left:${x}px;top:${y}px;width:${g.W - x}px;height:${g.thick[i]}px;background:url(/textures/${tile}.png) ${-x}px ${-y}px / 128px 128px var(${COLORS[i]})`;
+            bands.insertBefore(host, cover);
+            return host;
+          });
+          return hosts;
+        },
+        bounds() {
+          read();
+          const span = rail() - g.thick[0];
+          const top = g.top + (side === "top" ? g.thick[0] : g.H - rail());
+          return { left: g.left + g.r, right: g.left + g.W, top, bottom: top + span };
+        },
+        key: () => (built ? key() : ""),
+        // Flat color, so narrow slices are cheap and keep the thin bands smooth.
+        slice: 20,
+        // Ease in from the corner, so the curve and the slices meet.
+        envelope: (x) => {
+          const t = Math.min(1, x / 180);
+          return t * t * (3 - 2 * t);
+        },
+        ready: () => bands.hasAttribute("data-drawn"),
+        onLive(live) {
+          holes[side] = live;
+          cut();
+        },
+        sheen: bands,
+      });
+    };
+
+    const railLight = () => {
+      const streaks = [0, 1, 2, 3].map(() => {
+        const el = document.createElement("span");
+        el.className = "streak";
+        el.setAttribute("aria-hidden", "true");
+        return bands.insertBefore(el, cover);
+      });
+      // Outermost first. The inner bands follow faster, so the light trails outward.
+      const RATE = [5, 8, 12, 18];
+      const y = [NaN, NaN, NaN, NaN];
+      let alpha = 0;
+      let sized = "";
+      const effect: Effect = {
+        measure: read,
+        step(dt) {
+          const geometry = `${g.thick.join()}|${g.inset.join()}`;
+          if (geometry !== sized) {
+            sized = geometry;
+            streaks.forEach((s, i) => {
+              s.style.left = `${g.inset[i]}px`;
+              s.style.width = `${g.thick[i]}px`;
+            });
+          }
+          const px = pointer.x - g.left;
+          const py = pointer.y - g.top;
+          const on =
+            pointer.on && bands.hasAttribute("data-drawn") && px > -20 && px < rail() + 120 && py > g.r - 90 && py < g.H - g.r + 90;
+          const goal = on ? 1 : 0;
+          alpha += (goal - alpha) * (1 - Math.exp(-9 * dt));
+          if (Math.abs(goal - alpha) < 0.01) alpha = goal;
+          let busy = alpha !== goal;
+          const target = Math.max(g.r + 120, Math.min(g.H - g.r - 120, py));
+          streaks.forEach((s, i) => {
+            if (on) {
+              y[i] = Number.isNaN(y[i]) ? target : y[i] + (target - y[i]) * (1 - Math.exp(-RATE[i] * dt));
+              busy ||= Math.abs(target - y[i]) > 0.5;
+            }
+            if (!Number.isNaN(y[i])) s.style.transform = `translate3d(0,${(y[i] - 120).toFixed(1)}px,0)`;
+            s.style.opacity = (alpha).toFixed(3);
+          });
+          if (!alpha) y.fill(NaN);
+          return busy;
+        },
+        reset() {
+          alpha = 0;
+          y.fill(NaN);
+          streaks.forEach((s) => (s.style.opacity = "0"));
+        },
+      };
+      watch(frame, effect);
+    };
+
+    onFirstMouse(() => {
+      bands.appendChild(probe);
+      // Teal is pinned. The other three open away from it, rust the most.
+      run("top", [8, 15, 23]);
+      run("bottom", [8, 15, 23]);
+      railLight();
     });
   }
 

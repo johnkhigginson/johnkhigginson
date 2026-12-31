@@ -116,6 +116,25 @@
     font-size: 0.92rem;
     line-height: 1.5;
   }
+  /* Mouse hover: the tile lifts and its border turns full blue. */
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .node {
+      transition: transform 220ms var(--ease), border-color 220ms ease, box-shadow 220ms ease;
+    }
+    .node::after {
+      content: "";
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      height: 5px;
+    }
+    .node:hover {
+      transform: translateY(-3px);
+      border-color: var(--teal);
+      box-shadow: 0 0 0 1px var(--teal);
+    }
+  }
   .node h3 {
     font-size: 1.15rem;
     margin: 0 0 0.4rem;

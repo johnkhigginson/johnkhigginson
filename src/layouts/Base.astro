@@ -106,6 +106,11 @@ import GtmBody from "../components/GtmBody.astro";
         <p class="small">&copy; {year} John K Higginson</p>
       </div>
     </footer>
+    <script>
+      import { hoverFx } from "../lib/hover-fx";
+
+      hoverFx();
+    </script>
   </body>
 </html>
 
@@ -193,6 +198,58 @@ import GtmBody from "../components/GtmBody.astro";
   nav a[aria-current="page"] {
     color: var(--link-hover);
   }
+  /* Mouse hover: three stripes wipe in from the left and out to the right. The current page keeps
+     its solid line. */
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .wordmark,
+    .site-footer .footer-name,
+    .site-footer .footer-alt-mail a,
+    .site-footer a.footer-big-mail {
+      position: relative;
+    }
+    .wordmark::after,
+    nav a:not([aria-current])::after,
+    .site-footer .footer-name::after,
+    .site-footer .footer-alt-mail a::after,
+    .site-footer a.footer-big-mail::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 6px;
+      background: linear-gradient(var(--rust) 0 2px, var(--orange) 2px 4px, var(--gold) 4px);
+      scale: 0 1;
+      transform-origin: right;
+      transition: scale 320ms var(--ease);
+      pointer-events: none;
+    }
+    .wordmark::after {
+      bottom: -6px;
+    }
+    nav a:not([aria-current])::after {
+      bottom: calc(0.6rem - 0.3em - 4px);
+    }
+    .footer-nav a:not([aria-current])::after {
+      bottom: calc(0.53rem - 0.3em - 4px);
+    }
+    .site-footer .footer-name::after {
+      bottom: -5px;
+    }
+    .site-footer .footer-alt-mail a::after {
+      bottom: 0.1rem;
+    }
+    .site-footer a.footer-big-mail::after {
+      bottom: -6px;
+    }
+    .wordmark:hover::after,
+    nav a:not([aria-current]):hover::after,
+    .site-footer .footer-name:hover::after,
+    .site-footer .footer-alt-mail a:hover::after,
+    .site-footer a.footer-big-mail:hover::after {
+      scale: 1 1;
+      transform-origin: left;
+    }
+  }
   /* Rust text: 5.01:1 on cream. Orange (2.55) is not used for text. */
   nav .contact {
     color: var(--rust-text);
@@ -267,6 +324,14 @@ import GtmBody from "../components/GtmBody.astro";
     outline: 2px solid var(--bg);
     outline-offset: 4px;
     border-radius: 2px;
+  }
+  /* The stripes stand in for the plain underline where they run. */
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .site-footer .footer-nav a:hover,
+    .site-footer a.footer-name:hover,
+    .site-footer .footer-alt-mail a:hover {
+      text-decoration: none;
+    }
   }
   .footer-talk {
     margin-bottom: clamp(2rem, 5vw, 3rem);

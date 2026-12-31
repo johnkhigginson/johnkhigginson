@@ -5,9 +5,8 @@
 // rule:   three thin bands used as a section divider.
 // footer: the stack that runs into the teal footer.
 // Entrance and scroll motion is CSS only and switches off under prefers-reduced-motion.
-// Mouse hover lifts the bands in a ripple (src/lib/stripe-hover.ts). It uses the Web Animations API,
-// so it never touches the CSS entrance and scroll animations: those own scale and translate, the
-// hover owns transform.
+// Mouse hover bends the bands toward the pointer (src/lib/stripe-bend.ts). Each band is cut into
+// slices that move by transform, so the CSS entrance and scroll animations keep scale and translate.
 interface Props {
   variant?: "hero" | "rule" | "footer";
 }
@@ -29,11 +28,10 @@ const hasBase = variant !== "rule";
 <style>
   .stripes {
     position: relative;
-    /* Keeps the hover shadows' z-index to itself. */
     isolation: isolate;
     display: flex;
     flex-direction: column;
-    /* Clip sideways only, so a band can ease a few pixels up on hover. */
+    /* Clip sideways only, so a band can bend up on hover. */
     overflow-x: clip;
   }
   /* Print texture: the flat brand color stays underneath; brush marks and specks sit on top.
@@ -56,14 +54,6 @@ const hasBase = variant !== "rule";
   .band:nth-child(1) { background-color: var(--rust); --i: 0; --drift: 6%; --x: 0px; }
   .band:nth-child(2) { background-color: var(--orange); --i: 1; --drift: 4%; --x: 171px; }
   .band:nth-child(3) { background-color: var(--gold); --i: 2; --drift: 2%; --x: 337px; }
-  /* Hover shadows are separate elements, because each band's mask would clip its own. */
-  .stripes :global(.band-shadow) {
-    position: absolute;
-    pointer-events: none;
-    background: rgb(45 28 10 / 0.3);
-    filter: blur(2.5px);
-    opacity: 0;
-  }
   .base {
     background: url("/textures/speckle-teal.png") 0 0 / 128px 128px, var(--teal);
     -webkit-mask: url("/textures/edge-top.png") 89px 0 / 256px 6px repeat-x,
@@ -169,12 +159,6 @@ const hasBase = variant !== "rule";
     }
   }
 
-  @media print {
-    .stripes :global(.band-shadow) {
-      display: none;
-    }
-  }
-
   @keyframes band-in {
     from { scale: 0 1; }
     to { scale: 1 1; }
@@ -186,7 +170,30 @@ const hasBase = variant !== "rule";
 </style>
 
 <script>
-  import { stripeHover } from "../lib/stripe-hover";
+  import { bend } from "../lib/stripe-bend";
 
-  stripeHover();
+  document.querySelectorAll<HTMLElement>(".stripes").forEach((set) => {
+    const bands = Array.from(set.querySelectorAll<HTMLElement>(":scope > .band"));
+    const hero = set.classList.contains("stripes--hero");
+    bend({
+      el: set,
+      dir: -1,
+      amps: hero ? [30, 20, 11] : [16, 11, 6],
+      hosts: () => bands,
+      // The bands only, not the text area under them.
+      bounds() {
+        const rects = bands.map((b) => b.getBoundingClientRect());
+        return {
+          left: Math.min(...rects.map((r) => r.left)),
+          right: Math.max(...rects.map((r) => r.right)),
+          top: rects[0].top,
+          bottom: rects[rects.length - 1].bottom,
+        };
+      },
+      // Not while the load sweep is still running. Scroll-driven motion does not count.
+      ready: () =>
+        bands.every((b) => b.getAnimations().every((a) => a.timeline !== document.timeline || a.playState === "finished")),
+      sheen: set,
+    });
+  });
 </script>

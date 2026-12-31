@@ -44,7 +44,7 @@ const principles = [
           software for clients. We also build and run products of our own.
         </p>
         <p class="ctas">
-          <a class="btn" href="#smartly-done">See what we build</a>
+          <a class="btn" href="#smartly-done" data-magnet>See what we build</a>
           <a class="btn btn--line" href="#work">See my work</a>
         </p>
       </div>
@@ -88,6 +88,7 @@ const principles = [
               ))}
             </p>
           )}
+          <span class="wipe" aria-hidden="true"><i /><i /><i /></span>
         </li>
       ))}
     </ol>
@@ -116,18 +117,29 @@ const principles = [
       </ul>
       <p class="reveal"><a class="btn" href="/work/agent-operations">See how it works</a></p>
     </div>
-    <div class="trail" aria-hidden="true"><span></span><span></span><span></span></div>
+    <div class="trail" aria-hidden="true" data-bend="trail"><span></span><span></span><span></span></div>
   </section>
 
   <section class="wrap closing reveal" aria-labelledby="closing-heading">
     <h2 id="closing-heading">Have something worth building?</h2>
     <p>Bring it to Smartly Done, or write to me and we'll work out where it fits.</p>
     <p class="ctas">
-      <a class="btn" href={site.smartlyDone}>Start with Smartly Done</a>
+      <a class="btn" href={site.smartlyDone} data-magnet>Start with Smartly Done</a>
       <a class="btn btn--line" href="/contact">Write to me</a>
     </p>
   </section>
 </Base>
+
+<script>
+  import { bend } from "../lib/stripe-bend";
+
+  // The thin stripes at the foot of the night section bend like the other stripe sets.
+  const trail = document.querySelector<HTMLElement>('[data-bend="trail"]');
+  if (trail) {
+    const spans = Array.from(trail.querySelectorAll<HTMLElement>(":scope > span"));
+    bend({ el: trail, dir: -1, amps: [18, 12, 6], hosts: () => spans, sheen: trail });
+  }
+</script>
 
 <style>
   /* Hero */
@@ -187,7 +199,8 @@ const principles = [
     margin-top: clamp(4rem, 9vw, 7rem);
     background: linear-gradient(180deg, #050509 0%, #0E2242 68%, #205998 100%);
     color: #c9c2b4;
-    overflow: hidden;
+    /* clip, not hidden: hidden makes a scroll container, which freezes the view() timelines inside. */
+    overflow: clip;
     isolation: isolate;
   }
   /* Taller than the section so the parallax drift never shows a gap. .night clips the overflow. */
@@ -306,6 +319,38 @@ const principles = [
     border-top: 3px solid var(--c);
     background: rgba(242, 234, 219, 0.04);
   }
+  /* Mouse hover: the tile tips toward the pointer, its own color glows under it and the top bar grows. */
+  .principle {
+    --light: color-mix(in srgb, var(--c) 24%, transparent);
+    position: relative;
+    isolation: isolate;
+  }
+  .principle::before {
+    content: "";
+    position: absolute;
+    top: -3px;
+    left: -1px;
+    right: -1px;
+    height: 10px;
+    background: var(--c);
+    transform: scaleY(0.3);
+    transform-origin: top;
+    opacity: 0;
+    pointer-events: none;
+  }
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .principle::before {
+      transition: transform 300ms var(--ease), opacity 0s 300ms;
+    }
+    .principle:hover::before {
+      transform: none;
+      opacity: 1;
+      transition: transform 300ms var(--ease);
+    }
+    .principle:hover :global(.hover-light) {
+      opacity: 1;
+    }
+  }
   .principle h3 {
     margin: 0 0 0.5rem;
     font-size: 1.2rem;
@@ -329,12 +374,21 @@ const principles = [
     color: #ebd3bb;
   }
   .night .btn {
+    --rest: var(--bg);
+    --fill: var(--gold);
+    --fill-text: var(--ink);
     border-color: var(--bg);
     background: var(--bg);
   }
   .night .btn:hover {
     background: var(--gold);
     border-color: var(--gold);
+  }
+  /* The gold wipes in over the cream. */
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .night .btn:hover {
+      background: var(--rest);
+    }
   }
   .trail {
     position: absolute;
@@ -346,12 +400,13 @@ const principles = [
     gap: 4px;
   }
   .trail span {
+    position: relative;
     height: 6px;
     filter: drop-shadow(0 0 8px currentColor);
   }
-  .trail span:nth-child(1) { background: var(--rust); color: var(--rust); }
-  .trail span:nth-child(2) { background: var(--orange); color: var(--orange); }
-  .trail span:nth-child(3) { background: var(--gold); color: var(--gold); }
+  .trail span:nth-child(1) { background-color: var(--rust); color: var(--rust); }
+  .trail span:nth-child(2) { background-color: var(--orange); color: var(--orange); }
+  .trail span:nth-child(3) { background-color: var(--gold); color: var(--gold); }
 
   @media (prefers-reduced-motion: no-preference) {
     @supports (animation-timeline: view()) {
@@ -361,7 +416,8 @@ const principles = [
       }
       .trail > span {
         animation-timeline: view();
-        animation-range: entry 20% cover 55%;
+        /* Full width early, so there is something to play with low on the screen. */
+        animation-range: entry 0% cover 16%;
       }
     }
     .sky {
@@ -429,36 +485,90 @@ const principles = [
     isolation: isolate;
     -webkit-tap-highlight-color: transparent;
   }
-  /* A band of the row's stripe color sweeps in behind it on hover. */
-  .row::before {
+  /* Hover or keyboard focus: a paper plate with the project color bar wipes in, and three
+     stripes run along the bottom. The plate sits on the li, so it covers the live links too. */
+  .work-list li {
+    position: relative;
+    isolation: isolate;
+  }
+  .work-list li::before {
     content: "";
     position: absolute;
     inset: 0;
     z-index: -1;
-    background: color-mix(in srgb, var(--c) 10%, var(--bg));
+    background: var(--paper);
     border-left: 4px solid var(--c);
-    scale: 0 1;
+    transform: scaleX(0);
     transform-origin: left;
   }
-  /* Keyboard focus shows the bar everywhere. Hover shows it only for real hover pointers. */
-  .row:focus-visible::before {
-    scale: 1 1;
+  /* Keyboard focus shows the plate everywhere. Hover shows it only for real hover pointers. */
+  .work-list li:has(.row:focus-visible)::before {
+    transform: none;
   }
-  /* The meta text is 4.36:1 on the tinted bar, so it darkens to --muted while the bar shows. */
-  .row:focus-visible .side {
+  .work-list li:has(.row:focus-visible) .side {
     color: var(--muted);
   }
+  .work-list li:has(.row:focus-visible) .wipe i {
+    transform: none;
+  }
   @media (hover: hover) and (pointer: fine) {
-    .row:hover::before {
-      scale: 1 1;
+    .work-list li:hover::before {
+      transform: none;
     }
-    .row:hover .side {
+    .work-list li:hover .side {
       color: var(--muted);
     }
   }
   @media (prefers-reduced-motion: no-preference) {
-    .row::before {
-      transition: scale 250ms cubic-bezier(0.22, 1, 0.36, 1);
+    .work-list li::before {
+      transition: transform 320ms var(--ease);
+    }
+    .num,
+    .main {
+      transition: transform 320ms var(--ease);
+    }
+    .work-list li:has(.row:focus-visible) :is(.num, .main) {
+      transform: translateX(10px);
+    }
+  }
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .row:hover :is(.num, .main) {
+      transform: translateX(10px);
+    }
+    .work-list li:hover .wipe i {
+      transform: none;
+      transform-origin: left;
+    }
+    .work-list li:hover :global(.hover-light) {
+      opacity: 1;
+    }
+  }
+  .wipe {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    display: grid;
+    pointer-events: none;
+  }
+  .wipe i {
+    height: 3px;
+    background: var(--rust);
+    transform: scaleX(0);
+    transform-origin: right;
+  }
+  .wipe i:nth-child(2) { background: var(--orange); }
+  .wipe i:nth-child(3) { background: var(--gold); }
+  @media (prefers-reduced-motion: no-preference) {
+    .wipe i {
+      transition: transform 360ms var(--ease);
+    }
+    .wipe i:nth-child(2) { transition-delay: 50ms; }
+    .wipe i:nth-child(3) { transition-delay: 100ms; }
+  }
+  @media print {
+    .wipe {
+      display: none;
     }
   }
   /* A sibling of the row link, lined up under its text column. */
@@ -507,24 +617,33 @@ const principles = [
   }
   .arrow {
     align-self: center;
+    justify-self: center;
     color: var(--c);
     font-size: 1.5rem;
-    translate: -0.5rem 0;
+    transform: translateX(-1rem);
     opacity: 0;
   }
   .row:focus-visible .arrow {
-    translate: 0 0;
+    transform: none;
     opacity: 1;
   }
   @media (hover: hover) and (pointer: fine) {
     .row:hover .arrow {
-      translate: 0 0;
+      transform: none;
       opacity: 1;
     }
   }
   @media (prefers-reduced-motion: no-preference) {
     .arrow {
-      transition: translate 300ms cubic-bezier(0.22, 1, 0.36, 1), opacity 300ms cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 350ms var(--ease), opacity 250ms var(--ease);
+    }
+    .row:focus-visible .arrow {
+      transform: scale(1.25);
+    }
+  }
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .row:hover .arrow {
+      transform: scale(1.25);
     }
   }
   @media (min-width: 60rem) {

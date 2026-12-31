@@ -108,3 +108,16 @@ for (const [name, flip] of [["edge-top", false], ["edge-bottom", true]]) {
     }
   png(name, w, h, Array.from({ length: 16 }, (_, i) => [0, 0, 0, i * 17]), px);
 }
+
+// Flake: cream specks and short dashes that catch the light under the mouse (stripe hover sheen).
+{
+  const size = 256;
+  const px = new Uint8Array(size * size);
+  const dab = (x, y, w, h, c) => {
+    for (let dy = 0; dy < h; dy++)
+      for (let dx = 0; dx < w; dx++) px[((y + dy) % size) * size + ((x + dx) % size)] = c;
+  };
+  for (let n = 0; n < 620; n++) dab((rnd() * size) | 0, (rnd() * size) | 0, 2, 2, rnd() < 0.4 ? 1 : 2);
+  for (let n = 0; n < 130; n++) dab((rnd() * size) | 0, (rnd() * size) | 0, 6 + ((rnd() * 14) | 0), 2, rnd() < 0.3 ? 1 : 2);
+  png("sheen", size, size, [CLEAR, [251, 246, 236, 255], [251, 246, 236, 150]], px);
+}
