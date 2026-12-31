@@ -3,10 +3,10 @@
 // selectable and responsive: a row on wide screens, a column on phones.
 ---
 
-<figure class="flow reveal" aria-labelledby="flow-caption">
+<figure class="flow card reveal" aria-labelledby="flow-caption">
   <div class="zone zone--untrusted">
     <p class="zone-label">No secrets</p>
-    <div class="node" style="--c: var(--rust)">
+    <div class="node">
       <span class="step">1</span>
       <h3>Agent</h3>
       <p>One of a team. Own workspace, runs as a separate user that can't read secrets or write approvals.</p>
@@ -18,7 +18,7 @@
 
   <div class="zone zone--trusted">
     <p class="zone-label">Root-owned</p>
-    <div class="node" style="--c: var(--orange)">
+    <div class="node">
       <span class="step">2</span>
       <h3>Broker</h3>
       <p>One per system. Holds the credential and decides what the request is.</p>
@@ -30,7 +30,7 @@
 
     <div class="arrow" aria-hidden="true"><span>writes only</span></div>
 
-    <div class="node" style="--c: var(--gold)">
+    <div class="node">
       <span class="step">3</span>
       <h3>Approval gate</h3>
       <p>Keyed to a hash of the exact command and checked inside the broker, so a reworded command needs a new approval.</p>
@@ -42,7 +42,7 @@
 
   <div class="zone zone--systems">
     <p class="zone-label">Real systems</p>
-    <div class="node" style="--c: var(--teal)">
+    <div class="node">
       <span class="step">4</span>
       <h3>Target</h3>
       <ul class="targets">
@@ -67,10 +67,6 @@
     gap: 0.75rem;
     margin: 0 0 clamp(2.5rem, 6vw, 4rem);
     padding: clamp(1rem, 2.5vw, 1.5rem);
-    border: 1.5px solid var(--ink);
-    background:
-      radial-gradient(circle at center, color-mix(in srgb, var(--ink) 9%, transparent) 0 1px, transparent 1.5px) 0 0 / 14px 14px,
-      color-mix(in srgb, var(--bg) 60%, #fff);
   }
   @media (min-width: 64rem) {
     .flow {
@@ -89,21 +85,21 @@
     display: grid;
     gap: 0.75rem;
     padding: 1.6rem 0.75rem 0.75rem;
-    border: 1.5px dashed color-mix(in srgb, var(--ink) 35%, transparent);
-    border-radius: 10px;
+    border: 1px solid var(--line);
+    border-radius: 4px;
   }
+  /* The trusted zone is a filled panel, so it reads apart. */
   .zone--trusted {
-    border-style: solid;
-    border-color: var(--ink);
-    background: color-mix(in srgb, var(--gold) 7%, transparent);
+    background: color-mix(in srgb, var(--teal) 7%, var(--card-bg));
   }
   .zone-label {
     position: absolute;
     top: -0.65rem;
     left: 0.75rem;
     margin: 0;
-    padding: 0 0.4rem;
-    background: color-mix(in srgb, var(--bg) 60%, #fff);
+    padding: 0 0.5rem;
+    border-radius: 999px;
+    background: var(--card-bg);
     font-size: 0.68rem;
     font-weight: 600;
     letter-spacing: 0.16em;
@@ -114,9 +110,9 @@
   .node {
     position: relative;
     padding: 1rem 1rem 1.1rem;
-    border-top: 5px solid var(--c);
+    border: 1px solid var(--line);
+    border-radius: 4px;
     background: #fffdf8;
-    box-shadow: 0 1px 0 var(--hairline), 0 0 0 1px var(--hairline);
     font-size: 0.92rem;
     line-height: 1.5;
   }
@@ -133,10 +129,7 @@
     right: 0.8rem;
     font-weight: 600;
     font-size: 0.8rem;
-    color: var(--ink);
-    text-decoration: underline 3px var(--c);
-    text-underline-offset: 0.2em;
-    text-decoration-skip-ink: none;
+    color: var(--teal);
   }
   .note {
     color: var(--meta);
@@ -149,7 +142,7 @@
   }
   .paths li::marker,
   .targets li::marker {
-    color: var(--c);
+    color: var(--teal);
   }
 
   /* Arrows: down on phones, right on wide screens. */
@@ -169,7 +162,7 @@
     content: "\2193";
     font-size: 1.3rem;
     line-height: 1;
-    color: var(--orange);
+    color: var(--teal);
   }
   @media (min-width: 64rem) {
     .arrow {

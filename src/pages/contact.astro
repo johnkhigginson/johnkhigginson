@@ -31,7 +31,7 @@ import { site } from "../data/site";
       <p class="rise" style="--delay: 320ms">Want the whole team? Start at <a href={site.smartlyDone}>smartlydone.com</a>.</p>
     </section>
 
-    <section class="form-wrap rise" style="--delay: 200ms" aria-labelledby="form-heading">
+    <section class="form-wrap card rise" style="--delay: 200ms" aria-labelledby="form-heading">
       <h2 id="form-heading" class="sr-only">Send a message</h2>
       <form id="contact-form" action="/api/contact" method="post" novalidate>
         <div class="row">
@@ -283,9 +283,6 @@ import { site } from "../data/site";
 
   .form-wrap {
     padding: clamp(1.25rem, 3vw, 2rem);
-    border: 1.5px solid var(--ink);
-    border-top: 6px solid var(--orange);
-    background: color-mix(in srgb, var(--bg) 60%, #fff);
   }
   form {
     display: grid;
@@ -346,7 +343,7 @@ import { site } from "../data/site";
   }
   input:focus,
   textarea:focus {
-    /* Teal 2px outline: 7.03:1 on the field (#fffdf8) and 6.43:1 on the form panel. */
+    /* Teal 2px outline: 7.03:1 on the field (#fffdf8) and 6.4:1 on the form card. */
     outline: 2px solid var(--teal);
     outline-offset: 2px;
     border-bottom-color: var(--teal);

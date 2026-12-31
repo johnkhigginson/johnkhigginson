@@ -35,19 +35,21 @@ const color = projectColor(order);
       <p class="lede rise" style="--delay: 120ms" set:html={ai(summary)} />
     </header>
 
-    <dl class="spec rise" style="--delay: 200ms">
-      <div><dt>Role</dt><dd>{role}</dd></div>
-      <div><dt>Year</dt><dd>{year}</dd></div>
-      {link && (
-        <div class="wide">
-          <dt>{linkKind}</dt>
-          <dd class="links">
-            <a href={link}>{linkLabel ?? link}</a>
-            {moreLinks.map((m) => <a href={m.url}>{m.label}</a>)}
-          </dd>
-        </div>
-      )}
-    </dl>
+    <div class="spec card rise" style="--delay: 200ms">
+      <dl>
+        <div><dt>Role</dt><dd>{role}</dd></div>
+        <div><dt>Year</dt><dd>{year}</dd></div>
+        {link && (
+          <div class="wide">
+            <dt>{linkKind}</dt>
+            <dd class="links">
+              <a href={link}>{linkLabel ?? link}</a>
+              {moreLinks.map((m) => <a href={m.url}>{m.label}</a>)}
+            </dd>
+          </div>
+        )}
+      </dl>
+    </div>
 
     {diagram === "agent-flow" && <AgentFlow />}
     {flow && <StepFlow steps={flow} caption="A store stop, start to finish." />}
@@ -56,8 +58,7 @@ const color = projectColor(order);
       <Content />
     </div>
 
-    <aside class="cta" aria-labelledby="cta-title">
-      <div class="cta-bars" aria-hidden="true"></div>
+    <aside class="cta card" aria-labelledby="cta-title">
       <div class="cta-body">
         <h2 id="cta-title">Need something like this?</h2>
         <p>This is what we do at Smartly Done.</p>
@@ -143,39 +144,54 @@ const color = projectColor(order);
     margin: 0;
   }
 
-  /* Spec sheet: an engineering-drawing title block. */
+  /* Project details: a card with a hairline between the rows. */
   .spec {
+    margin: 0 0 clamp(2.5rem, 6vw, 4rem);
+  }
+  .spec dl {
     display: grid;
     grid-template-columns: 1fr;
-    margin: 0 0 clamp(2.5rem, 6vw, 4rem);
-    border: 1.5px solid var(--ink);
-    border-top: 6px solid var(--c);
-    background: color-mix(in srgb, var(--bg) 60%, #fff);
+    margin: 0;
+    padding: 0.35rem clamp(1.25rem, 3vw, 1.75rem) 0.5rem;
   }
-  .spec div {
-    padding: 0.75rem 1rem;
-    border-right: 1px solid var(--hairline);
-    border-bottom: 1px solid var(--hairline);
+  .spec dl div {
+    position: relative;
+    padding-block: 1rem;
   }
-  .spec .wide {
-    grid-column: 1 / -1;
+  /* A hairline above every field but the first. */
+  .spec dl div + div::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: 1px;
+    background: var(--line);
   }
   @media (min-width: 40rem) {
-    .spec {
+    .spec dl {
       grid-template-columns: 3fr 1fr;
+      column-gap: 2rem;
+    }
+    /* Role and Year share a row, so Year takes no line above it. */
+    .spec dl div + div:nth-child(2)::before {
+      content: none;
+    }
+    .spec .wide {
+      grid-column: 1 / -1;
     }
   }
   .spec dt {
-    font-weight: 500;
+    font-weight: 600;
     font-size: 0.7rem;
     letter-spacing: 0.16em;
     text-transform: uppercase;
     color: var(--meta);
   }
   .spec dd {
-    margin: 0.2rem 0 0;
+    margin: 0.3rem 0 0;
     color: var(--ink);
     font-weight: 500;
+    font-size: 1.125rem;
+    line-height: 1.45;
     font-variant-numeric: tabular-nums;
   }
   .spec .links {
@@ -220,25 +236,9 @@ const color = projectColor(order);
   /* Contact prompt */
   .cta {
     margin-top: clamp(3rem, 7vw, 5rem);
-    border: 1.5px solid var(--ink);
-    background: color-mix(in srgb, var(--bg) 60%, #fff);
-  }
-  /* Project color bar over the three stripe colors. */
-  .cta-bars {
-    height: calc(1.1rem - 2px);
-    background:
-      linear-gradient(var(--c), var(--c)) top / 100% 6px no-repeat,
-      linear-gradient(
-        to bottom,
-        transparent 6px,
-        var(--rust) 6px 8px,
-        var(--orange) 8px 10px,
-        var(--gold) 10px 12px,
-        transparent 12px
-      );
   }
   .cta-body {
-    padding: 0.5rem clamp(1.25rem, 4vw, 2rem) clamp(1.5rem, 4vw, 2rem);
+    padding: clamp(1.25rem, 3vw, 1.75rem) clamp(1.25rem, 4vw, 2rem) clamp(1.5rem, 4vw, 2rem);
   }
   .cta h2 {
     margin: 0 0 0.25em;

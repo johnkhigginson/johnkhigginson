@@ -149,6 +149,17 @@ body::after {
   background-size: var(--pitch, 10px) var(--pitch, 10px);
 }
 
+/* ---------- Cards ----------
+   A plain cream box with a thin brand-blue border. --line is the light blue-gray for dividers
+   and inner borders. */
+.card {
+  --card-bg: #f8f2e5;
+  --line: color-mix(in srgb, var(--teal) 22%, var(--bg));
+  border: 1px solid var(--teal);
+  border-radius: 6px;
+  background: var(--card-bg);
+}
+
 .wrap {
   width: min(100% - 2 * var(--gutter), var(--wide));
   margin-inline: auto;
