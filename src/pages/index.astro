@@ -137,7 +137,7 @@ const principles = [
   const trail = document.querySelector<HTMLElement>('[data-bend="trail"]');
   if (trail) {
     const spans = Array.from(trail.querySelectorAll<HTMLElement>(":scope > span"));
-    bend({ el: trail, dir: -1, amps: [18, 12, 6], hosts: () => spans, sheen: trail });
+    bend({ el: trail, dir: -1, amps: [18, 12, 6], hosts: () => spans, flecks: trail });
   }
 </script>
 

@@ -109,7 +109,7 @@ for (const [name, flip] of [["edge-top", false], ["edge-bottom", true]]) {
   png(name, w, h, Array.from({ length: 16 }, (_, i) => [0, 0, 0, i * 17]), px);
 }
 
-// Flake: cream specks and short dashes that catch the light under the mouse (stripe hover sheen).
+// Flake: cream specks and short dashes that catch the light under the mouse (frame rail light).
 {
   const size = 256;
   const px = new Uint8Array(size * size);

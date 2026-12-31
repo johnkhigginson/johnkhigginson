@@ -3,6 +3,7 @@
 // A band is cut into narrow slices. Each slice is only skewed and moved (transform), so the slices
 // read as one smooth curve and nothing is laid out again. At rest the slices are hidden and the
 // band paints itself as usual.
+import { flecks, type Streak } from "./flecks";
 import { pointer, watch, type Effect } from "./pointer";
 
 export interface BendOptions {
@@ -24,8 +25,8 @@ export interface BendOptions {
   slice?: number;
   ready?(): boolean;
   onLive?(live: boolean): void;
-  /** Where to put the grain sheen. It lies over the resting band stack. */
-  sheen?: HTMLElement;
+  /** Where to put the flecks of light. They lie over the band stack. */
+  flecks?: HTMLElement;
 }
 
 /** How far above and below the stripes they start to reach for the pointer. */
@@ -54,24 +55,71 @@ interface Strand {
   scale: number;
   mid: number;
   prevY: number;
+  /** Light streaks lifted off the band's paint, so they can move on their own. */
+  streaks: Streak[];
 }
 
 const COPY = ["background-color", "background-image", "background-size", "background-position", "background-repeat"];
 const MASK = ["mask-image", "mask-size", "mask-position", "mask-repeat"];
 
-/** The band's own paint, so each slice can show exactly the same picture. */
-function paintOf(host: HTMLElement) {
+/** Splits a computed list at its top-level commas. */
+function layers(value: string) {
+  const list: string[] = [];
+  let depth = 0;
+  let from = 0;
+  for (let i = 0; i < value.length; i++) {
+    if (value[i] === "(") depth++;
+    else if (value[i] === ")") depth--;
+    else if (value[i] === "," && !depth) {
+      list.push(value.slice(from, i).trim());
+      from = i + 1;
+    }
+  }
+  list.push(value.slice(from).trim());
+  return list;
+}
+
+/**
+ * The band's own paint, so each slice can show exactly the same picture. With lift, the leading
+ * gradient layers (the light streaks) are left out and returned, to be drawn as moving pieces.
+ */
+function paintOf(host: HTMLElement, lift: boolean) {
   const style = getComputedStyle(host);
-  let css = COPY.map((p) => `${p}:${style.getPropertyValue(p)}`).join(";");
+  const values = COPY.map((p) => style.getPropertyValue(p));
+  const streaks: Streak[] = [];
+  const images = layers(values[1]);
+  let count = 0;
+  while (lift && images[count]?.startsWith("linear-gradient")) count++;
+  if (count) {
+    const sizes = layers(values[2]);
+    const places = layers(values[3]);
+    const width = host.offsetWidth;
+    const height = host.offsetHeight;
+    for (let i = 0; i < count; i++) {
+      // "34% 1px" and "72% 68%".
+      const [w, h] = sizes[i].split(" ").map(parseFloat);
+      const [x, y] = places[i].split(" ").map(parseFloat);
+      const length = (width * w) / 100;
+      streaks.push({
+        image: images[i],
+        length,
+        thick: h,
+        x: ((width - length) * x) / 100,
+        y: ((height - h) * y) / 100 + h / 2 - height / 2,
+      });
+    }
+    for (let p = 1; p < values.length; p++) values[p] = layers(values[p]).slice(count).join(",");
+  }
+  let css = COPY.map((p, i) => `${p}:${values[i]}`).join(";");
   for (const p of MASK) {
     const value = style.getPropertyValue(p) || style.getPropertyValue(`-webkit-${p}`);
     if (value) css += `;-webkit-${p}:${value};${p}:${value}`;
   }
-  return css;
+  return { css, streaks };
 }
 
-function build(host: HTMLElement, amp: number, narrowest: number): Strand {
-  const paint = paintOf(host);
+function build(host: HTMLElement, amp: number, narrowest: number, lift: boolean): Strand {
+  const { css: paint, streaks } = paintOf(host, lift);
   const width = host.offsetWidth;
   const height = host.offsetHeight;
   const slice = Math.max(narrowest, Math.ceil((width * narrowest) / 1536));
@@ -108,6 +156,7 @@ function build(host: HTMLElement, amp: number, narrowest: number): Strand {
     scale: 1,
     mid: 0,
     prevY: NaN,
+    streaks,
   };
 }
 
@@ -120,10 +169,9 @@ export function bend(options: BendOptions) {
   let live = false;
   let box: { left: number; right: number; top: number; bottom: number } | null = null;
   let stale = false;
-  let sheen: HTMLElement | null = null;
-  let sheenX = 0;
+  let dust: ReturnType<typeof flecks> | null = null;
   let holderLeft = 0;
-  let sheenAlpha = 0;
+  let holderTop = 0;
 
   const setLive = (on: boolean) => {
     if (live === on) return;
@@ -136,9 +184,8 @@ export function bend(options: BendOptions) {
     setLive(false);
     strands.forEach((s) => s.slices.forEach((slice) => slice.remove()));
     strands = [];
-    sheen?.remove();
-    sheen = null;
-    sheenAlpha = 0;
+    dust?.remove();
+    dust = null;
     box = null;
     stale = false;
   };
@@ -174,7 +221,11 @@ export function bend(options: BendOptions) {
       else box = el.getBoundingClientRect();
       // After bounds(), which may refresh the geometry the key is made from.
       if (strands.length && options.key && options.key() !== builtKey) stale = true;
-      if (options.sheen) holderLeft = options.sheen.getBoundingClientRect().left;
+      if (options.flecks) {
+        const holder = options.flecks.getBoundingClientRect();
+        holderLeft = holder.left;
+        holderTop = holder.top;
+      }
     },
 
     step(dt) {
@@ -189,19 +240,16 @@ export function bend(options: BendOptions) {
 
       if (!strands.length) {
         const hosts = options.hosts();
-        strands = hosts.map((host, i) => build(host, amps[i], options.slice ?? 32));
+        strands = hosts.map((host, i) => build(host, amps[i], options.slice ?? 32, !!options.flecks));
         builtKey = options.key?.() ?? "";
-        if (options.sheen) {
-          sheen = document.createElement("i");
-          sheen.className = "sheen";
-          sheen.setAttribute("aria-hidden", "true");
-          const holder = options.sheen.getBoundingClientRect();
+        if (options.flecks) {
+          const holder = options.flecks.getBoundingClientRect();
           const rects = hosts.map((h) => h.getBoundingClientRect());
-          const top = Math.min(...rects.map((r) => r.top));
-          sheen.style.top = `${top - holder.top}px`;
-          sheen.style.height = `${Math.max(...rects.map((r) => r.bottom)) - top}px`;
-          options.sheen.appendChild(sheen);
-          sheenX = pointer.x;
+          // Room above and below for the bend.
+          const room = Math.max(...amps) * 1.4;
+          const top = Math.min(...rects.map((r) => r.top)) - room;
+          const height = Math.max(...rects.map((r) => r.bottom)) + room - top;
+          dust = flecks(options.flecks, strands, top - holder.top, height);
         }
         effect.measure();
       }
@@ -258,30 +306,34 @@ export function bend(options: BendOptions) {
         }
       }
 
-      let gliding = false;
-      if (sheen) {
-        const gap = pointer.x - sheenX;
-        sheenX += gap * (1 - Math.exp(-10 * dt));
-        const fade = pull - sheenAlpha;
-        sheenAlpha += fade * (1 - Math.exp(-9 * dt));
-        gliding = Math.abs(gap) > 0.5 || Math.abs(fade) > 0.01;
-        sheen.style.transform = `translate3d(${(sheenX - holderLeft - 180).toFixed(1)}px,0,0)`;
-        sheen.style.opacity = sheenAlpha.toFixed(3);
-      }
+      const lanes = strands.map((s) => ({
+        left: s.left,
+        scale: s.scale,
+        mid: s.mid,
+        width: s.width,
+        height: s.height,
+        curve(x: number) {
+          const at = Math.max(0, Math.min(s.width, x));
+          const i = Math.min(s.n - 1, Math.floor(at / s.slice));
+          const t = Math.min(1, at / s.slice - i);
+          return (s.y[i] + (s.y[i + 1] - s.y[i]) * t) * (envelope ? envelope(at) : 1);
+        },
+      }));
+      const lit = dust?.step(dt, lanes, pull, holderLeft, holderTop) ?? false;
 
-      const still = speed < 3 && force < 60 && !gliding;
-      if (still && !pull) {
+      const still = speed < 3 && force < 60;
+      if (still && !pull && !lit) {
         effect.reset();
         return false;
       }
-      return !still;
+      // With the pointer close, the flecks keep drifting and twinkling.
+      return !still || lit;
     },
 
     reset() {
       if (!strands.length) return;
       setLive(false);
-      sheenAlpha = 0;
-      if (sheen) sheen.style.opacity = "0";
+      dust?.clear();
       for (const s of strands) {
         s.y.fill(0);
         s.v.fill(0);

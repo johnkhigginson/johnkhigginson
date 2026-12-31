@@ -106,7 +106,7 @@ The stripes look printed and brushed, like light on the bag. The flat brand colo
 - `brush.png` (512 x 48): long brush marks along each band.
 - `edge-top.png` and `edge-bottom.png` (256px wide): masks that break band edges into fibres. `--e` sets the fibre depth: 6px by default, less on thin bands. `--x` shifts the tiles so bands do not repeat in step.
 - `paper.png` (128px): cream flecks on the page.
-- `sheen.png` (shown at 192px): cream flakes and dashes for the hover sheen and rail light.
+- `sheen.png` (shown at 192px): cream flakes and dashes for the frame rail light.
 - Hero bands also carry two faint static light streaks each.
 - The frame ribbon uses the speckle tiles as SVG stroke patterns.
 
@@ -143,7 +143,7 @@ Boxed content uses `.card` (`src/styles/global.css`): a plain cream box.
 - Color changes on hover and focus stay under reduced motion. Only movement and timed transitions are gated.
 - Hover-driven movement (lift, sweep, underline draw, arrow nudge) sits inside `@media (hover: hover) and (pointer: fine)`. Colour-only hover changes and every `:focus-visible` rule stay outside it. Movement transitions sit inside the no-preference query and use `cubic-bezier(0.22, 1, 0.36, 1)`.
 - Every hover effect below is mouse only and off under reduced motion (CSS media queries, plus `src/lib/hover.ts` in scripts). Touch keeps plain color changes. Extra elements are built on the first real mouse move, are `aria-hidden`, and take no pointer events.
-- One pointer tracker and one rAF loop (`src/lib/pointer.ts`). All reads happen before all writes. The loop stops when nothing moves.
+- One pointer tracker and one rAF loop (`src/lib/pointer.ts`). All reads happen before all writes. The loop stops when nothing moves. It keeps running while the pointer rests within reach of a stripe set, so the flecks can drift.
 - Stripe bend (`src/lib/stripe-bend.ts`): the stripes are strings. Each band swells toward the pointer, starting 140px away, follows it, sends a wave outward and wobbles to rest. Crossing a band plucks it. Bands are cut into slices that are skewed and moved. Each slice holds a shifted full-width copy of its band, so grain and edge masks line up. At rest the slices are hidden.
 
 | Stripe set | Bends | Peak per band (outer to inner as listed) |
@@ -153,7 +153,7 @@ Boxed content uses `.card` (`src/styles/global.css`): a plain cream box.
 | Night `.trail` | up | rust 18, orange 12, gold 6px |
 | Frame top and bottom runs | away from teal | gold 8, orange 15, rust 23px (teal stays put) |
 
-- Grain sheen: cream flakes (`sheen.png`) follow the pointer over a bent set. Flakes only. A flat cream wash over orange reads as peach.
+- Flecks (`src/lib/flecks.ts`): cream specks and short dashes light up on a bent set near the pointer. Each has its own weight. They trail the bend, scatter from the pointer, drift and twinkle while it stays, then settle and fade. The hero's light streaks trail, ripple and slide, and come to rest where the band paints them. All are composited spans moved by transform and opacity, and flecks share a fixed pool of at most 240 per set. Flecks only. A flat cream wash over orange reads as peach.
 - Frame: the bend uses flat strips over the straight runs, and a `clip-path` hides that stretch of the SVG. Four streaks of light track the pointer along the left rail. A glint runs once, on the first entry after the draw-in.
 - Cards: lift 4px, a 2px blue border draws around clockwise, a blue light follows the pointer, and three stripes slide in from the side the pointer entered. The contact form (`.card--still`) does not lift, and its light fades while a field has focus.
 - Diagram tiles: lift 3px, border turns full blue.
@@ -183,7 +183,7 @@ Boxed content uses `.card` (`src/styles/global.css`): a plain cream box.
 - `src/layouts/Base.astro`: head and meta, header, footer, frame switch.
 - `src/components/Stripes.astro`: hero, rule and footer stripe bands.
 - `src/lib/hover.ts`: the check for hover motion. `src/lib/pointer.ts`: the shared tracker and loop.
-- `src/lib/stripe-bend.ts`: the stripe bend and sheen. `src/lib/hover-fx.ts`: light, tilt and magnet.
+- `src/lib/stripe-bend.ts`: the stripe bend. `src/lib/flecks.ts`: its flecks of light. `src/lib/hover-fx.ts`: light, tilt and magnet.
 - `src/components/Frame.astro`: the corner-turn frame for inner pages.
 - `src/components/AgentFlow.astro`, `StepFlow.astro`: diagrams for case studies.
 - `src/pages/index.astro`: hero, focus areas, night section, work list.

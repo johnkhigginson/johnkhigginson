@@ -283,7 +283,7 @@ body::after {
 }
 
 /* ---------- Stripe bend ----------
-   Slices and sheen are built by src/lib/stripe-bend.ts. While a band is live its slices paint it,
+   Slices are built by src/lib/stripe-bend.ts. While a band is live its slices paint it,
    and the band drops its own paint and mask so the bend is not clipped. */
 .slice {
   position: absolute;
@@ -309,22 +309,25 @@ body::after {
     display: block;
   }
 }
-/* Cream flakes that catch the light under the mouse. Grain only, never a flat wash. */
-.sheen {
+/* Flecks and light streaks on the bent bands (src/lib/flecks.ts). */
+.flecks {
   display: block;
   position: absolute;
   left: 0;
   z-index: 2;
-  width: 360px;
-  background: url("/textures/sheen.png") 0 0 / 192px 192px;
-  -webkit-mask: radial-gradient(closest-side, #000 25%, transparent);
-  mask: radial-gradient(closest-side, #000 25%, transparent);
-  opacity: 0;
+  overflow: clip;
   pointer-events: none;
+}
+.flecks > span {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+  will-change: transform, opacity;
 }
 @media print {
   .slice,
-  .sheen,
+  .flecks,
   .card-fx,
   .light-box,
   .hover-light {

@@ -193,7 +193,7 @@ const hasBase = variant !== "rule";
       // Not while the load sweep is still running. Scroll-driven motion does not count.
       ready: () =>
         bands.every((b) => b.getAnimations().every((a) => a.timeline !== document.timeline || a.playState === "finished")),
-      sheen: set,
+      flecks: set,
     });
   });
 </script>
