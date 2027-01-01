@@ -23,4 +23,4 @@ Owners can also ask for an AI summary. It looks at a mare's past cycles, suggest
 
 ## Where it stands
 
-The app is in testing ahead of a public launch.
+The app is launching in January 2027.

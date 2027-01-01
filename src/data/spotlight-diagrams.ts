@@ -72,7 +72,7 @@ export const spotlightDiagrams: Record<string, Diagram> = {
 
   advisor: {
     caption:
-      "A carrier document goes into the import. Code reads the layouts it knows, and an AI model is the fallback for the rest. The values are checked, then used in the client's plan and PDF report.",
+      "A carrier document goes into the import. Code reads the layouts it knows. For the rest, it can hand off to AI. The values are checked, then used in the client's plan and PDF report.",
     lanes: [
       {
         stages: [
@@ -85,7 +85,7 @@ export const spotlightDiagrams: Record<string, Diagram> = {
             main: true,
             nodes: [
               { icon: "layout", title: "Known layout", text: "Read directly by code." },
-              { icon: "chat", title: "New layout", text: "An AI model reads only the pages that matter." },
+              { icon: "chat", title: "New layout", text: "Can hand off to AI with only the pages that matter." },
             ],
           },
           {

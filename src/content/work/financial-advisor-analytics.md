@@ -9,7 +9,7 @@ diagram: advisor
 
 ## What it does
 
-Advisors use it to build a financial plan with a client. It covers retirement, life insurance needs, debt payoff, and cost comparisons. Clients can fill in their own details from a link, and the finished plan exports as a PDF.
+Advisors have used it daily for months to build financial plans with clients. It covers retirement, life insurance needs, debt payoff, and cost comparisons. Clients can fill in their own details from a link, and the finished plan exports as a PDF.
 
 ## Reading carrier documents
 
@@ -17,7 +17,7 @@ Insurance carriers send illustrations as PDFs, and the layouts differ. I built a
 
 - **It identifies the document.** The import works out the carrier from what the document says, not only from the file name.
 - **Code goes first.** When it knows the layout, it reads the values directly, with no AI cost.
-- **AI is the fallback.** For other layouts, it can send a model only the pages that matter.
+- **AI is the fallback.** For other layouts, it can hand off to AI, sending only the pages that matter. Each user has a daily limit.
 - **The values are checked.** If the numbers from a direct read don't look right, the import doesn't use them.
 
 ## Accounts, billing, and security
