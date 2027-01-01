@@ -3,6 +3,8 @@ import { getCollection, render } from "astro:content";
 import Base from "../../layouts/Base.astro";
 import { ai, projectNumber, projectColor } from "../../lib/work";
 import AgentFlow from "../../components/AgentFlow.astro";
+import SpotlightFlow from "../../components/SpotlightFlow.astro";
+import { spotlightDiagrams } from "../../data/spotlight-diagrams";
 import Logo from "../../components/Logo.astro";
 import { site } from "../../data/site";
 
@@ -51,6 +53,7 @@ const color = projectColor(order);
     </div>
 
     {diagram === "agent-flow" && <AgentFlow />}
+    {diagram && spotlightDiagrams[diagram] && <SpotlightFlow diagram={spotlightDiagrams[diagram]} />}
 
     <div class="prose content">
       <Content />

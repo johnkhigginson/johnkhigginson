@@ -17,7 +17,7 @@ const work = defineCollection({
     /** Shorter title for the browser tab and search results. */
     seoTitle: z.string().optional(),
     draft: z.boolean().default(false),
-    diagram: z.enum(["agent-flow"]).optional(),
+    diagram: z.enum(["agent-flow", "merchandising", "advisor", "breeding", "health", "panel"]).optional(),
   }),
 });
 

@@ -67,6 +67,8 @@ Normal text needs 4.5:1. Large text (24px, or 18.66px bold) and UI parts need 3:
 | form error `#b3321f` on form panel | 5.55 | Pass |
 | form success `#256a44` on form panel | 5.84 | Pass |
 | ink / muted / meta on card `#f8f2e5` | 13.04 / 8.73 / 5.31 | Pass |
+| ink / muted / meta on the diagram's main stage tint `#eae7df` | 11.77 / 7.88 / 4.80 | Pass |
+| ink / muted / meta on `--paper` tile `#fbf6ec` | 13.51 / 9.04 / 5.50 | Pass |
 
 Rules that came out of this pass: never set text in `--rust` or `--orange`. Use `--rust-text` for rust text and `--rust-fill` under cream text. `--rust-text` is 4.41 on `--surface`, so use it on `--bg` or lighter panels only. Home work row numbers (`.num`) are `--ink` text with a 3px underline in the project color (`text-decoration: underline 3px var(--c)`). The color is decoration only, so the text keeps the ink contrast (12.17 on cream). Never set these numbers in `--c`. Diagram step numbers (`AgentFlow` `.step`) are `--teal` (7.03 on the `#fffdf8` tile). No known contrast gaps remain.
 
@@ -123,13 +125,14 @@ Boxed content uses `.card` (`src/styles/global.css`): a plain cream box.
 - Spec sheet: a 1px `--line` divider between rows.
 - Diagram tiles (nodes) are flat, with a 1px `--line` border and 4px radius. Step numbers, list markers and arrows are blue.
 - Diagram zones have the same border. The trusted zone also has a 7% blue fill.
-- Used by: case study spec sheet (`.spec`), contact prompt (`.cta`), contact form (`.form-wrap`), `AgentFlow` (`.flow`).
+- Used by: case study spec sheet (`.spec`), contact prompt (`.cta`), contact form (`.form-wrap`), `AgentFlow` (`.flow`), `SpotlightFlow` (`.spot`).
 
 ## Components
 
 - Button (`.btn`, `src/styles/global.css`): gold pill, 2px border, ink text, weight 600. `.btn--ghost` is outlined for dark backgrounds. `.btn--arrow` adds an arrow that nudges on hover. Focus ring is two-tone (cream gap, ink outline) so it shows on cream and on teal. Pressed state scales to 0.97. `.btn--line` is outlined for light backgrounds. The contact "Send message" and 404 buttons use the gold `.btn`. Page variants stay scoped in the page (`.night .btn`).
 - Work row (home page `.row`): ink number with a project-colored underline, title, summary, side meta from 60rem. Hover and focus show a paper plate with a project-colored bar, and an arrow slides in (see Motion).
 - Readouts (`.night .readouts`): three stat tiles with a 3px project-colored top border. The final value sits in a visually hidden span. A visible `aria-hidden` span counts up once.
+- `SpotlightFlow`: the diagrams on five case studies. One component, with the content in `src/data/spotlight-diagrams.ts`, picked by the `diagram` front matter field. Tiles are `--paper`. Lanes run in a row from 64rem and stack below it. Arrows: three stripes mean data moves, two heads mean it syncs both ways, and a dashed blue line means read only. Every arrow has a text label. Every figure has a caption that says the whole flow in words. Icons and arrows are `aria-hidden`. No hover lift on the tiles.
 - Case study spec sheet (`.spec`): a `.card` with Role, Year and the live links. Hairlines separate the rows. From 40rem, Role and Year share a row.
 - Case study contact prompt (`.cta` in `work/[slug].astro`): a `.card` with the heading "Need something like this?", a line about Smartly Done, a `.btn btn--arrow` and a text link. Sits above "Next project".
 - Footer (`Base.astro`): teal, halftone dots toward the lower right. A large mailto line (clamped up to 3rem, wraps with `overflow-wrap: anywhere`) from `site.email`, with a smaller one for `site.personalEmail` under it. The five nav links sit in one wrapping row. Text uses solid tints, never opacity. Focus ring is cream.
@@ -245,6 +248,7 @@ Boxed content uses `.card` (`src/styles/global.css`): a plain cream box.
 - `src/lib/stripe-bend.ts`: the stripe bend. `src/lib/flecks.ts`: its flecks of light. `src/lib/hover-fx.ts`: light, tilt and magnet.
 - `src/components/Frame.astro`: the corner-turn frame for inner pages.
 - `src/components/AgentFlow.astro`: the diagram for the agent operations case study.
+- `src/components/SpotlightFlow.astro`, `src/data/spotlight-diagrams.ts`: the diagrams for the other five spotlights.
 - `src/pages/index.astro`: hero, focus areas, night section, work list.
 - `src/pages/work/[slug].astro`: case study layout, contact prompt, next project link.
 - `src/pages/contact.astro`, `resume.astro`, `404.astro`: other pages.

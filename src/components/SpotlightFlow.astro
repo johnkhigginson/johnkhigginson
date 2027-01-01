@@ -1,0 +1,236 @@
+---
+// Diagrams for the client case studies. HTML boxes, so the text stays readable and selectable,
+// with inline SVG icons and stripe arrows. A row on wide screens, a column on phones.
+import type { Diagram, IconName } from "../data/spotlight-diagrams";
+
+interface Props {
+  diagram: Diagram;
+}
+const { diagram } = Astro.props;
+
+const bar = (x: number, y: number, w: number, h: number, c: string) =>
+  `<rect x="${x}" y="${y}" width="${w}" height="${h}" style="fill:var(--${c});stroke:none"/>`;
+const bars = bar(9, 19, 3.5, 6, "rust") + bar(14.25, 15, 3.5, 10, "orange") + bar(19.5, 11, 3.5, 14, "gold");
+
+// 32 x 32, blue outline, stripe accents.
+const icons: Record<IconName, string> = {
+  camera: `<rect x="3" y="9" width="26" height="18" rx="3"/><path d="M11 9l2-4h6l2 4"/><circle cx="16" cy="18" r="5"/>`,
+  shelf: `<path d="M4 5v23M28 5v23M4 17h24M4 27h24"/>${bar(8, 9, 4, 7, "rust")}${bar(14, 9, 4, 7, "orange")}${bar(20, 9, 4, 7, "gold")}`,
+  note: `<path d="M7 4h13l6 6v18H7zM20 4v6h6M11 16h10M11 21h10"/>`,
+  data: `<ellipse cx="16" cy="7" rx="11" ry="4"/><path d="M5 7v18c0 2.2 4.9 4 11 4s11-1.8 11-4V7M5 16c0 2.2 4.9 4 11 4s11-1.8 11-4"/>`,
+  report: `<rect x="5" y="4" width="22" height="24" rx="2"/>${bars}`,
+  export: `<path d="M5 17v11h22V17M16 20V4M10 10l6-6 6 6"/>`,
+  chat: `<path d="M4 6h24v16H14l-6 6v-6H4z"/>${bar(9, 12.5, 4, 3, "rust")}${bar(14, 12.5, 4, 3, "orange")}${bar(19, 12.5, 4, 3, "gold")}`,
+  lock: `<rect x="7" y="14" width="18" height="14" rx="2"/><path d="M11 14v-4a5 5 0 0 1 10 0v4M16 19v4"/>`,
+  phone: `<rect x="9" y="3" width="14" height="26" rx="3"/><path d="M14 25h4"/>`,
+  calendar: `<rect x="4" y="7" width="24" height="21" rx="2"/><path d="M4 13h24M10 4v6M22 4v6"/>${bar(8, 17, 4, 4, "rust")}${bar(14, 17, 4, 4, "orange")}${bar(20, 17, 4, 4, "gold")}`,
+  gauge: `<path d="M4 24a12 12 0 0 1 24 0zM16 24l5-7"/>`,
+  layout: `<rect x="3" y="5" width="26" height="22" rx="2"/><path d="M11 5v22M11 12h18"/>`,
+  people: `<circle cx="16" cy="11" r="5"/><path d="M6 28c0-6 4.5-9 10-9s10 3 10 9"/>`,
+  heart: `<path d="M16 27S4 20 4 12a6 6 0 0 1 12-2 6 6 0 0 1 12 2c0 8-12 15-12 15z"/>`,
+};
+---
+
+<figure class="spot card reveal" aria-labelledby="spot-caption">
+  {
+    diagram.lanes.map((lane) => (
+      <div class="lane-wrap">
+        {lane.title && <p class="lane-title">{lane.title}</p>}
+        <div class="lane" style={`--cols: ${lane.stages.map(() => "minmax(0, 1fr)").join(" auto ")}`}>
+          {lane.stages.map((stage, i) => (
+            <>
+              <div class:list={["stage", { main: stage.main }]}>
+                <p class="stage-label">{stage.label}</p>
+                {stage.nodes.map((node) => (
+                  <div class="node">
+                    <svg class="icon" viewBox="0 0 32 32" aria-hidden="true" focusable="false" set:html={icons[node.icon]} />
+                    <div>
+                      <p class="node-title">{node.title}</p>
+                      {node.text && <p>{node.text}</p>}
+                    </div>
+                  </div>
+                ))}
+              </div>
+              {lane.links[i] && (
+                <div class="link">
+                  <span>{lane.links[i].label}</span>
+                  <svg viewBox="0 0 56 56" aria-hidden="true" focusable="false">
+                    {lane.links[i].kind === "read" ? (
+                      <path class="dash" d="M4 28h34" />
+                    ) : (
+                      <>
+                        <rect class="s1" x={lane.links[i].kind === "sync" ? 15 : 3} y="20.5" width={lane.links[i].kind === "sync" ? 26 : 38} height="5" />
+                        <rect class="s2" x={lane.links[i].kind === "sync" ? 15 : 3} y="25.5" width={lane.links[i].kind === "sync" ? 26 : 38} height="5" />
+                        <rect class="s3" x={lane.links[i].kind === "sync" ? 15 : 3} y="30.5" width={lane.links[i].kind === "sync" ? 26 : 38} height="5" />
+                      </>
+                    )}
+                    <path class="head" d="M40 16l14 12-14 12z" />
+                    {lane.links[i].kind === "sync" && <path class="head" d="M16 16L2 28l14 12z" />}
+                  </svg>
+                </div>
+              )}
+            </>
+          ))}
+        </div>
+      </div>
+    ))
+  }
+  <figcaption id="spot-caption">{diagram.caption}</figcaption>
+</figure>
+
+<style>
+  .spot {
+    display: grid;
+    gap: clamp(1.5rem, 3vw, 2rem);
+    margin: 0 0 clamp(2.5rem, 6vw, 4rem);
+    padding: clamp(1rem, 2.5vw, 1.5rem);
+  }
+  .spot p {
+    margin: 0;
+  }
+  .lane-wrap + .lane-wrap {
+    padding-top: clamp(1.25rem, 3vw, 1.75rem);
+    border-top: 1px solid var(--line);
+  }
+  .lane-title {
+    color: var(--ink);
+    font-weight: 600;
+    font-size: 1.15rem;
+  }
+  .lane {
+    display: grid;
+    gap: 0.75rem;
+    margin-top: 1.6rem;
+  }
+  .stage {
+    position: relative;
+    display: grid;
+    align-content: center;
+    gap: 0.6rem;
+    min-width: 0;
+    container-type: inline-size;
+    padding: 1.6rem 0.75rem 0.75rem;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+  }
+  .main {
+    background: color-mix(in srgb, var(--teal) 7%, var(--card-bg));
+  }
+  /* Three flat stripes across the top of the main stage. */
+  .main::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: 9px;
+    border-radius: 3px 3px 0 0;
+    background: linear-gradient(var(--rust) 0 3px, var(--orange) 3px 6px, var(--gold) 6px 9px);
+  }
+  .main {
+    padding-top: 2.1rem;
+  }
+  /* Room for the label between a down arrow and the next box. */
+  .link + .stage {
+    margin-top: 0.6rem;
+  }
+  .stage-label {
+    position: absolute;
+    top: -1.15rem;
+    left: 0.75rem;
+    z-index: 1;
+    padding: 0 0.5rem;
+    border-radius: 999px;
+    background: var(--card-bg);
+    color: var(--meta);
+    font-weight: 600;
+    font-size: 0.68rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+  .node {
+    display: grid;
+    grid-template-columns: 2rem minmax(0, 1fr);
+    gap: 0.75rem;
+    align-items: start;
+    padding: 0.85rem;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    background: var(--paper);
+    font-size: 0.92rem;
+    line-height: 1.45;
+  }
+  .node-title {
+    color: var(--ink);
+    font-weight: 600;
+    font-size: 1.02rem;
+    line-height: 1.3;
+  }
+  .icon {
+    width: 2rem;
+    height: 2rem;
+    fill: none;
+    stroke: var(--teal);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* In a narrow column the icon sits above the text, so the words get the full width. */
+  @container (max-width: 14rem) {
+    .node {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.5rem;
+    }
+  }
+
+  /* Arrows point down on phones and right on wide screens. */
+  .link {
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: 0.1rem;
+    color: var(--ink);
+    font-weight: 500;
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    text-align: center;
+    text-transform: uppercase;
+  }
+  .link svg {
+    width: 3.25rem;
+    height: 3.25rem;
+    transform: rotate(90deg);
+  }
+  .s1 { fill: var(--rust); }
+  .s2 { fill: var(--orange); }
+  .s3 { fill: var(--gold); }
+  .head { fill: var(--teal); }
+  .dash {
+    fill: none;
+    stroke: var(--teal);
+    stroke-width: 3;
+    stroke-dasharray: 6 5;
+  }
+
+  figcaption {
+    max-width: var(--measure);
+    color: var(--meta);
+    font-size: 0.9rem;
+  }
+
+  @media (min-width: 64rem) {
+    .lane {
+      grid-template-columns: var(--cols);
+      align-items: stretch;
+    }
+    .link + .stage {
+      margin-top: 0;
+    }
+    .link {
+      max-width: 6rem;
+      padding-inline: 0.25rem;
+    }
+    .link svg {
+      transform: none;
+    }
+  }
+</style>
